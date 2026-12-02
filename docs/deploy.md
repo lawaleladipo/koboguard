@@ -14,22 +14,22 @@ host yet:
 
 Scaling past one instance means first moving the remaining per-process state listed above.
 
-## One-time setup
+## One-time setup (2 GB EU Ubuntu 24.04 LTS VPS)
 
-1. **VM**: Docker + compose plugin; `sudo sh scripts/egress-firewall.sh br-koboguard`.
-2. **Cloudflare**: proxy the domain, lock the origin to Cloudflare (firewall to Cloudflare IP ranges
-   or use a Cloudflare Tunnel), then set `KOBOGUARD_TRUST_CF_HEADER=true` and
-   `KOBOGUARD_CF_ORIGIN_LOCKED=true`. Create a **Turnstile** site → site key + secret key.
-3. **Supabase** (Pro plan recommended for daily backups/PITR): enable `pg_cron`, then apply every
-   file in `supabase/migrations/` in order.
-4. **`.env.local` on the VM**: copy `.env.example`; production refuses to boot without a trusted
-   client-IP source, Upstash, Supabase, Turnstile keys and the privacy-notice controller details
-   (`lib/productionConfig.ts`). Set `KOBOGUARD_ALERT_WEBHOOK_URL` (Slack/Discord) and
-   `KOBOGUARD_READY_TOKEN` (`openssl rand -hex 24`).
-5. **GitHub**: add the `NEXT_PUBLIC_*` values as repository *Variables* (they are compiled into the
-   page — CI passes them as Docker build args).
-6. **Uptime monitor** (any external service): `GET https://<domain>/api/ready` every 1–5 min,
-   alert on non-200. For details: `Authorization: Bearer $KOBOGUARD_READY_TOKEN`.
+1. **Provision a 2 GB `x86_64` EU VPS**: e.g. **Hetzner Cloud `CX22`** (Falkenstein `fsn1` / Nuremberg `nbg1`, Ubuntu 24.04 LTS), **DigitalOcean Basic 2 GB Droplet** (Frankfurt `fra1` / London `lon1`), or **AWS Lightsail 2 GB** (`eu-west-1` Ireland — co-located with Supabase & Upstash).
+2. **Clone & copy `.env.local` onto the VM**:
+   - Production refuses to boot (`lib/productionConfig.ts`) without a trusted client-IP source, Upstash, Supabase, Turnstile keys, and the privacy-notice controller details (`NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME` + `NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL`).
+   - Set `KOBOGUARD_ALERT_WEBHOOK_URL` (Slack/Discord) and `KOBOGUARD_READY_TOKEN` (`openssl rand -hex 24`).
+3. **Run the automated hardened bootstrap (`scripts/bootstrap-eu-vps.sh`)**:
+   ```bash
+   sudo bash /opt/koboguard/scripts/bootstrap-eu-vps.sh
+   ```
+   This enables a 2 GB `/swapfile`, locks inbound ports with `ufw` (OpenSSH only, keeping `3005` strictly on `127.0.0.1`), installs official Docker + `cloudflared`, sets `KOBOGUARD_TRUST_CF_HEADER=true` + `KOBOGUARD_CF_ORIGIN_LOCKED=true`, pulls and starts `koboguard-ai` (`docker compose pull && docker compose up -d`), persists `scripts/egress-firewall.sh br-koboguard` via `systemd`, verifies `http://127.0.0.1:3005/api/ready`, and launches a Cloudflare HTTPS Quick Tunnel (`https://<slug>.trycloudflare.com`) until your custom domain is registered.
+   - **Pre-domain Quick Tunnel note**: Add the generated `<slug>.trycloudflare.com` hostname to your Cloudflare Turnstile widget's allowed domains list.
+   - **Custom domain cutover (`koboguard.ng`)**: Once the domain zone is active in Cloudflare, bind the hostname route to Named Tunnel `koboguard-vm-origin`, set `CLOUDFLARE_TUNNEL_USE_NAMED="true"` in `/opt/koboguard/.env.local`, and re-run `sudo bash /opt/koboguard/scripts/bootstrap-eu-vps.sh`.
+4. **Supabase** (Pro plan recommended for daily backups/PITR): enable `pg_cron`, then apply every file in `supabase/migrations/` in order.
+5. **GitHub**: add the `NEXT_PUBLIC_*` values as repository *Variables* (they are compiled into the page — CI passes them as Docker build args).
+6. **Uptime monitor** (any external service): `GET https://<domain-or-quick-tunnel>/api/ready` every 1–5 min, alert on non-200. For details: `Authorization: Bearer $KOBOGUARD_READY_TOKEN`.
 
 ## Deploy and roll back
 
