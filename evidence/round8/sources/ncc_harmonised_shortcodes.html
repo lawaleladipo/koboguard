@@ -1,0 +1,2038 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" prefix="og: https://ogp.me/ns#" class="h-100">
+  <head>
+    <meta charset="utf-8" />
+<script>(function () {
+
+  class AccessibilityMenu {
+
+    settings = {
+      fontSizeLimit: 30,
+    };
+
+    defaults = {
+      fontSize: [1.15, 1.35, 1.55, 1.7],
+      lineHeight: [1.25, 1.5, 1.75],
+      letterSpacing: [1.25, 1.75, 2.25],
+      fontFamily: ['serif', 'sans-serif'],
+    };
+
+    map = {
+      fontSize: 'font_size',
+      lineHeight: 'line_height',
+      letterSpacing: 'letter_spacing',
+      fontFamily: 'font_style',
+    };
+
+    constructor(element) {
+      this.wrapper = element;
+      this.buttons = {};
+      this.buttons.close = this.wrapper.querySelector('.js-accessibility-close');
+      this.buttons.open = document.querySelector('.js-accessibility-btn');
+      this.buttons.reset = this.wrapper.querySelector('.js-accessibility-reset');
+      this.container = this.wrapper.querySelector('.b-accessibility-menu');
+      this.init();
+    }
+
+    init = function () {
+      const self = this;
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.js-accessibility-menu') && !e.target.closest('.js-accessibility-btn')) {
+          self.close();
+        }
+      });
+      self.buttons.open.addEventListener('click', self.open.bind(self));
+      self.buttons.close.addEventListener('click', self.close.bind(self));
+      self.buttons.reset.addEventListener('click', () => {
+        self.reset();
+      });
+      self.container.addEventListener('click', (e) => {
+        const target = e.target.closest('.b-accessibility-menu__item');
+        if (target) {
+          self.itemClick(target);
+          self.refresh();
+        }
+      });
+      self.refresh();
+    };
+    refresh = function () {
+      const self = this;
+      self.container.querySelectorAll('.b-accessibility-menu__item').forEach((element) => {
+        self.itemClick(element, false);
+      });
+      let storage = localStorage.getItem('accessibility_menu');
+      storage = JSON.parse(storage) ?? {};
+
+      let elements = document.querySelectorAll('body *');
+      elements.forEach((element) => {
+        let styles = getComputedStyle(element);
+        if (!element.prepare) {
+          element.prepare = {};
+        }
+        for (let type in self.defaults) {
+          if (styles[type] !== undefined) {
+            if (!element.initialStyles) {
+              element.initialStyles = {};
+            }
+            if (!element?.initialStyles[type]) {
+              let propertyValue = styles[type];
+              switch (type) {
+                case 'letterSpacing':
+                  if (propertyValue === 'normal') {
+                    propertyValue = 1;
+                  }
+                  element.initialStyles[type] = parseFloat(propertyValue);
+                  break;
+
+                default:
+                  element.initialStyles[type] = parseFloat(propertyValue);
+                  break;
+              }
+            }
+
+            let value = element.initialStyles[type];
+            let coef = self.defaults[type][storage[self.map[type]]];
+            if (coef === undefined) {
+              element.prepare[type] = '';
+            } else {
+              switch (type) {
+                case 'fontFamily':
+                  element.prepare[type] = coef;
+                  break;
+
+                case 'fontSize':
+                  let max = value > self.settings.fontSizeLimit ? value : self.settings.fontSizeLimit;
+                  element.prepare[type] = ((value * coef) > max ? max : value * coef) + 'px';
+                  break;
+
+                default:
+                  element.prepare[type] = (coef * value) + 'px';
+                  break;
+              }
+            }
+          }
+        }
+      });
+      document.body.classList.remove('images-grayscale');
+      document.body.classList.remove('images-none');
+      switch (storage['images']) {
+        case 0:
+          document.body.classList.add('images-grayscale');
+          break;
+        case 1:
+          document.body.classList.add('images-none');
+          break;
+      }
+
+      delete document.body.dataset.am_theme;
+      if (storage?.contrast !== undefined) {
+        document.body.dataset.am_theme = 'theme_' + storage['contrast'];
+      }
+
+      elements.forEach((element) => {
+        if (element.prepare) {
+          if (element.closest('.js-accessibility-menu')) {
+            return;
+          }
+          for (let style in element.prepare) {
+            element.style[style] = element.prepare[style];
+          }
+        }
+      });
+    };
+
+    _getElementIndex = function (node) {
+      let index = 0;
+      while ((node = node.previousElementSibling)) {
+        index++;
+      }
+      return index;
+    };
+
+    getValue = function (item) {
+      const type = item.dataset.type;
+      let storage = localStorage.getItem('accessibility_menu');
+      storage = JSON.parse(storage) ?? {};
+      if (storage[type] !== undefined) {
+        return storage[type];
+      }
+      return undefined;
+    };
+    setValue = function (item, value) {
+      const type = item.dataset.type;
+      let storage = localStorage.getItem('accessibility_menu');
+      storage = JSON.parse(storage) ?? {};
+      storage[type] = value;
+      if (value === undefined) {
+        delete (storage[type]);
+      }
+      storage = JSON.stringify(storage);
+      if (storage === '{}') {
+        localStorage.removeItem('accessibility_menu');
+      } else {
+        localStorage.setItem('accessibility_menu', storage);
+      }
+
+    };
+    reset = function () {
+      const self = this;
+      localStorage.removeItem('accessibility_menu');
+      self.refresh();
+    };
+
+    itemClick = function (item, increase = true) {
+      const self = this;
+      let value = self.getValue(item);
+      if (increase) {
+        if (value !== undefined) {
+          value++;
+        } else {
+          value = 0;
+        }
+      }
+      let title = item.dataset?.title ?? '';
+      let setValue = undefined;
+      let links = item.querySelectorAll('.js-accessibility-link');
+      links.forEach((element) => {
+        element.classList.remove('is-active');
+        const index = self._getElementIndex(element);
+        if (index === value) {
+          title = element.dataset.title ?? title;
+          setValue = index;
+        }
+        if (index <= value) {
+          element.classList.add('is-active');
+        }
+      });
+      self.setValue(item, setValue);
+      item.querySelector('.b-accessibility-menu__title span').innerText = title;
+      if (setValue !== undefined) {
+        item.classList.add('is-active');
+      } else {
+        item.classList.remove('is-active');
+      }
+    };
+
+    open = function () {
+      const self = this;
+      if (!self.wrapper.classList.contains('is-open')) {
+        self.wrapper.classList.add('is-open');
+        setTimeout(() => {
+          self.container.classList.add('is-open');
+        }, 16);
+      }
+    };
+    close = function () {
+      const self = this;
+      if (self.wrapper.classList.contains('is-open')) {
+        self.container.classList.remove('is-open');
+        setTimeout(() => {
+          self.wrapper.classList.remove('is-open');
+        }, 500);
+      }
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function (event) {
+    const menuContainer = document.querySelector('.js-accessibility-menu');
+    if (menuContainer) {
+      const menu = new AccessibilityMenu(menuContainer);
+    }
+  });
+
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H8YXLRY0W7"></script>
+<script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments)};gtag("js", new Date());gtag("set", "developer_id.dMDhkMT", true);gtag("config", "G-H8YXLRY0W7", {"groups":"default","page_placeholder":"PLACEHOLDER_page_location","allow_ad_personalization_signals":false});</script>
+<meta name="description" content="Check here for the latest news and headlines of what&#039;s going on in the Nigerian telecommunications industry and the activities of the Nigerian Communications Commission " />
+<link rel="canonical" href="https://ncc.gov.ng/media-centre/press-releases" />
+<meta name="Generator" content="Drupal 10 (https://www.drupal.org)" />
+<meta name="MobileOptimized" content="width" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>div#sliding-popup, div#sliding-popup .eu-cookie-withdraw-banner, .eu-cookie-withdraw-tab {background: #004479} div#sliding-popup.eu-cookie-withdraw-wrapper { background: transparent; } #sliding-popup h1, #sliding-popup h2, #sliding-popup h3, #sliding-popup p, #sliding-popup label, #sliding-popup div, .eu-cookie-compliance-more-button, .eu-cookie-compliance-secondary-button, .eu-cookie-withdraw-tab { color: #ffffff;} .eu-cookie-withdraw-tab { border-color: #ffffff;}</style>
+<script>window.a2a_config=window.a2a_config||{};a2a_config.callbacks=[];a2a_config.overlays=[];a2a_config.templates={};</script>
+
+    <title>Press Releases | NCC</title>
+	<link rel="icon" href="/themes/custom/nccsubtheme/favicon.ico" type="image/vnd.microsoft.icon" />
+    <link rel="shortcut icon" href="/themes/custom/nccsubtheme/favicon.ico" type="image/vnd.microsoft.icon" />
+    <link rel="stylesheet" media="all" href="/modules/accessibility_menu/misc/accessibility_menu.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/core.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/controlgroup.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/checkboxradio.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/resizable.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/button.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/dialog.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/align.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/fieldgroup.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/container-inline.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/clearfix.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/details.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/hidden.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/item-list.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/js.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/nowrap.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/position-container.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/reset-appearance.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/resize.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/system-status-counter.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/system-status-report-counters.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/system-status-report-general-info.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/system/components/tablesort.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/core/components/progress.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/core/components/ajax-progress.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/modules/ckeditor5/css/ckeditor5.dialog.fix.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/views/views.module.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/eu_cookie_compliance/css/eu_cookie_compliance.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/theme.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/addtoany/css/addtoany.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="//fonts.googleapis.com/icon?family=Material+Icons" />
+<link rel="stylesheet" media="all" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+<link rel="stylesheet" media="all" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.dataTables.min.css" />
+<link rel="stylesheet" media="all" href="/modules/custom/ncc_analytics/css/ncc-analytics.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/custom/type_approval_devices_api/css/table.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/layouts/layout_discovery/onecol/onecol.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.3.0/css/font-awesome.min.css" />
+<link rel="stylesheet" media="all" href="/modules/tb_megamenu/css/tb_megamenu.bootstrap.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/tb_megamenu/css/tb_megamenu.base.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/tb_megamenu/css/tb_megamenu.default.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/tb_megamenu/css/tb_megamenu.compatibility.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/custom/organigrams_hover/css/organigrams_hover.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/modules/pace/css/silver/pace-theme-flat-top.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/core/themes/stable9/css/core/assets/vendor/normalize-css/normalize.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/action-links.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/breadcrumb.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/container-inline.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/details.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/exposed-filters.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/field.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/form.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/icons.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/inline-form.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/item-list.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/links.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/menu.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/more-link.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/pager.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/tabledrag.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/tableselect.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/tablesort.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/textarea.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/ui-dialog.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/messages.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/progress.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/bootstrap5/css/components/dialog.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/custom/nccsubtheme/css/style.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/custom/nccsubtheme/css/custom.css?tpbo7y" />
+<link rel="stylesheet" media="all" href="/themes/custom/nccsubtheme/css/custom-layout.css?tpbo7y" />
+
+    <script src="https://use.fontawesome.com/releases/v6.4.0/js/all.js" defer crossorigin="anonymous" data-search-pseudo-elements></script>
+<script src="https://use.fontawesome.com/releases/v6.4.0/js/v4-shims.js" defer crossorigin="anonymous" data-search-pseudo-elements></script>
+<script src="/modules/pace/js/pace.min.js?tpbo7y"></script>
+
+  </head>
+  <body class="path-node page-node-type-view-page  text-dark   d-flex flex-column h-100">
+        <div class="visually-hidden-focusable skip-link p-3 container">
+      <a href="#main-content" class="p-2">
+        Skip to main content
+      </a>
+    </div>
+    
+      <div class="dialog-off-canvas-main-canvas d-flex flex-column h-100" data-off-canvas-main-canvas>
+    
+<header role="banner">
+    <div class="region region-header">
+    <div class="views-element-container block block-views block-views-blocksearch-block-1" id="block-nccsubtheme-views-block-search-block-1">
+  
+    
+      <div data-block="header"><div class="view view-search view-id-search view-display-id-block_1 js-view-dom-id-3ad8899ea12d95b27a3a9f347deb0a03938f1455fb3588c04f0633fc3a26762e">
+  
+    
+      <div class="view-header">
+      <a href="#" id="close-icon"><i class="fa-solid fa-x"></i></a>
+    </div>
+        <div class="view-filters">
+      <form class="views-exposed-form" data-drupal-selector="views-exposed-form-search-block-1" action="/search" method="get" id="views-exposed-form-search-block-1" accept-charset="UTF-8">
+  <div class="form--inline clearfix">
+  <div class="js-form-item form-item js-form-type-textfield form-type-textfield js-form-item-search-api-fulltext form-item-search-api-fulltext form-no-label">
+        
+  <input data-drupal-selector="edit-search-api-fulltext" type="text" id="edit-search-api-fulltext" name="search_api_fulltext" value="" size="30" maxlength="128" class="form-text form-control" />
+
+
+        </div>
+<div data-drupal-selector="edit-actions" class="form-actions js-form-wrapper form-wrapper" id="edit-actions--2">
+    <input data-drupal-selector="edit-submit-search" type="submit" id="edit-submit-search" value="Search" class="button js-form-submit form-submit btn btn-primary" />
+
+</div>
+
+</div>
+
+</form>
+
+    </div>
+    
+      <div class="view-empty">
+      
+    </div>
+  
+          </div>
+</div>
+
+  </div>
+<nav role="navigation" aria-labelledby="block-nccsubtheme-secondarymenu-menu" id="block-nccsubtheme-secondarymenu" class="block block-menu navigation container menu--secondary-menu">
+            
+  <h5 class="visually-hidden" id="block-nccsubtheme-secondarymenu-menu">Secondary menu</h5>
+  
+
+        
+              <ul data-block="header" class="nav navbar-nav">
+                    <li class="nav-item">
+        <a href="https://eservices.ncc.gov.ng/" class="nav-link"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span class="link-text">E-Services</span></a>
+              </li>
+                <li class="nav-item">
+        <a href="https://consumer.ncc.gov.ng/" class="nav-link"><i class="fa-regular fa-regular fa-user" aria-hidden="true"></i> <span class="link-text">Consumer Portal</span></a>
+              </li>
+                <li class="nav-item">
+        <a href="https://eodb.ncc.gov.ng" class="nav-link"><i class="fa fa-suitcase" aria-hidden="true"></i> <span class="link-text">Ease of Doing Business</span></a>
+              </li>
+                <li class="nav-item">
+        <a href="/careers-ncc" class="nav-link" data-drupal-link-system-path="node/2061"><i class="fa-solid fa-solid fa-briefcase" aria-hidden="true"></i> <span class="link-text">Careers</span></a>
+              </li>
+                <li class="nav-item">
+        <a href="/frequently-asked-questions" class="nav-link" data-drupal-link-system-path="node/737"><i class="fa-regular fa-regular fa-circle-question" aria-hidden="true"></i> <span class="link-text">FAQ</span></a>
+              </li>
+                <li class="nav-item">
+        <a href="/webform/contact-us" class="nav-link"><i class="fa-solid fa-solid fa-phone" aria-hidden="true"></i> <span class="link-text">Contact Us</span></a>
+              </li>
+                <li class="nav-item">
+        <a href="https://www.pebec.gov.ng/reportgov-ng" class="nav-link">Reportgov.ng</a>
+              </li>
+        </ul>
+  
+
+
+  </nav>
+<div id="block-nccsubtheme-gtranslate-2" class="block block-gtranslate block-gtranslate-block">
+  
+    
+      
+<div class="gtranslate_wrapper"></div><script>window.gtranslateSettings = {"switcher_horizontal_position":"left","switcher_vertical_position":"top","horizontal_position":"inline","vertical_position":"inline","float_switcher_open_direction":"top","switcher_open_direction":"bottom","default_language":"en","native_language_names":1,"detect_browser_language":0,"add_new_line":1,"select_language_label":"Select Language","flag_size":24,"flag_style":"2d","globe_size":60,"alt_flags":[],"wrapper_selector":".gtranslate_wrapper","url_structure":"sub_domain","custom_domains":null,"languages":["en","fr","es"],"custom_css":"#gt_float_wrapper {\r\n    top: 0px !important;\r\n    left: 0px !important;\r\n}\r\n\r\n.gt_switcher_wrapper{\r\n   left: 0% !important; \r\n}\r\n\r\n.gt_switcher .gt_selected {\r\n    \/*width: 150px !important;*\/\r\n}\r\n\r\n.gt_container--hich1m .gt_switcher a{\r\n    text-decoration: none;\r\n    display: block;\r\n    color:black;\r\n    font-size: 12pt !important;\r\n    font-family: system-ui;\r\n    box-sizing: content-box;\r\n    width: 120px;\r\n}\r\n\r\n.gt_container--hich1m .gt_switcher {\r\n    font-family: system-ui;\r\n    font-size: 12pt;\r\n    text-align: left;\r\n    color:black;\r\n    cursor: pointer;\r\n    overflow: hidden;\r\n    width: 120px !important;\r\n    line-height: 0;\r\n}\r\n\r\n.gt_container--hich1m .gt_switcher .gt_selected a {\r\ncolor:black !important;\r\n}\r\n"};</script><script>(function(){var js = document.createElement('script');js.setAttribute('src', 'https://cdn.gtranslate.net/widgets/latest/dwf.js');js.setAttribute('data-gt-orig-url', '/media-centre/press-releases');js.setAttribute('data-gt-orig-domain', 'ncc.gov.ng');document.body.appendChild(js);})();</script>
+  </div>
+
+  </div>
+
+
+    <div class="header-bg">
+      <nav class="navbar navbar-expand-xl navbar-light text-dark bg-light">
+        <div class="container d-flex">
+            <div class="region region-nav-branding">
+    <div id="block-nccsubtheme-branding" class="block block-system block-system-branding-block">
+  
+    
+  <div class="navbar-brand d-flex align-items-center">
+
+    <a href="/" title="Home" rel="home" class="site-logo d-block">
+    <img src="/sites/default/files/Frame%20288.png" alt="Home" fetchpriority="high" />
+  </a>
+  
+  <div>
+    
+      </div>
+</div>
+</div>
+
+  </div>
+
+    
+                      <!-- Mobile navigation controls container -->
+            <div class="d-flex d-xl-none align-items-center ms-auto">
+              <!-- Search icon for mobile -->
+              <a href="/search" class="me-3" aria-label="Search">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                </svg>
+              </a>
+              <button class="navbar-toggler collapsed" type="button" data-bs-toggle="collapse"
+                      data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                      aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+              </button>
+            </div>
+    
+            <div class="collapse navbar-collapse justify-content-md-end" id="navbarSupportedContent">
+                <div class="region region-nav-main">
+    <div id="block-nccsubtheme-mainnavigation" class="block block-tb-megamenu block-tb-megamenu-menu-blockmain">
+  
+    
+      <style type="text/css">
+  .tb-megamenu.animate .mega > .mega-dropdown-menu, .tb-megamenu.animate.slide .mega > .mega-dropdown-menu > div {
+    transition-delay: 200ms;  -webkit-transition-delay: 200ms;  -ms-transition-delay: 200ms;  -o-transition-delay: 200ms;  transition-duration: 400ms;  -webkit-transition-duration: 400ms;  -ms-transition-duration: 400ms;  -o-transition-duration: 400ms;
+  }
+</style>
+<div  class="tb-megamenu tb-megamenu-main animate fading" data-duration="400" data-delay="200" id="tb-megamenu-main" role="navigation" aria-label="Main navigation">
+      <button data-target=".nav-collapse" data-toggle="collapse" class="btn btn-navbar tb-megamenu-button" type="button">
+      <i class="fa fa-reorder"></i>
+    </button>
+    <div class="nav-collapse  always-show">
+    <ul  class="tb-megamenu-nav nav level-0 items-13" role="list" >
+            <li  class="tb-megamenu-item level-1 mega double-column dropdown" data-id="menu_link_content:3608f683-df0b-46fe-94e2-ed460fcea6f8" data-level="1" data-type="menu_item" data-class="double-column" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <span class="dropdown-toggle tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          About NCC
+          </span>
+  <div  class="tb-megamenu-submenu ncc-submenu-1 dropdown-menu mega-dropdown-menu nav-child" data-class="ncc-submenu-1" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span6 mega-col-nav" data-class="" data-width="6" data-hidewcol="0" id="tb-megamenu-column-1">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-5" role="list">
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:5f4d8d89-d445-4cb5-ad7e-f3d5e747245a" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-NCC/who-we-are" >
+          Who We Are
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:dff4cf4c-e8d1-44af-9ced-e17bc46e158f" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-ncc/leadership" >
+          Leadership
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:c3c1e0ce-53a0-4941-9358-fbc1b77b2af1" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-ncc/our-mandate" >
+          Our Mandate
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:48bbd810-dac9-446c-a1f2-621d0c9612a6" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-ncc/strategic-vision" >
+          Strategic Vision
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:bd50c80b-cd65-4062-86c5-b6c206bc59f9" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/strategic-plans" >
+          Strategic Plans
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+      <div  class="tb-megamenu-column span6 mega-col-nav" data-class="" data-width="6" data-hidewcol="" id="tb-megamenu-column-2">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-4" role="list">
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:b35ff315-cd54-4d02-a4b1-bbdfe8a52bf1" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-ncc/telecommunications-history" >
+          History
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:58b8b589-7a68-4311-89ee-d4cb91d85429" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-ncc/servicom-charter" >
+          SERVICOM Charter
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:013f71ff-4450-4f3e-903d-d244d3e71af9" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/about-ncc/commission-projects" >
+          Commission Projects
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:947a16c0-84f5-4085-8c0b-6629e41ace31" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/policy-education-visit-excursion-and-benchmarking-visits-ncc-0"  title="Policy For Education Visits &amp; Excursions">
+          Peering &amp; Educational Visits
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+            <li  class="tb-megamenu-item level-1 mega dropdown" data-id="menu_link_content:b77bee08-13c0-466f-8b3a-38687d9dcc7b" data-level="1" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <span class="dropdown-toggle tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Industry
+          </span>
+  <div  class="tb-megamenu-submenu dropdown-menu mega-dropdown-menu nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span3 mega-col-nav" data-class="" data-width="3" data-hidewcol="" id="tb-megamenu-column-3">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-2" role="list">
+            <li  class="tb-megamenu-item level-2 mega mega-group" data-id="menu_link_content:d3b3d823-976a-4053-afad-6c8ab7c92b67" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <span class="mega-group-title tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Licensing
+          </span>
+  <div  class="tb-megamenu-submenu mega-group-ct nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span12 mega-col-nav" data-class="" data-width="12" data-hidewcol="0" id="tb-megamenu-column-4">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-2 items-5" role="list">
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:1d97e2c8-3b3a-499b-bcde-ea3c81007574" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/licensing/apply-licence" >
+          Apply for a Licence
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:e46d9aa8-b369-42ec-9072-42e22d1d8b3c" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/licensing/licensing-application-process" >
+          Licensing Process
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:c8aa0200-85f7-4737-8b24-4700eee52242" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/licensing/list-licensees" >
+          List of Licensees
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:2a039812-b4ea-425d-b837-29299ce9ae65" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/licensing/licensing-documents-frameworks" >
+          Licences and Frameworks
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:74c5aa0d-f241-4edc-8023-8a1f126b5025" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/licensing/faqs" >
+          Licensing FAQs
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+            <li  class="tb-megamenu-item level-2 mega mega-group" data-id="menu_link_content:5e611960-96f8-49b7-a79c-7fc602ca864d" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <span class="mega-group-title tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Numbering &amp; Type Approval
+          </span>
+  <div  class="tb-megamenu-submenu mega-group-ct nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span12 mega-col-nav" data-class="" data-width="12" data-hidewcol="0" id="tb-megamenu-column-5">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-2 items-2" role="list">
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:cd365b83-db14-4c3d-957d-625b2f164c1e" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/numbering-type-approval/national-numbering" >
+          National Numbering
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:dabf3424-1b05-4375-9ef0-027bd26524a4" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/numbering-type-approval/type-approval" >
+          Type Approval
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+      <div  class="tb-megamenu-column span3 mega-col-nav" data-class="" data-width="3" data-hidewcol="0" id="tb-megamenu-column-6">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-1" role="list">
+            <li  class="tb-megamenu-item level-2 mega mega-group" data-id="menu_link_content:905a8569-7717-43a9-b794-8c2c1e1c9803" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <span class="mega-group-title tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Spectrum Administration
+          </span>
+  <div  class="tb-megamenu-submenu mega-group-ct nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span12 mega-col-nav" data-class="" data-width="12" data-hidewcol="0" id="tb-megamenu-column-7">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-2 items-5" role="list">
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:ce94c40d-1452-46f7-bb9c-5e870efe2bfd" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/spectrum-administration/frequency-management-assignment" >
+          Frequency Management &amp; Assignment
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:326ff09a-ac3c-4c89-b53f-dbd9106e0d00" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/spectrum-administration/frequency-allocation-tables" >
+          Frequency Allocation Tables
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:bfe484cf-7a47-4fa9-ba46-dd548ce0d6c3" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/spectrum-administration/spectrum-auctions" >
+          Spectrum Auctions
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:713b6c97-0204-4925-9b7d-25a48e658d3e" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/spectrum-administration/spectrum-utilisation-reporting" >
+          Spectrum Utilisation Reporting
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:faf184ca-34d6-40bd-b41e-b2dfd3ef856d" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/spectrum-administration/space-services" >
+          Space Services
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+      <div  class="tb-megamenu-column span3 mega-col-nav" data-class="" data-width="3" data-hidewcol="" id="tb-megamenu-column-8">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-1" role="list">
+            <li  class="tb-megamenu-item level-2 mega mega-group" data-id="menu_link_content:23583d20-3486-412b-9b1a-4ee385346214" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <span class="mega-group-title tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Regulations &amp; Guidelines
+          </span>
+  <div  class="tb-megamenu-submenu mega-group-ct nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span6 mega-col-nav" data-class="" data-width="6" data-hidewcol="0" id="tb-megamenu-column-9">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-2 items-8" role="list">
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:30b3210a-3a07-4d8e-a280-a0dee049b468" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/page/regulations" >
+          Regulations
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:f9f5853c-c023-4579-ae29-0ab57a868e81" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/guidelines" >
+          Guidelines
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:aa6ee8b8-cd55-4958-93f5-c616f6de4a8c" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/regulations-guidelines/determinations" >
+          Determinations
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:423368e3-6517-4e9e-a2b7-5704c9a5b105" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/regulations-guidelines/compliance-monitoring-enforcement" >
+          Compliance
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:d4c1f8cc-b2e7-44a7-8fef-69184e79eec5" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/regulations-guidelines/quality-service-qos" >
+          Quality of Service (QoS) Metrics
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:5e32294c-a7c4-4461-b1bb-70315c3c1cb5" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/regulations-guidelines/service-delivery-timelines" >
+          Service Delivery Timelines
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:3a045679-2d6d-4e2b-aac7-fa24147edf28" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/industry/regulations-guidelines/freedom-information" >
+          Freedom of Information
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-3 mega" data-id="menu_link_content:7d74f9f7-5568-4616-970b-feee0dcb335b" data-level="3" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="3" >
+      <a href="/public-inquiries" >
+          Public Inquiries
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+      <div  class="tb-megamenu-column span3 mega-col-nav" data-class="" data-width="3" data-hidewcol="" id="tb-megamenu-column-9">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-9" role="list">
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:3d5bcf6d-9bd2-47eb-9dda-518eedd26948" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/industry/operator-questionnaires" >
+          Questionnaires &amp; Surveys
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:926c12b2-61ba-4aa2-9028-f5b35e4388a4" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/industry/application-forms" >
+          Application Forms
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:88b78424-a135-4a09-b362-e66fff65a3fd" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/industry/fees-pricing" >
+          Fees &amp; Pricing
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:d712e0a7-09f1-4dcd-8a0d-b26c45b1de1c" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/industry/nca-2003" >
+          The NCA 2003
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:c19f8730-72f1-4bc9-997a-eb3929182d9b" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/internet-governance" >
+          Internet Governance
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:468870fe-d257-4fe9-8813-76de1c82bbdf" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/industry/cybersecurity" >
+          Cyber Security
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:44aa30ee-46b4-4fa4-9ff4-7cb736c8d432" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/DeviceCheckerGuide" >
+          Device Checker Guide
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+            <li  class="tb-megamenu-item level-1 mega single-column dropdown" data-id="menu_link_content:dc13725e-948d-4b4f-b6c2-978186185c17" data-level="1" data-type="menu_item" data-class="single-column" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <span class="dropdown-toggle tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Consumers
+          </span>
+  <div  class="tb-megamenu-submenu dropdown-menu mega-dropdown-menu nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span12 mega-col-nav" data-class="" data-width="12" data-hidewcol="0" id="tb-megamenu-column-9">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-8" role="list">
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:cfc32138-55b8-4e3a-877a-1e1d7d191332" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/consumers/child-online-protection" >
+          Child Online Protection
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:262eaa30-36e2-48df-a96e-3608b466d302" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/consumers/public-consultations-0" >
+          Public Consultations
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:0dcc8b2f-52fc-43f6-82ff-43f7f7042072" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="http://consumer.ncc.gov.ng/consumer-complaints/procedure-to-file-a-complaint" >
+          Consumer Complaints
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:98763916-d332-4229-9a8d-67d24d8a27f1" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/local-government-areas-eligibile-compensation" >
+          Consumer Compensation
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:947d102b-0cd3-4ce3-a94b-1a4d2242578b" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="https://ncc.gov.ng/coverage-map" >
+          Network Coverage Map
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:9a255cb6-5d1b-4856-afd5-b3f2a0f6e389" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/consumers/consumer-satisfaction-report" >
+          Consumer Satisfaction Report
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+            <li  class="tb-megamenu-item level-1 mega single-column dropdown" data-id="menu_link_content:08ed34b7-1327-45da-889c-262e4c327ab0" data-level="1" data-type="menu_item" data-class="single-column" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <span class="dropdown-toggle tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Market Data &amp; Reports
+          </span>
+  <div  class="tb-megamenu-submenu dropdown-menu mega-dropdown-menu nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span12 mega-col-nav" data-class="" data-width="12" data-hidewcol="0" id="tb-megamenu-column-9">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-13" role="list">
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:a63cb1b4-9eb8-4605-9df9-914b6e1b5431" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/documents"  title="All NCC Documents">
+          All Documents
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:b3233eb9-91c5-4909-b6a7-fac8e5a8f529" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/industry-statistics" >
+          Industry Statistics
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:823b7a83-50cd-48ca-826e-9aaaaec6a0fb" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/network-performance-report" >
+          Network Performance Report
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:53bc6498-ff44-45d2-ac30-a6ffcf475a8c" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/research-reports" >
+          Research Reports
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:c1482c74-9bf1-4fbe-8189-6a043c797746" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/annual-reports" >
+          Annual Report
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:19c8848b-c4d6-4ab2-b9af-38199696b626" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/publications" >
+          Publications
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:ad1207c0-0643-4b8a-bfea-783ad00b3498" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="https://uptime.com/statuspage/ncc" >
+          Incident Reports
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:b0972d40-7b9d-4108-8c0b-e4c071424d49" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="https://ncc.gov.ng/market-data-reports/quality-experience#infographic" >
+          Quality of Experience
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:177a3de0-39ce-41c7-951e-c01a519740b8" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/quality-service-data" >
+          Quality of Service Data
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:f0b2b395-3058-4a9e-9b66-57bd619cf67a" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/tarrif-information-overview" >
+          Tariff information
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:0054312b-6bf4-400a-9d79-1c98f4072302" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/internet-service-provider-data" >
+          Internet Service Provider Data
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:9500e4ce-4c03-474e-98fe-1d3bc86747fb" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/market-data-reports/consumer-complaint-statistics" >
+          Consumer Complaint Statistics
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+            <li  class="tb-megamenu-item level-1 mega single-column dropdown active active-trail" data-id="menu_link_content:20915642-71cc-4209-906a-6a5860609bc0" data-level="1" data-type="menu_item" data-class="single-column" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <span class="dropdown-toggle active-trail tb-megamenu-no-link" aria-expanded="false" tabindex="0">
+          Media Centre
+          </span>
+  <div  class="tb-megamenu-submenu dropdown-menu mega-dropdown-menu nav-child" data-class="" data-width="" role="list">
+  <div class="mega-dropdown-inner">
+          <div  class="tb-megamenu-row row-fluid">
+      <div  class="tb-megamenu-column span12 mega-col-nav" data-class="" data-width="12" data-hidewcol="0" id="tb-megamenu-column-9">
+  <div class="tb-megamenu-column-inner mega-inner clearfix">
+               <ul  class="tb-megamenu-subnav mega-nav level-1 items-5" role="list">
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:2212648d-9cc3-4746-b4bf-912dbcd20712" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/videos" >
+          Gallery
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega active active-trail" data-id="menu_link_content:150cc746-0416-4f18-bbd3-bdc83d65c69b" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/media-centre/press-releases"  class="active-trail">
+          Press Releases
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:0e897ad2-e1c3-41c5-9138-9a9aec3ea696" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/media-center/public-notices" >
+          Public Notices
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:b3718b67-f67b-4f76-b4d9-7bfa60b3c5b2" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="1" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/media-centre/tenders-procurement" >
+          Tender &amp; Procurements
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-2 mega" data-id="menu_link_content:74f581a6-9f91-4f69-8f5b-ed265ea27d88" data-level="2" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="2" >
+      <a href="/2025-speeches-presentations" >
+          Speeches &amp; Presentations
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+</div>
+
+  </div>
+
+      </div>
+</div>
+
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega" data-id="menu_link_content:01815858-bbfe-4eae-9807-bf5da484c714" data-level="1" data-type="menu_item" data-class="" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="/events" >
+          Events
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega sec-menu" data-id="menu_link_content:f5b12897-e95b-4eca-aa10-c293b48bc5fa" data-level="1" data-type="menu_item" data-class="sec-menu" data-xicon="fa-solid fa-globe" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="https://eservices.ncc.gov.ng/" >
+            <i class="fa-solid fa-globe"></i>
+        E-Services
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega sec-menu" data-id="menu_link_content:3bb92269-af14-49a9-9fdc-5e3bcbf5ab20" data-level="1" data-type="menu_item" data-class="sec-menu" data-xicon="fa-regular fa-user" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="https://consumer.ncc.gov.ng/" >
+            <i class="fa-regular fa-user"></i>
+        Consumer Portal
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega sec-menu" data-id="menu_link_content:933cbd9d-aabf-49f3-b77c-d8d0e1acd97a" data-level="1" data-type="menu_item" data-class="sec-menu" data-xicon="fa-solid fa-briefcase" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="/careers-ncc" >
+            <i class="fa-solid fa-briefcase"></i>
+        Careers
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega sec-menu" data-id="menu_link_content:0ed2b861-0268-4e76-a8af-76e6fdbd94ed" data-level="1" data-type="menu_item" data-class="sec-menu" data-xicon="fa-regular fa-circle-question" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="/frequently-asked-questions" >
+            <i class="fa-regular fa-circle-question"></i>
+        FAQ
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega sec-menu" data-id="menu_link_content:71a67743-de7b-4c7f-8735-c52d7ba90d05" data-level="1" data-type="menu_item" data-class="sec-menu" data-xicon="fa-solid fa-phone" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="/webform/contact-us" >
+            <i class="fa-solid fa-phone"></i>
+        Contact Us
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega no-mobile" data-id="menu_link_content:6cc85f13-3bbb-47a8-9249-6430f0fd90ac" data-level="1" data-type="menu_item" data-class="no-mobile" data-xicon="fa-solid fa-magnifying-glass" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="/search" >
+            <i class="fa-solid fa-magnifying-glass"></i>
+        Search
+          </a>
+  
+</li>
+
+        <li  class="tb-megamenu-item level-1 mega sec-menu" data-id="menu_link_content:63089fcf-cff6-4168-9106-a72709397fea" data-level="1" data-type="menu_item" data-class="sec-menu" data-xicon="" data-caption="" data-alignsub="" data-group="0" data-hidewcol="0" data-hidesub="0" data-label="" aria-level="1" >
+      <a href="https://eodb.ncc.gov.ng" >
+          Ease of Doing Business
+          </a>
+  
+</li>
+
+  </ul>
+
+      </div>
+  </div>
+
+  </div>
+
+  </div>
+
+              
+            </div>
+                  </div>
+      </nav>
+  </div>
+  
+</header>
+
+<main role="main">
+  <a id="main-content" tabindex="-1"></a>                              <div class="inner-page-banner banner-1"><div class="bg-overlay">&nbsp;</div></div>
+        
+          
+        
+  
+          
+          
+          
+    
+      <div class="container">
+                    <div class="region region-breadcrumb">
+    <div id="block-nccsubtheme-page-title" class="block block-core block-page-title-block">
+  
+    
+      
+<h1><span class="field field--name-title field--type-string field--label-hidden">Press Releases</span>
+</h1>
+
+
+  </div>
+<div id="block-nccsubtheme-breadcrumbs" class="block block-system block-system-breadcrumb-block">
+  
+    
+        <nav aria-label="breadcrumb">
+    <h2 id="system-breadcrumb" class="visually-hidden">Breadcrumb</h2>
+    <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+                  <a href="/">Home</a>
+              </li>
+          <li class="breadcrumb-item">
+                  Media Centre
+              </li>
+          <li class="breadcrumb-item">
+                  Press Releases
+              </li>
+        </ol>
+  </nav>
+
+  </div>
+
+  </div>
+
+                <div class="row g-0">
+                    <div class="order-1 order-lg-2 col-12">
+              <div class="region region-content">
+    <div data-drupal-messages-fallback class="hidden"></div>
+<div id="block-nccsubtheme-content" class="block block-system block-system-main-block">
+  
+    
+      
+<article data-history-node-id="647" class="node node--type-view-page node--promoted node--view-mode-full">
+  
+    
+
+      <div class="node__content">
+    
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><div><p>Check here for the latest news and headlines of what's going on in the Nigerian telecommunications industry and the activities of the Nigerian Communications Commission</p></div><div><div>&nbsp;</div></div></div>
+      
+  <div class="field field--name-field-hide-standalone-view field--type-boolean field--label-above">
+    <div class="field__label">Hide Standalone View</div>
+              <div class="field__item">Off</div>
+          </div>
+
+            <div class="view view-press-release view-id-press_release view-display-id-embed_1 js-view-dom-id-2bd60eb9e9ef69a6bc5dc49a8c6cac14f737ad2b07b97944bd740e90eeabc448">
+  
+    
+      <div class="view-header">
+      <div class="filter-view" id="filterView"><img src="/sites/default/files/filter-icon.png" border='0' class="open" /><img src="/sites/default/files/close-icon.png" border='0' class="close" /></div>
+    </div>
+        <div class="view-filters">
+      <form class="views-exposed-form" data-drupal-selector="views-exposed-form-press-release-embed-1" action="/media-centre/press-releases" method="get" id="views-exposed-form-press-release-embed-1" accept-charset="UTF-8">
+  <div class="form--inline clearfix">
+  <div class="js-form-item form-item js-form-type-textfield form-type-textfield js-form-item-title form-item-title">
+      <label for="edit-title">Search</label>
+        
+  <input data-drupal-selector="edit-title" type="text" id="edit-title" name="title" value="" size="30" maxlength="128" class="form-text form-control" />
+
+
+        </div>
+<fieldset data-drupal-selector="edit-published-wrapper" id="edit-published-wrapper" class="js-form-item form-item js-form-wrapper form-wrapper">
+      <legend>
+    <span class="fieldset-legend"></span>
+  </legend>
+  <div class="fieldset-wrapper">
+              <h4 class="label">from</h4>
+<div id="edit-published-min" class="form-inline container-inline">
+  <div class="js-form-item form-item js-form-type-date form-type-date js-form-item-published-min-date form-item-published-min-date form-no-label">
+      <label for="edit-published-min-date" class="visually-hidden">Date</label>
+        
+  <input type="date" data-drupal-selector="edit-published-min-date" id="edit-published-min-date" name="published[min][date]" value="" class="form-date form-control" />
+
+
+        </div>
+
+</div>
+
+  <h4 class="label">to</h4>
+<div id="edit-published-max" class="form-inline container-inline">
+  <div class="js-form-item form-item js-form-type-date form-type-date js-form-item-published-max-date form-item-published-max-date form-no-label">
+      <label for="edit-published-max-date" class="visually-hidden">Date</label>
+        
+  <input type="date" data-drupal-selector="edit-published-max-date" id="edit-published-max-date" name="published[max][date]" value="" class="form-date form-control" />
+
+
+        </div>
+
+</div>
+
+
+          </div>
+</fieldset>
+<div data-drupal-selector="edit-actions" class="form-actions js-form-wrapper form-wrapper" id="edit-actions">
+    <input data-drupal-selector="edit-submit-press-release" type="submit" id="edit-submit-press-release" value="Search" class="button js-form-submit form-submit btn btn-primary" />
+
+</div>
+
+</div>
+
+</form>
+
+    </div>
+    
+      <div class="view-content">
+          <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7670">
+   <h4>Nigeria Secures Re-election to ITU Council for 2027–2030</h4>
+   <p>Nigeria has secured re-election to the Council of the International Telecommunication Union (ITU) for the 2027–2030 term, reaffirming the country’s standing and influence in global telecommunicatio</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7559">
+   <h4>Notice to Manufacturers, Importers, Distributors and Dealers of SIM-Enabled Devices on Type Approval Compliance</h4>
+   <p>The Nigerian Communications Commission (NCC), further to its earlier announcement on strengthening Type Approval compliance for SIM-enabled devices in Nigeria, wishes to remind Original Equipment M</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7470">
+   <h4>NCC Launches Internet Governance Working Group to Strengthen Online Safety and AI Accountability</h4>
+   <p class="text-align-justify"></p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7424">
+   <h4>NCC to Leverage DBI&#039;s ITU Recognition to Advance  Digital Literacy</h4>
+   <p>The Nigerian Communications Commission (NCC) says it will leverage the Digital Bridge Institute’s (DBI) designation as an International Telecommunication Union (ITU) Digital Transformation Centre (</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7410">
+   <h4>Free Daily Data for Learners: NCC, ALTON Roll Out Zero Rated  Access to Educational Platforms October 1</h4>
+   <p class="text-align-justify">The Nigerian Communications Commission (NCC), in collaboration with the Association of Licensed Telecommunications Operators of Nigeria (ALTON), will on October 1, 2026, </p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7407">
+   <h4>NCC Seeks Greater Digital Infrastructure Investment at Nigeria  Digital Connectivity Investment Forum</h4>
+   <p>The Nigerian Communications Commission (NCC) has called for increased public and private sector investment in telecommunications infrastructure to accelerate broadband expansion, improve service qu</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7286">
+   <h4>NCC Opens Free Digital Learning Pathways with Zero-Rated Access to Educational Platforms and Content Initiative</h4>
+   <p>The Nigerian Communications Commission (NCC) has launched the Zero-Rated Data Access to Educational Platforms and Content initiative to expand access to learning resources, bridge educational inequ</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7276">
+   <h4>NCC Strengthens Type Approval Compliance for SIM-Enabled Devices in Nigeria</h4>
+   <p>In furtherance of its mandate to ensure that communications devices imported, sold and used in Nigeria meet applicable technical and regulatory standards, the Nigerian Communications Commission (NC</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7165">
+   <h4>Young Innovators Shine at NCC Hackathon, Showcase Accessible Technology Solutions </h4>
+   <p>SORA emerged as the overall winner of the Fourth Edition of the Nigerian Communications Commission (NCC) Hackathon Live Show 2026, clinching the 3 million Naira grand prize, while Clear Signal and </p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/7007">
+   <h4>NCC Urges Protection of Fibre Infrastructure During Road Construction, Decries Over 5,000 Fibre Cuts in H1 2026</h4>
+   <p class="text-align-justify">The Nigerian Communications Commission (NCC) has called on road construction companies, contractors, engineers and other stakeholders to strengthen coordination and adopt</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6932">
+   <h4>NCC Deepens Digital Economy Agenda, Hands Over Digital Industrial Park to Enugu State Government</h4>
+   <p>The Nigerian Communications Commission (NCC) has reaffirmed its support for Nigeria’s digital economy agenda through initiatives that expand digital opportunities, strengthen human capital and ensu</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6842">
+   <h4>NCC, African Regulators Push Stronger Collaboration for Smarter Digital Governance</h4>
+   <p class="text-align-justify">The Nigerian Communications Commission (NCC) has called for deeper collaboration among African Telecommunications and Communications Regulators to strengthen the use of d</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6841">
+   <h4>Nigeria Calls for Stronger African Unity Ahead of Global Telecoms Elections</h4>
+   <p class="text-align-justify">Nigeria has called for greater unity among African nations to advance shared priorities and strengthen the continent's influence in international decision-making, especia</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6806">
+   <h4>NCC Calls for Stronger African Collaboration Ahead of Global Telecom Policy Conference</h4>
+   <p>The Nigerian Communications Commission (NCC) has called for stronger collaboration among African countries to enhance the continent’s influence in shaping global telecommunications and digital econ</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6732">
+   <h4>NCC Advances Dig Once Policy, Engages Stakeholders on Cost-Based Framework for Duct Sharing</h4>
+   <p>The Nigerian Communications Commission (NCC) has reaffirmed its commitment to promoting efficient broadband infrastructure deployment in Nigeria through collaborative implementation of the Dig Once</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6514">
+   <h4>Requirement For Prior Regulatory Approval On Changes In Shareholding/Ownership Structure Of Communications Companies</h4>
+   <p class="text-align-justify">The Nigerian Communications Commission (NCC) and the Corporate Affairs Commission (CAC) hereby inform the general public, investors, and all stakeholders in the communica</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"><time datetime="2026-06-09T13:33:48Z" class="datetime">2026-06-09</time>
+</div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6403">
+   <h4>NCC Appoints Princess Oforitsenere Emiko as Interim Chairman of the Digital Bridge Institute Governing Board</h4>
+   <div>The Board of the Nigerian Communications Commission (NCC) has appointed Princess Oforitsenere Emiko as Interim Chairman of the governing board of the Digital Bridge Institute (DBI), a move that a</div>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"><time datetime="2026-06-08T13:09:18Z" class="datetime">2026-06-08</time>
+</div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/6313">
+   <h4> NCC Applauds Ministerial initiative on Girls ICT Empowerment</h4>
+   <div class="text-align-justify">The Nigerian Communications Commission (NCC) has commended the Hon. Minister of Communications, Innovation and Digital Economy, Dr.</div>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/4888">
+   <h4>NCC Committed to Regional Digital Integration – Maida</h4>
+   <div>The Nigerian Communications Commission (NCC), in line with its commitment to collaboration and regional integration, has reaffirmed its dedication to strengthening partnerships among telecommunic</div>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+    <div class="view-grid-box views-row"><div class="views-field views-field-field-press-published-date"><div class="field-content"></div></div><div class="views-field views-field-nothing"><span class="field-content"><a href="/node/4887">
+   <h4>Building Trust, Ethics and Innovation: Nigeria marks National Privacy Week</h4>
+   <p>The Nigerian Communications Commission is pleased to join the Nigeria Data Protection Commission (NDPC) and stakeholders across the globe to commemorate the National Privacy Week 2026, a flagship e</p>
+    Read more <i class="fa-solid fa-arrow-right"></i>
+</a></span></div></div>
+
+    </div>
+  
+        <nav class="pager"  role="navigation" aria-labelledby="pagination-heading" aria-label="Pagination">
+    <h4 id="pagination-heading" class="visually-hidden">Pagination</h4>
+    <ul class="pagination js-pager__items">
+                                                        <li class="page-item is-active active" aria-current="page">
+                                          <a href="?page=0" title="Current page" aria-current="page" class="page-link">
+            <span class="visually-hidden">
+              Current page
+            </span>1</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=1" title="Go to page 2" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>2</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=2" title="Go to page 3" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>3</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=3" title="Go to page 4" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>4</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=4" title="Go to page 5" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>5</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=5" title="Go to page 6" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>6</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=6" title="Go to page 7" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>7</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=7" title="Go to page 8" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>8</a>
+        </li>
+              <li class="page-item">
+                                          <a href="?page=8" title="Go to page 9" class="page-link">
+            <span class="visually-hidden">
+              Page
+            </span>9</a>
+        </li>
+                          <li class="page-item disabled">
+          <span class="page-link">&hellip;</span>
+        </li>
+                          <li class="page-item pager__item--next">
+          <a href="?page=1" title="Go to next page" rel="next" class="page-link">
+            <span class="visually-hidden">Next page</span>
+            <span aria-hidden="true">››</span>
+          </a>
+        </li>
+                          <li class="page-item pager__item--last">
+          <a href="?page=46" title="Go to last page" class="page-link">
+            <span class="visually-hidden">Last page</span>
+            <span aria-hidden="true">Last »</span>
+          </a>
+        </li>
+          </ul>
+  </nav>
+
+          </div>
+
+        
+    
+
+  </div>
+  
+      <footer class="node__meta">
+      <article class="profile">
+    <div class="layout layout--onecol">
+    <div  class="layout__region layout__region--content">
+      
+    </div>
+  </div>
+</article>
+
+      <div class="node__submitted">
+                        Last Updated Mon, 05/12/2025 - 12:19 AM        
+      </div>
+    </footer>
+  
+</article>
+
+  </div>
+<div id="block-nccsubtheme-addtoanysharebuttons" class="block block-addtoany block-addtoany-block">
+  
+    
+      <span class="a2a_kit a2a_kit_size_32 addtoany_list" data-a2a-url="https://ncc.gov.ng/media-centre/press-releases" data-a2a-title="Press Releases"><div class="a2a_kit a2a_kit_size_32 a2a_floating_style a2a_vertical_style" style="left:0px; top:40%;"><a class="a2a_button_facebook"></a><a class="a2a_button_whatsapp"></a><a class="a2a_button_linkedin"></a><a class="a2a_button_telegram"></a></div></span>
+
+  </div>
+
+  </div>
+
+          </div>
+                  </div>
+      </div>
+  </main>
+
+<footer role="contentinfo" class="mt-auto   footer-light text-dark bg-light">
+  <div class="container">
+      <div class="region region-footer">
+    <div id="block-nccsubtheme-footerblock1" class="block block-block-content block-block-contentcc402a04-cf0b-4804-8d17-a1892c194b8c">
+  
+    
+        <div class="layout layout--onecol">
+    <div  class="layout__region layout__region--content">
+      <div class="block block-layout-builder block-field-blockblock-contentbasicbody">
+  
+    
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><div><img src="/sites/default/files/inline-images/logo%20svg.png" width="186" height="130" loading="lazy"><p>&nbsp;</p><p><br><span style="white-space:pre-wrap;">Plot 423 Aguiyi Ironsi Street,&nbsp;</span><br><span style="white-space:pre-wrap;">Maitama, Abuja, FCT 900271,</span><br><span style="white-space:pre-wrap;">Federal Republic of Nigeria.</span></p><div><a href="tel:+2342094617514"><span style="white-space:pre-wrap;">+234-209-461-7000</span></a></div><div><a href="tel:+2342094617514"><span style="white-space:pre-wrap;">+234-209-461-7514</span></a></div><div><a href="/cdn-cgi/l/email-protection#d5bbb6b695bbb6b6fbb2baa3fbbbb2"><span style="white-space:pre-wrap;"><span class="__cf_email__" data-cfemail="9cf2ffffdcf2ffffb2fbf3eab2f2fb">[email&#160;protected]</span></span></a></div></div></div>
+      
+  </div>
+
+    </div>
+  </div>
+
+  </div>
+<div class="views-element-container block block-views block-views-blockfooter-logos-block-1" id="block-nccsubtheme-views-block-footer-logos-block-1">
+  
+    
+      <div data-block="footer"><div class="view view-footer-logos view-id-footer_logos view-display-id-block_1 js-view-dom-id-57bcb56e6c093367a7b6ba10aac40c41902a0b3cc60834760ad0740ae71a05c4">
+  
+    
+      <div class="view-header">
+      <nav role="navigation" aria-labelledby="block-nccsubtheme-mainnavigation-2-menu" id="block-nccsubtheme-mainnavigation-2" class="block block-menu navigation container menu--main">
+            
+  <h5 class="visually-hidden" id="block-nccsubtheme-mainnavigation-2-menu">Main navigation</h5>
+  
+
+        
+            <ul data-block="nav_main" class="navbar-nav justify-content-end flex-wrap nav-level-0">
+                    <li class="nav-item dropdown">
+          <a href="" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Expand menu About NCC">About NCC</a>
+                  <ul data-block="nav_main" class="dropdown-menu nav-level-1">
+                    <li class="nav-item">
+          <a href="/about-NCC/who-we-are" class="dropdown-item" data-drupal-link-system-path="node/327">Who We Are</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/about-ncc/leadership" class="dropdown-item" data-drupal-link-system-path="node/3456">Leadership</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/about-ncc/our-mandate" class="dropdown-item" data-drupal-link-system-path="node/332">Our Mandate</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/about-ncc/strategic-vision" class="dropdown-item" data-drupal-link-system-path="node/333">Strategic Vision</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/strategic-plans" class="dropdown-item" data-drupal-link-system-path="node/34">Strategic Plans</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/about-ncc/telecommunications-history" class="dropdown-item" data-drupal-link-system-path="node/3047">History</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/about-ncc/servicom-charter" class="dropdown-item" data-drupal-link-system-path="node/326">SERVICOM Charter</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/about-ncc/commission-projects" class="dropdown-item" data-drupal-link-system-path="node/3123">Commission Projects</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/policy-education-visit-excursion-and-benchmarking-visits-ncc-0" title="Policy For Education Visits &amp; Excursions" class="dropdown-item">Peering &amp; Educational Visits</a>
+      </li>
+
+        </ul>
+  
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Expand menu Industry">Industry</a>
+                  <ul data-block="nav_main" class="dropdown-menu nav-level-1">
+                    <li class="nav-item dropdown">
+          <a href="" class="dropdown-item">Licensing</a>
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="dropdown-item">Numbering &amp; Type Approval</a>
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="dropdown-item">Spectrum Administration</a>
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="dropdown-item">Regulations &amp; Guidelines</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/industry/operator-questionnaires" class="dropdown-item" data-drupal-link-system-path="node/2780">Questionnaires &amp; Surveys</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/industry/application-forms" class="dropdown-item" data-drupal-link-system-path="node/2840">Application Forms</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/industry/fees-pricing" class="dropdown-item" data-drupal-link-system-path="node/2847">Fees &amp; Pricing</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/industry/nca-2003" class="dropdown-item" data-drupal-link-system-path="node/3046">The NCA 2003</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/internet-governance" class="dropdown-item" data-drupal-link-system-path="node/335">Internet Governance</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/industry/cybersecurity" class="dropdown-item" data-drupal-link-system-path="node/685">Cyber Security</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/DeviceCheckerGuide" class="dropdown-item" data-drupal-link-system-path="node/7483">Device Checker Guide</a>
+      </li>
+
+        </ul>
+  
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Expand menu Consumers">Consumers</a>
+                  <ul data-block="nav_main" class="dropdown-menu nav-level-1">
+                    <li class="nav-item">
+          <a href="/consumers/child-online-protection" class="dropdown-item" data-drupal-link-system-path="node/314">Child Online Protection</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/consumers/public-consultations-0" class="dropdown-item" data-drupal-link-system-path="node/738">Public Consultations</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="http://consumer.ncc.gov.ng/consumer-complaints/procedure-to-file-a-complaint" class="dropdown-item">Consumer Complaints</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/local-government-areas-eligibile-compensation" class="dropdown-item" data-drupal-link-system-path="node/6295">Consumer Compensation</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="https://ncc.gov.ng/coverage-map" class="dropdown-item">Network Coverage Map</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/consumers/consumer-satisfaction-report" class="dropdown-item" data-drupal-link-system-path="node/6887">Consumer Satisfaction Report</a>
+      </li>
+
+        </ul>
+  
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Expand menu Market Data &amp; Reports">Market Data &amp; Reports</a>
+                  <ul data-block="nav_main" class="dropdown-menu nav-level-1">
+                    <li class="nav-item">
+          <a href="/documents" title="All NCC Documents" class="dropdown-item" data-drupal-link-system-path="documents">All Documents</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/industry-statistics" class="dropdown-item" data-drupal-link-system-path="node/2977">Industry Statistics</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/network-performance-report" class="dropdown-item" data-drupal-link-system-path="node/6306">Network Performance Report</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/research-reports" class="dropdown-item" data-drupal-link-system-path="node/613">Research Reports</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/annual-reports" class="dropdown-item" data-drupal-link-system-path="node/2836">Annual Report</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/publications" class="dropdown-item" data-drupal-link-system-path="node/2834">Publications</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="https://uptime.com/statuspage/ncc" class="dropdown-item">Incident Reports</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="https://ncc.gov.ng/market-data-reports/quality-experience#infographic" class="dropdown-item">Quality of Experience</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/quality-service-data" class="dropdown-item" data-drupal-link-system-path="node/2853">Quality of Service Data</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/tarrif-information-overview" class="dropdown-item" data-drupal-link-system-path="node/3572">Tariff information</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/internet-service-provider-data" class="dropdown-item" data-drupal-link-system-path="node/2930">Internet Service Provider Data</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/market-data-reports/consumer-complaint-statistics" class="dropdown-item" data-drupal-link-system-path="node/6742">Consumer Complaint Statistics</a>
+      </li>
+
+        </ul>
+  
+      </li>
+
+                    <li class="nav-item dropdown">
+          <a href="" class="nav-link active dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Expand menu Media Centre">Media Centre</a>
+                  <ul data-block="nav_main" class="dropdown-menu nav-level-1">
+                    <li class="nav-item">
+          <a href="/videos" class="dropdown-item" data-drupal-link-system-path="videos">Gallery</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/media-centre/press-releases" class="active dropdown-item is-active" data-drupal-link-system-path="node/647" aria-current="page">Press Releases</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/media-center/public-notices" class="dropdown-item" data-drupal-link-system-path="node/603">Public Notices</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/media-centre/tenders-procurement" class="dropdown-item" data-drupal-link-system-path="node/605">Tender &amp; Procurements</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/2025-speeches-presentations" class="dropdown-item" data-drupal-link-system-path="node/3400">Speeches &amp; Presentations</a>
+      </li>
+
+        </ul>
+  
+      </li>
+
+                    <li class="nav-item">
+          <a href="/events" class="nav-link" data-drupal-link-system-path="node/3432">Events</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="https://eservices.ncc.gov.ng/" class="nav-link">E-Services</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="https://consumer.ncc.gov.ng/" class="nav-link">Consumer Portal</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/careers-ncc" class="nav-link" data-drupal-link-system-path="node/2061">Careers</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/frequently-asked-questions" class="nav-link" data-drupal-link-system-path="node/737">FAQ</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/webform/contact-us" class="nav-link">Contact Us</a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="/search" class="nav-link" data-drupal-link-system-path="search"><i class="fa-solid fa-solid fa-magnifying-glass" aria-hidden="true"></i> <span class="link-text">Search</span></a>
+      </li>
+
+                    <li class="nav-item">
+          <a href="https://eodb.ncc.gov.ng" class="nav-link">Ease of Doing Business</a>
+      </li>
+
+        </ul>
+  
+
+
+
+  </nav>
+<h5>International Partners</h5>
+    </div>
+      
+      <div class="view-content">
+          <div class="views-row"><div class="views-field views-field-nothing"><span class="field-content"><a href="https://itu.int/" target="_blank">
+   <div class="f-logo"><img src="/sites/default/files/2024-12/ITU-logo.svg" /></div>
+</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-nothing"><span class="field-content"><a href="https://atuuat.africa/" target="_blank">
+   <div class="f-logo"><img src="/sites/default/files/2024-12/ATU-logo.svg" /></div>
+</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-nothing"><span class="field-content"><a href="https://cto.int/" target="_blank">
+   <div class="f-logo"><img src="/sites/default/files/2024-12/CTO-logo.svg" /></div>
+</a></span></div></div>
+    <div class="views-row"><div class="views-field views-field-nothing"><span class="field-content"><a href="http://watra.org/" target="_blank">
+   <div class="f-logo"><img src="/sites/default/files/2024-12/WATRA-logo.svg" /></div>
+</a></span></div></div>
+
+    </div>
+  
+          </div>
+</div>
+
+  </div>
+<div id="block-nccsubtheme-spacer" class="block block-block-content block-block-contentd7da1a67-9a40-40b3-9378-2cfc75c26147">
+  
+    
+        <div class="layout layout--onecol">
+    <div  class="layout__region layout__region--content">
+      
+    </div>
+  </div>
+
+  </div>
+
+  </div>
+
+  </div>
+</footer>
+<div class="social-media-footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="social-media-icon twitter">
+                    <a href="https://twitter.com/ngcomcommission" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg></a>
+                </div>
+                <div class="social-media-icon facebook">
+                    <a href="http://www.facebook.com/nigerian.communications.commission" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"/></svg></a>
+                </div>
+                <div class="social-media-icon youtube">
+                    <a href="https://www.youtube.com/user/NgComCommission" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80L0 432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></a>
+                </div>
+                <div class="social-media-icon instagram">
+                    <a href="https://www.instagram.com/ngcomcommission/" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a>
+                </div>
+                <div class="social-media-icon linkedin">
+                    <a href="https://ng.linkedin.com/company/nigerian-communications-commission" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M100.3 448H7.4V148.9h92.9zM53.8 108.1C24.1 108.1 0 83.5 0 53.8a53.8 53.8 0 0 1 107.6 0c0 29.7-24.1 54.3-53.8 54.3zM447.9 448h-92.7V302.4c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7V448h-92.8V148.9h89.1v40.8h1.3c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3V448z"/></svg></a>
+                </div>
+            </div>
+            <div class="col-sm-6 copyright-text" style="color:#666;font-size:10pt;padding:15px;text-align:right;">&copy; 2025 Nigerian Communications Commission. All Rights Reserved.</div>
+        </div>
+    </div>
+</div>
+
+  </div>
+
+    <div class="b-accessibility-menu__button js-accessibility-btn am-skip" id="b-accessibility-menu"></div>
+
+<div class="b-accessibility-menu__wrapper js-accessibility-menu am-skip">
+  <div class="b-accessibility-menu am-skip">
+    <div class="b-accessibility-menu__header am-skip">
+      <div class="b-accessibility-menu__title am-skip">Accessibility menu</div>
+      <div class="b-accessibility-menu__close js-accessibility-close am-skip"></div>
+    </div>
+    <div class="b-accessibility-menu__content am-skip">
+      <div class="b-accessibility-menu__items am-skip">
+                  <div class="b-accessibility-menu__item-wrapper am-skip">
+            <div class="b-accessibility-menu__item am-skip type-contrast" data-type="contrast" data-title="Contrast settings">
+              <div class="b-accessibility-menu__title am-skip"><span class="am-skip">Contrast settings</span></div>
+              <div class="b-accessibility-menu__links am-skip">
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="High contrast"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Inversion"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="White"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Comfort"></div>
+                              </div>
+            </div>
+          </div>
+                  <div class="b-accessibility-menu__item-wrapper am-skip">
+            <div class="b-accessibility-menu__item am-skip type-font_size" data-type="font_size" data-title="Font size">
+              <div class="b-accessibility-menu__title am-skip"><span class="am-skip">Font size</span></div>
+              <div class="b-accessibility-menu__links am-skip">
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Font size"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Font size"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Font size"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Font size"></div>
+                              </div>
+            </div>
+          </div>
+                  <div class="b-accessibility-menu__item-wrapper am-skip">
+            <div class="b-accessibility-menu__item am-skip type-letter_spacing" data-type="letter_spacing" data-title="Letter spacing">
+              <div class="b-accessibility-menu__title am-skip"><span class="am-skip">Letter spacing</span></div>
+              <div class="b-accessibility-menu__links am-skip">
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Increased interval"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Moderate interval"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Wide interval"></div>
+                              </div>
+            </div>
+          </div>
+                  <div class="b-accessibility-menu__item-wrapper am-skip">
+            <div class="b-accessibility-menu__item am-skip type-line_height" data-type="line_height" data-title="Line height">
+              <div class="b-accessibility-menu__title am-skip"><span class="am-skip">Line height</span></div>
+              <div class="b-accessibility-menu__links am-skip">
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Line height (1.5x)"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Line height (1.75x)"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Line height (2x)"></div>
+                              </div>
+            </div>
+          </div>
+                  <div class="b-accessibility-menu__item-wrapper am-skip">
+            <div class="b-accessibility-menu__item am-skip type-images" data-type="images" data-title="Images">
+              <div class="b-accessibility-menu__title am-skip"><span class="am-skip">Images</span></div>
+              <div class="b-accessibility-menu__links am-skip">
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Grayscale"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Disabled"></div>
+                              </div>
+            </div>
+          </div>
+                  <div class="b-accessibility-menu__item-wrapper am-skip">
+            <div class="b-accessibility-menu__item am-skip type-font_style" data-type="font_style" data-title="Font">
+              <div class="b-accessibility-menu__title am-skip"><span class="am-skip">Font</span></div>
+              <div class="b-accessibility-menu__links am-skip">
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Serif"></div>
+                                  <div class="b-accessibility-menu__link js-accessibility-link am-skip" data-title="Sans serif"></div>
+                              </div>
+            </div>
+          </div>
+              </div>
+      <div class="b-accessibility-menu__reset js-accessibility-reset am-skip">Reset the settings</div>
+    </div>
+  </div>
+</div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{"baseUrl":"\/","pathPrefix":"","currentPath":"node\/647","currentPathIsAdmin":false,"isFront":false,"currentLanguage":"en"},"pluralDelimiter":"\u0003","suppressDeprecationErrors":true,"ajaxPageState":{"libraries":"eJx9kltywyAMRTeEzU-7HkbGClECiEGyW3f1VZw-nLbTH5DuZYQ4CGJEEZook26hYF18FHEwz8pQN_8ZjKfOVd3ErKId2lMoPEP2k3xE40yQOY1wgdfvY89-AsGH_CscLjJkUBQ9-inzBHkQ3TLVdHSKNQoJxUXu6Cv3Apne0OESIvOV0LbSMkGN6P8Sw4wnWLK6E-lKs_iP_SunSmbaO-EFhQv6QzzKmv7zRjlTcYk5ZQxQIW9KUfxPwWXYeNEwk0ResW-eK0bOrhiJbggDRa6yYzMA6GqMh3IP2c2TZdIzWjtxEeUSLo_qD5pHixvWgK92q9ULZl_FcU9QKXUoEs639vwvxTUwvLdlKFTvmVA2ZzjZbw7KzckmiuX-9TrZVCXYJ2u_eDwoTrdmcFrrvFoTM65k42gCeYXJuBmmZsTcSvgifl9HG7cl4ztAiRHQ","theme":"nccsubtheme","theme_token":null},"ajaxTrustedUrl":{"\/media-centre\/press-releases":true,"\/search":true},"fitvids":{"selectors":".node\r,.field--name-field-media-oembed-video\r,.field-content","custom_vendors":"iframe[src^=\u0022https:\/\/youtu.be\u0022],iframe[src^=\u0022https:\/\/youtu.be\u0022]","ignore_selectors":""},"google_analytics":{"account":"G-H8YXLRY0W7","trackOutbound":true,"trackMailto":true,"trackTel":true,"trackDownload":true,"trackDownloadExtensions":"7z|aac|arc|arj|asf|asx|avi|bin|csv|doc(x|m)?|dot(x|m)?|exe|flv|gif|gz|gzip|hqx|jar|jpe?g|js|mp(2|3|4|e?g)|mov(ie)?|msi|msp|pdf|phps|png|ppt(x|m)?|pot(x|m)?|pps(x|m)?|ppam|sld(x|m)?|thmx|qtm?|ra(m|r)?|sea|sit|tar|tgz|torrent|txt|wav|wma|wmv|wpd|xls(x|m|b)?|xlt(x|m)|xlam|xml|z|zip","trackColorbox":true},"eu_cookie_compliance":{"cookie_policy_version":"1.0.0","popup_enabled":true,"popup_agreed_enabled":false,"popup_hide_agreed":false,"popup_clicking_confirmation":false,"popup_scrolling_confirmation":false,"popup_html_info":"\u003Cdiv aria-labelledby=\u0022popup-text\u0022  class=\u0022eu-cookie-compliance-banner eu-cookie-compliance-banner-info eu-cookie-compliance-banner--opt-in\u0022\u003E\n  \u003Cdiv class=\u0022popup-content info eu-cookie-compliance-content\u0022\u003E\n        \u003Cdiv id=\u0022popup-text\u0022 class=\u0022eu-cookie-compliance-message\u0022 role=\u0022document\u0022\u003E\n      \u003Ch2\u003EWe use cookies on this site to enhance your user experience\u003C\/h2\u003E\u003Cp\u003EBy clicking the Accept button, you agree to us doing so.\u003C\/p\u003E\n              \u003Cbutton type=\u0022button\u0022 class=\u0022find-more-button eu-cookie-compliance-more-button\u0022\u003ERead the privacy and cookie policies\u003C\/button\u003E\n          \u003C\/div\u003E\n\n    \n    \u003Cdiv id=\u0022popup-buttons\u0022 class=\u0022eu-cookie-compliance-buttons\u0022\u003E\n            \u003Cbutton type=\u0022button\u0022 class=\u0022agree-button eu-cookie-compliance-secondary-button button button--small\u0022\u003EAccept\u003C\/button\u003E\n              \u003Cbutton type=\u0022button\u0022 class=\u0022decline-button eu-cookie-compliance-default-button button button--small button--primary\u0022\u003ENo, thanks\u003C\/button\u003E\n          \u003C\/div\u003E\n  \u003C\/div\u003E\n\u003C\/div\u003E","use_mobile_message":false,"mobile_popup_html_info":"\u003Cdiv aria-labelledby=\u0022popup-text\u0022  class=\u0022eu-cookie-compliance-banner eu-cookie-compliance-banner-info eu-cookie-compliance-banner--opt-in\u0022\u003E\n  \u003Cdiv class=\u0022popup-content info eu-cookie-compliance-content\u0022\u003E\n        \u003Cdiv id=\u0022popup-text\u0022 class=\u0022eu-cookie-compliance-message\u0022 role=\u0022document\u0022\u003E\n      \n              \u003Cbutton type=\u0022button\u0022 class=\u0022find-more-button eu-cookie-compliance-more-button\u0022\u003ERead the privacy and cookie policies\u003C\/button\u003E\n          \u003C\/div\u003E\n\n    \n    \u003Cdiv id=\u0022popup-buttons\u0022 class=\u0022eu-cookie-compliance-buttons\u0022\u003E\n            \u003Cbutton type=\u0022button\u0022 class=\u0022agree-button eu-cookie-compliance-secondary-button button button--small\u0022\u003EAccept\u003C\/button\u003E\n              \u003Cbutton type=\u0022button\u0022 class=\u0022decline-button eu-cookie-compliance-default-button button button--small button--primary\u0022\u003ENo, thanks\u003C\/button\u003E\n          \u003C\/div\u003E\n  \u003C\/div\u003E\n\u003C\/div\u003E","mobile_breakpoint":768,"popup_html_agreed":false,"popup_use_bare_css":false,"popup_height":"auto","popup_width":"100%","popup_delay":1000,"popup_link":"https:\/\/ncc.gov.ng\/legal","popup_link_new_window":true,"popup_position":false,"fixed_top_position":true,"popup_language":"en","store_consent":false,"better_support_for_screen_readers":false,"cookie_name":"","reload_page":false,"domain":"","domain_all_sites":false,"popup_eu_only":false,"popup_eu_only_js":false,"cookie_lifetime":100,"cookie_session":0,"set_cookie_session_zero_on_disagree":0,"disagree_do_not_show_popup":false,"method":"opt_in","automatic_cookies_removal":true,"allowed_cookies":"","withdraw_markup":"\u003Cbutton type=\u0022button\u0022 class=\u0022eu-cookie-withdraw-tab\u0022\u003EPrivacy settings\u003C\/button\u003E\n\u003Cdiv aria-labelledby=\u0022popup-text\u0022 class=\u0022eu-cookie-withdraw-banner\u0022\u003E\n  \u003Cdiv class=\u0022popup-content info eu-cookie-compliance-content\u0022\u003E\n    \u003Cdiv id=\u0022popup-text\u0022 class=\u0022eu-cookie-compliance-message\u0022 role=\u0022document\u0022\u003E\n      \u003Ch2\u003EWe use cookies on this site to enhance your user experience\u003C\/h2\u003E\u003Cp\u003EYou have given your consent for us to set cookies.\u003C\/p\u003E\n    \u003C\/div\u003E\n    \u003Cdiv id=\u0022popup-buttons\u0022 class=\u0022eu-cookie-compliance-buttons\u0022\u003E\n      \u003Cbutton type=\u0022button\u0022 class=\u0022eu-cookie-withdraw-button  button button--small button--primary\u0022\u003EWithdraw consent\u003C\/button\u003E\n    \u003C\/div\u003E\n  \u003C\/div\u003E\n\u003C\/div\u003E","withdraw_enabled":false,"reload_options":0,"reload_routes_list":"","withdraw_button_on_info_popup":false,"cookie_categories":[],"cookie_categories_details":[],"enable_save_preferences_button":true,"cookie_value_disagreed":"0","cookie_value_agreed_show_thank_you":"1","cookie_value_agreed":"2","containing_element":"body","settings_tab_enabled":false,"olivero_primary_button_classes":" button button--small button--primary","olivero_secondary_button_classes":" button button--small","close_button_action":"close_banner","open_by_default":true,"modules_allow_popup":true,"hide_the_banner":false,"geoip_match":true,"unverified_scripts":[]},"TBMegaMenu":{"TBElementsCounter":{"column":9},"theme":"nccsubtheme"},"user":{"uid":0,"permissionsHash":"c16fbcd983ec69c59613226bb176ec7003d47711a45a040d3f540483d0a2fbea"}}</script>
+<script src="/core/assets/vendor/jquery/jquery.min.js?v=3.7.1"></script>
+<script src="/core/assets/vendor/once/once.min.js?v=1.0.1"></script>
+<script src="/core/misc/drupalSettingsLoader.js?v=10.3.10"></script>
+<script src="/core/misc/drupal.js?v=10.3.10"></script>
+<script src="/core/misc/drupal.init.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/version-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/data-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/disable-selection-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/form-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/jquery-patch-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/scroll-parent-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/unique-id-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/focusable-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/ie-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/keycode-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/plugin-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/safe-active-element-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/safe-blur-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widget-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/labels-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/controlgroup-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/form-reset-mixin-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/mouse-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/checkboxradio-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/draggable-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/resizable-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/button-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/dialog-min.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/tabbable/index.umd.min.js?v=6.2.0"></script>
+<script src="/core/assets/vendor/tua-body-scroll-lock/tua-bsl.umd.min.js?v=10.3.10"></script>
+<script src="https://static.addtoany.com/menu/page.js" defer></script>
+<script src="/modules/addtoany/js/addtoany.js?v=10.3.10"></script>
+<script src="/libraries/fitvids/jquery.fitvids.js?v=10.3.10"></script>
+<script src="/modules/fitvids/js/init-fitvids.js?v=10.3.10"></script>
+<script src="/modules/google_analytics/js/google_analytics.js?v=10.3.10"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://d3js.org/topojson.v3.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/modules/export-data.js"></script>
+<script src="https://code.highcharts.com/modules/accessibility.js"></script>
+<script src="/modules/custom/ncc_analytics/js/ncc-map.js?v=1.2"></script>
+<script src="/themes/bootstrap5/dist/bootstrap/5.3.3/dist/js/bootstrap.bundle.js?v=5.3.3"></script>
+<script src="/core/misc/progress.js?v=10.3.10"></script>
+<script src="/core/assets/vendor/loadjs/loadjs.min.js?v=4.3.0"></script>
+<script src="/core/misc/debounce.js?v=10.3.10"></script>
+<script src="/core/misc/announce.js?v=10.3.10"></script>
+<script src="/core/misc/message.js?v=10.3.10"></script>
+<script src="/core/misc/ajax.js?v=10.3.10"></script>
+<script src="/core/misc/displace.js?v=10.3.10"></script>
+<script src="/core/misc/jquery.tabbable.shim.js?v=10.3.10"></script>
+<script src="/core/misc/position.js?v=10.3.10"></script>
+<script src="/core/misc/dialog/dialog-deprecation.js?v=10.3.10"></script>
+<script src="/core/misc/dialog/dialog.js?v=10.3.10"></script>
+<script src="/core/misc/dialog/dialog.position.js?v=10.3.10"></script>
+<script src="/core/misc/dialog/dialog.jquery-ui.js?v=10.3.10"></script>
+<script src="/core/modules/ckeditor5/js/ckeditor5.dialog.fix.js?v=10.3.10"></script>
+<script src="/core/misc/dialog/dialog.ajax.js?v=10.3.10"></script>
+<script src="/themes/custom/nccsubtheme/js/custom.js?tpbo7y"></script>
+<script src="/themes/custom/nccsubtheme/js/open-external-links.js?tpbo7y"></script>
+<script src="/modules/custom/type_approval_devices_api/js/download.js?tpbo7y"></script>
+<script src="/modules/eu_cookie_compliance/js/eu_cookie_compliance.min.js?v=10.3.10"></script>
+<script src="/modules/tb_megamenu/js/tb-megamenu-frontend.js?v=1.x"></script>
+<script src="/modules/contrib/bootstrap4_modal/js/bs4_modal.dialog.js?v=10.3.10"></script>
+<script src="/modules/contrib/bootstrap4_modal/js/bs4_modal.dialog.ajax.js?v=10.3.10"></script>
+<script src="/modules/custom/organigrams_hover/js/organigrams_hover.js?v=1.x"></script>
+
+  </body>
+</html>

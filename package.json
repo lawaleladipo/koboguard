@@ -1,0 +1,43 @@
+{
+  "name": "koboguard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KòbòGuard AI — Multilingual Nigerian Fintech Scam Triage & WhatsApp/Telegram Hijack Rescue",
+  "scripts": {
+    "dev": "NODE_OPTIONS='--use-system-ca --use-env-proxy' next dev --port 3000",
+    "build": "next build",
+    "start": "NODE_OPTIONS='--use-system-ca --use-env-proxy' next start --port 3000",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "digest": "node scripts/compute-source-digest.mjs",
+    "digest:verify": "node scripts/compute-source-digest.mjs --verify",
+    "brand:generate": "node scripts/generate-brand-assets.mjs",
+    "harness:lint": "node scripts/harness-lint.mjs",
+    "cti:setup-cf-access": "node scripts/setup-cloudflare-access-idp.mjs",
+    "openrouter:test": "NODE_OPTIONS='--use-system-ca --use-env-proxy' node scripts/openrouter-quickstart.mjs",
+    "feedback:triage": "node --env-file-if-exists=.env.local scripts/feedback-triage.mjs",
+    "eval:coverage": "node scripts/run-scam-coverage.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.5.0",
+    "@openrouter/sdk": "^1.5.145",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.4",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "verifiedAtUtc": "2026-11-30T18:47:08.930Z",
+  "sourceDigest": "tree-sha256:66763729550d",
+  "lanIps": [
+    {
+      "interface": "en0",
+      "address": "192.168.100.166"
+    },
+    {
+      "interface": "utun4",
+      "address": "100.127.100.1"
+    }
+  ],
+  "step2_2_dual_instances_connected": {
+    "instance3005Health": "ok",
+    "instance3006Health": "ok",
+    "instance3005BackingStores": {
+      "redis": {
+        "configured": true,
+        "connected": true,
+        "latencyMs": 344,
+        "breaker": "CLOSED"
+      },
+      "supabase": {
+        "configured": true,
+        "connected": true,
+        "latencyMs": 569,
+        "triageEventsCount": 15,
+        "ctiIndicatorsCount": 3,
+        "breaker": "CLOSED"
+      }
+    },
+    "instance3006BackingStores": {
+      "redis": {
+        "configured": true,
+        "connected": true,
+        "latencyMs": 346,
+        "breaker": "CLOSED"
+      },
+      "supabase": {
+        "configured": true,
+        "connected": true,
+        "latencyMs": 570,
+        "triageEventsCount": 15,
+        "ctiIndicatorsCount": 3,
+        "breaker": "CLOSED"
+      }
+    },
+    "passed": true
+  },
+  "step2_3_shared_rate_limit_11_on_3005_12_on_3006": {
+    "first10AllowedOn3005": true,
+    "eleventhOn3005State": "rate_limited",
+    "twelfthOn3006State": "rate_limited",
+    "passed": true
+  },
+  "step2_4_shared_reputation_and_supabase_cti": {
+    "report1On3005Status": 200,
+    "report2On3005Status": 200,
+    "crossInstanceReport3On3006UsingCaseFrom3005Status": 200,
+    "redisSharedStatus": "active_warning",
+    "redisSharedDistinctReportersCount": 3,
+    "lookupOn3005PriorReportState": "multi_day_warning",
+    "lookupOn3006PriorReportState": "multi_day_warning",
+    "supabaseMatchedIndicatorsVisibleOn3006": [
+      {
+        "indicator_type": "phone_number",
+        "digestPrefix": "2b55ba59124b",
+        "sighting_count": 3
+      }
+    ],
+    "supabaseTriageEventsTotalOn3006": 28,
+    "passed": true
+  },
+  "step2_5_restart_persistence_zero_loss": {
+    "while3006Stopped": {
+      "lookup10On3005": "no_prior_reports",
+      "lookup11On3005": "rate_limited",
+      "report3On3005Status": 200
+    },
+    "postRestartLookupOn3006State": "rate_limited",
+    "postRestartRedisReportersCount": 4,
+    "postRestartSupabaseSightingsOn3006": [
+      {
+        "indicator_type": "phone_number",
+        "digestPrefix": "2b55ba59124b",
+        "sighting_count": 4
+      }
+    ],
+    "postRestartSupabaseTriageEventsTotalOn3006": 33,
+    "passed": true
+  },
+  "cleanupCompleted": true,
+  "allGate2StepsPassed": true
+}

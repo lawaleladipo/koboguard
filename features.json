@@ -1,0 +1,62 @@
+[
+  {
+    "id": "feat-01-multilingual-triage-and-tts",
+    "feature": "English, Nigerian Pidgin, and Yorùbá triage + Gemini 3.8 TTS audio",
+    "verification": "__tests__/koboguard.test.ts",
+    "passes": true
+  },
+  {
+    "id": "feat-02-multi-image-ocr-and-live-web-intel",
+    "feature": "1-6 screenshot OCR + live DNS/MX/RDAP/OpenPhish forensics (fixes rogue 2FA & WhatsApp review)",
+    "verification": "__tests__/koboguard.test.ts",
+    "passes": true
+  },
+  {
+    "id": "feat-03-multi-provider-llm-waterfall",
+    "feature": "3 Cloud AI Tiers (Google Gemini -> OpenRouter -> Groq LPU, <= 4,200 ms/attempt, 8,800 ms Cloud budget) + Non-AI Local Rules Fallback",
+    "verification": "scripts/openrouter-quickstart.mjs",
+    "passes": true
+  },
+  {
+    "id": "feat-04-owasp-llm01-ssrf-and-zero-bias",
+    "feature": "Prompt injection defense, SSRF IP guardrails, IOC grounding filter, and secret/bias scrubbing",
+    "verification": "__tests__/koboguard.test.ts",
+    "passes": true
+  },
+  {
+    "id": "feat-05-hybrid-rag-and-golden-evals",
+    "feature": "Hybrid BM25 + Semantic Vector RAG with RRF reranker and 10-case Golden Eval Suite (100% Recall@3)",
+    "verification": "lib/evalSuite.ts",
+    "passes": true
+  },
+  {
+    "id": "feat-06-sse-streaming-cursor-and-golden-signals",
+    "feature": "Real-time SSE stage streaming, cursor pagination, and p50/p95/p99 Golden Signals + Span Traces",
+    "verification": "app/api/agent/stream/route.ts",
+    "passes": true
+  },
+  {
+    "id": "feat-07-preflight-web-readiness",
+    "feature": "HSTS/CSP headers, /api/health, /llms.txt, /robots.txt, /sitemap.xml, JSON-LD, 404/500, /privacy, /terms",
+    "verification": "next.config.ts",
+    "passes": true
+  },
+  {
+    "id": "feat-08-harness-evaluator-and-teaching-sensors",
+    "feature": "AGENTS.md map, 3-tier blast radius, independent post-generation Evaluator hooks, and harness-lint",
+    "verification": "scripts/harness-lint.mjs",
+    "passes": true
+  },
+  {
+    "id": "feat-09-hardened-multistage-docker-stack",
+    "feature": "Multi-stage standalone Dockerfile, non-root cap_drop=ALL, read-only rootfs + tmpfs + named volume, SIGTERM drain",
+    "verification": "scripts/harness-lint.mjs",
+    "passes": true
+  },
+  {
+    "id": "feat-10-rfc5322-eml-and-bec-forensics",
+    "feature": "RFC 5322 .eml file upload, multipart MIME decoding, SPF/DKIM/DMARC + live DNS _dmarc, BEC Reply-To & HTML anchor spoof detection (Web + Telegram)",
+    "verification": "lib/emailForensics.ts",
+    "passes": true
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "verifiedAtUtc": "2026-11-30T19:48:18.700Z",
+  "sourceDigest": "tree-sha256:f6ce44215c23",
+  "liveCloudflareJwksVerification": {
+    "teamDomain": "koboguard-soc.cloudflareaccess.com",
+    "jwksUrl": "https://koboguard-soc.cloudflareaccess.com/cdn-cgi/access/certs",
+    "httpStatus": 200,
+    "latencyMs": 662,
+    "rsaKeyCount": 2,
+    "kids": [
+      "2460a34f93b829ad8bc9f5909fdcdff3517f3c9c21a0e566b758e25c49fec054",
+      "694f938c1c86f5b7e6c69d9a66f6d042aafe30d87dc32f70b894e33ac4f3e674"
+    ],
+    "publicCertPresent": true
+  },
+  "launchGatesStatus": {
+    "launchReady": true,
+    "enforceInRuntime": true,
+    "dpcoSignedOff": true,
+    "privacyMailboxVerified": true,
+    "disputeMailboxVerified": true,
+    "writtenBankFreezeVerified": true,
+    "fundedBackupProvidersConfigured": true,
+    "allOperationalGatesCleared": true,
+    "blockersCount": 0
+  },
+  "liveFundedOpenRouterFailover": {
+    "status": 200,
+    "issuedSignedSubmitterCookie": true,
+    "engine_source": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+    "verdict": "SCAM_DETECTED",
+    "waterfall_attempts": [
+      {
+        "tier": "openrouter",
+        "model": "google/gemini-2.5-flash-lite",
+        "status": "ok",
+        "latencyMs": 5159
+      }
+    ]
+  },
+  "liveFundedGroqFailover": {
+    "status": 200,
+    "engine_source": "groq:openai/gpt-oss-120b+live_web_intel",
+    "verdict": "SCAM_DETECTED",
+    "waterfall_attempts": [
+      {
+        "tier": "groq",
+        "model": "openai/gpt-oss-120b",
+        "status": "ok",
+        "latencyMs": 1855
+      }
+    ]
+  },
+  "ctiSurfaceVerification": {
+    "v2SeparateKeySessionCookieIssued": true,
+    "authMethod": "signed_session_cookie",
+    "analystRole": "approver",
+    "roleSource": "signed_session_cookie",
+    "hasIdpRoleProvenancePolicy": true,
+    "hasSubmitterCountingMethodology": true,
+    "backingStores": {
+      "redis": {
+        "configured": true,
+        "connected": true,
+        "latencyMs": 125,
+        "breaker": "CLOSED"
+      },
+      "supabase": {
+        "configured": true,
+        "connected": true,
+        "latencyMs": 429,
+        "triageEventsCount": 36,
+        "ctiIndicatorsCount": 7,
+        "breaker": "CLOSED"
+      }
+    }
+  }
+}

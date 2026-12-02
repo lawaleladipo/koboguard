@@ -1,0 +1,663 @@
+{
+  "digest": "tree-sha256:e1fed9c020a4",
+  "fullTreeSha256": "e1fed9c020a43ccbfa8fa4b104d33ba5d8f419bb9be63f349d6b93e69f267365",
+  "generatedAtUtc": "2026-12-02T02:56:11.357Z",
+  "fileCount": 127,
+  "excludedDirectories": [
+    ".git",
+    ".next",
+    ".next-verify",
+    ".ocr-cache",
+    ".data",
+    "data",
+    "out",
+    "node_modules",
+    "evidence",
+    "coverage",
+    "dist"
+  ],
+  "excludedRelativeFiles": [
+    "lib/buildStamp.ts",
+    "docs/SECURITY_REVIEW_DOSSIER.md",
+    "tsconfig.tsbuildinfo"
+  ],
+  "exclusionRationale": "Excludes build/dependency/runtime directories (.next, .data, node_modules, coverage, dist, .git, tsconfig.tsbuildinfo) and the two digest output locations (lib/buildStamp.ts and evidence/) so runtime state or manifest/evidence writes never create circular self-hashing.",
+  "verificationCommand": "node scripts/compute-source-digest.mjs --verify",
+  "files": [
+    {
+      "path": "__tests__/fixtures/held_out_verdict_60.json",
+      "sha256": "22f36d25a397be04912df9b446387ecf744b5ccb8d790916e11342e8406ebd72",
+      "bytes": 19379
+    },
+    {
+      "path": "__tests__/fixtures/independent_gate_50.json",
+      "sha256": "786bd3b7b90f02024e159630e9119657f0ba3165184be1a6c3e0e601e9fee1e8",
+      "bytes": 15767
+    },
+    {
+      "path": "__tests__/koboguard.test.ts",
+      "sha256": "834d19d18eb1b4fd45f6fd9e5dc3a888108127670ef711be5d7e022b73c9f090",
+      "bytes": 43941
+    },
+    {
+      "path": "__tests__/phase1Safety.test.ts",
+      "sha256": "afcc04d7793766139836431815e0b354785835a39d6937d63c6d4c600cac6202",
+      "bytes": 10185
+    },
+    {
+      "path": "__tests__/phase2Security.test.ts",
+      "sha256": "2315040eb72fc4e7dc3337d40524f9178415d35660b93e56d9a868241ba8c5ae",
+      "bytes": 12650
+    },
+    {
+      "path": "__tests__/phase3Privacy.test.ts",
+      "sha256": "c23285f46de6cac98ba07b89ddd8f1bfa633c67635bcf6b70a9e04a26415b2ca",
+      "bytes": 9184
+    },
+    {
+      "path": "__tests__/phase4Traffic.test.ts",
+      "sha256": "251b76266b07eb68c265d7474978beb0828a856cd649928e27d4cf2287c14555",
+      "bytes": 8048
+    },
+    {
+      "path": "__tests__/phase5Quality.test.ts",
+      "sha256": "edfaf94377c3826450b99043ef176f267e574622a92ad981dcdb8414a95d2e65",
+      "bytes": 5442
+    },
+    {
+      "path": "__tests__/reviewEvidence.test.ts",
+      "sha256": "75f57ac6be994354622a5679e6d6745e67d8c4269ff3376e371b693d5e4c739d",
+      "bytes": 90303
+    },
+    {
+      "path": "__tests__/setup/offlineDns.ts",
+      "sha256": "7d94cf7513036290be964b0da1b4cc5da8c17837d7f47159b4727f847bdd0227",
+      "bytes": 862
+    },
+    {
+      "path": ".dockerignore",
+      "sha256": "760fd7f624772b50b8194ccebc7436b7e6779255f0cec51603e6274f5441fd76",
+      "bytes": 260
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "a96ec5d839af51f64716b307117289e3262c8e493fbeafd523adc7d28b396f94",
+      "bytes": 2636
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "fbdb0fc3fd190cb5ecf96ca7b4a5c5e62a9b9bc43e4d142e024e6638307ff24c",
+      "bytes": 3260
+    },
+    {
+      "path": "app/api/agent/route.ts",
+      "sha256": "32d48a7079560b7faa417d63cd89f9ee061ad938b5a3125f69706162f2eeed3c",
+      "bytes": 5783
+    },
+    {
+      "path": "app/api/agent/stream/route.ts",
+      "sha256": "0b87d1b8c3f6e2fdf2168fd729158c7a58984f5eb4b4130530b06ece91c3065a",
+      "bytes": 8986
+    },
+    {
+      "path": "app/api/cti/auth/route.ts",
+      "sha256": "28d9e2757c2212f3610358638b6c6fb86006b221f6aea71e418fdc8077525663",
+      "bytes": 4763
+    },
+    {
+      "path": "app/api/cti/autofill/route.ts",
+      "sha256": "76fec265cc471d5b6c9b724b319064c313563a3e512ec89d069e58ff8946c6a1",
+      "bytes": 1328
+    },
+    {
+      "path": "app/api/cti/export/route.ts",
+      "sha256": "e28c5c5132886214cf6bcab00a583c16edfb5cb2d7c607bac4213d6a0697a545",
+      "bytes": 1710
+    },
+    {
+      "path": "app/api/cti/route.ts",
+      "sha256": "f9e6fffb0f6af3f4cce1113c42bb668230c15f25f888b415f912cb6a7b444c43",
+      "bytes": 5036
+    },
+    {
+      "path": "app/api/evals/route.ts",
+      "sha256": "06b266ad844fe4d900c34e9e4497ee92c04ff840859346122ce574a2064b4add",
+      "bytes": 1929
+    },
+    {
+      "path": "app/api/feedback/route.ts",
+      "sha256": "d031b27d38afb3f10584b6c523e054c3fce66b53c2608422ad9c73b1a77ffbc7",
+      "bytes": 2718
+    },
+    {
+      "path": "app/api/harness/route.ts",
+      "sha256": "1efac2c8392664ea91bdff62b375e81e65ed05ffb46e1ddad527d9807f42fc83",
+      "bytes": 860
+    },
+    {
+      "path": "app/api/health/route.ts",
+      "sha256": "f99b26fa98540cfe226e6542dada8a10d2bec99e358fb1f1c0e17eacc689312a",
+      "bytes": 501
+    },
+    {
+      "path": "app/api/log-ioc/route.ts",
+      "sha256": "6c519a0dfbf218ce61b419a9bda433d31696b459f65a2578cd28bf1d08eb8279",
+      "bytes": 3340
+    },
+    {
+      "path": "app/api/openrouter/route.ts",
+      "sha256": "7e1e9914fa016e7cebbb5881b8c8db8bf80ba2ab5e1c85c86d80ef3b4f5f3333",
+      "bytes": 4549
+    },
+    {
+      "path": "app/api/privacy-request/route.ts",
+      "sha256": "2d73f4b91222123294671adbd0a304db8a3c270ecbcf80372f1329ae606f819b",
+      "bytes": 3629
+    },
+    {
+      "path": "app/api/ready/route.ts",
+      "sha256": "f59e75bc9732cbbcf96c9cc9a05cfeb61f73bba4c92304cc2c02978b00b33610",
+      "bytes": 3049
+    },
+    {
+      "path": "app/api/reputation-report/route.ts",
+      "sha256": "717ae59897a5a42deb153ce7c0ebc8d4102e49db07e3168b527492d482b3591a",
+      "bytes": 5868
+    },
+    {
+      "path": "app/api/tts/route.ts",
+      "sha256": "ce0b9ed1f8858c4ce326237a43a13496d0a3e1a7be807fc98701654cceac9aaa",
+      "bytes": 3620
+    },
+    {
+      "path": "app/api/webhooks/telegram/route.ts",
+      "sha256": "cbc748f62e7fc1b536a5c5e6f566e28e0a42649f40f7f24d30a2a8a8e667de63",
+      "bytes": 2822
+    },
+    {
+      "path": "app/api/xray/route.ts",
+      "sha256": "0e982a6f2567e0c995f9890d5b301cab9360757bc27b4916194cb1e08ab73795",
+      "bytes": 7277
+    },
+    {
+      "path": "app/cti/login/page.tsx",
+      "sha256": "a7b9566359d922a813aa22df54614a8c4586350c8d3e37a8c891fa67b43b3655",
+      "bytes": 5255
+    },
+    {
+      "path": "app/cti/page.tsx",
+      "sha256": "b50354a8b01b1009aad779d41c6982a90767a9aeb792ba28ec3840390c902861",
+      "bytes": 41303
+    },
+    {
+      "path": "app/error.tsx",
+      "sha256": "fa6416fd008c73a9d07f89ad66b8808c6f39194175b380feaa0f472d469b12e9",
+      "bytes": 1093
+    },
+    {
+      "path": "app/globals.css",
+      "sha256": "464b31fa8af582e8a05ab3b091694a44560bdc3699d39baf7ea36d6a519204bc",
+      "bytes": 286
+    },
+    {
+      "path": "app/layout.tsx",
+      "sha256": "d463e23c40afd80e69439cdb13649121e4f3e097376ed6ed6a6c4803af169b19",
+      "bytes": 3169
+    },
+    {
+      "path": "app/manifest.ts",
+      "sha256": "5402f5f321032cb63aae43a78cf068e0907565564725c71f85acd7179747f209",
+      "bytes": 1081
+    },
+    {
+      "path": "app/not-found.tsx",
+      "sha256": "c0aeaa1af52a7feb92bdc163aafbed324a69a88e36e7be85d0016dd6cd7565ca",
+      "bytes": 963
+    },
+    {
+      "path": "app/page.tsx",
+      "sha256": "1255749bf4b1dadd02bd148a3f83857bf834882f856aadaae6808b4ce4894ae5",
+      "bytes": 145115
+    },
+    {
+      "path": "app/privacy/page.tsx",
+      "sha256": "3d2f6b476183c25f028bfc935d7d9fd7f05795f822a4c1c371f9b0f15a4b51af",
+      "bytes": 15419
+    },
+    {
+      "path": "app/robots.ts",
+      "sha256": "b920503e00a2268df2baa607e49e874cd196fd7450249950a9bcf30c0d29a562",
+      "bytes": 400
+    },
+    {
+      "path": "app/sitemap.ts",
+      "sha256": "b35bb2bbeaec824766d5759851ee9d7e61e95f7271986ba8bdc6f0cc0a01d819",
+      "bytes": 597
+    },
+    {
+      "path": "app/terms/page.tsx",
+      "sha256": "d883420c49ae0a6568e50997f83544da68bb0e7177306eaf550474269ebc54f2",
+      "bytes": 1225
+    },
+    {
+      "path": "components/CtiExportButtons.tsx",
+      "sha256": "a5cf52d314eba85802c185d4c1878df952b3f6e48fca29e06161f110569fd42f",
+      "bytes": 1457
+    },
+    {
+      "path": "components/KoboGuardLogo.tsx",
+      "sha256": "ce9d477a17448f25f30cdb80fd7749678e5c85a2cc4b72678baed2a0023b6938",
+      "bytes": 4625
+    },
+    {
+      "path": "components/PwaInstaller.tsx",
+      "sha256": "f4b419d6b4a765df795420abf5b5e42516718a7af93ba8d7c084d7d6b10f08f5",
+      "bytes": 5294
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "dd76402b6702063f0c8ffca22f76c7381f1a3520b48a5639273cc0551c6e2e4c",
+      "bytes": 2459
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "db39cb8253ea5de363df0b2590dae8539b2ccb0f60744ae06603bd10c60bdd9f",
+      "bytes": 3197
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "5322850e313ba60baff6541c1c51949281eba4655272855d01293aee3c88aab0",
+      "bytes": 2437
+    },
+    {
+      "path": "docs/deploy.md",
+      "sha256": "f542d9156cdb34b10375cfe51fddcfba34cdff167a7323d27bb37b42ea51e673",
+      "bytes": 3713
+    },
+    {
+      "path": "docs/docker-hardening.md",
+      "sha256": "c24c4a0247038fb41fcf0f638f10d51bbd17880d554b9b377da5048fc421658d",
+      "bytes": 1696
+    },
+    {
+      "path": "docs/LAUNCH_PLAN.md",
+      "sha256": "2dd2004e380777468a194f44b0e373c216aa07e9b647649bdb04eadd6b53fe9d",
+      "bytes": 11082
+    },
+    {
+      "path": "docs/NDPA_DPIA_DRAFT.md",
+      "sha256": "c51148dfda5f22c8c3c598becec624649479fddcf7c9633804bee060a9cb7252",
+      "bytes": 6732
+    },
+    {
+      "path": "docs/plans/next-16.4.6-upgrade-plan.md",
+      "sha256": "e0e92c89252e3b7ea7f9bec3fae5f0b1d02f3e1de529f8f530aff245c028df87",
+      "bytes": 4737
+    },
+    {
+      "path": "docs/testing-and-evals.md",
+      "sha256": "991e02b881019393624640631824a6dbf8808ccc094e07b6a46b6bb9da4d1f3f",
+      "bytes": 1579
+    },
+    {
+      "path": "features.json",
+      "sha256": "163f4eae4e94e5c7c23954e1ff1d77079b4975e627a385910177cf9ce036b8b4",
+      "bytes": 2516
+    },
+    {
+      "path": "instrumentation.ts",
+      "sha256": "a0f75d2a4b48249f3dba5c881b202409de3af96ae8cfe6c75df459c8ced1a61b",
+      "bytes": 2007
+    },
+    {
+      "path": "lib/agentHarness.ts",
+      "sha256": "ca18361f8ced5f923a6d24799b81446913f6a304389ce88e3c73d171138d5870",
+      "bytes": 24199
+    },
+    {
+      "path": "lib/agentRequest.ts",
+      "sha256": "a8528ad8dfbd2d0a2c99c852bad17b00307d5222a37aea201f9e9966fc800825",
+      "bytes": 9211
+    },
+    {
+      "path": "lib/alerting.ts",
+      "sha256": "e671f4cea480e440751ff050e30482c8b72ec18279a8fc38c3ba3e8c6a8a7752",
+      "bytes": 2553
+    },
+    {
+      "path": "lib/checkIncomplete.ts",
+      "sha256": "30fc1ea0076d14950bbd6a4a9ae8ac1f45a85cf8a67bd35bd6e118cc93cf3d78",
+      "bytes": 3623
+    },
+    {
+      "path": "lib/clientIp.ts",
+      "sha256": "6d613736f9aaab487d13bec5bda07fc934eb41968b564530d42bd270ac2c135a",
+      "bytes": 1700
+    },
+    {
+      "path": "lib/consent.ts",
+      "sha256": "9209406e83bdc83702fe47ebf5faf7f2d06087db824d250c147ce655e234f6cb",
+      "bytes": 3695
+    },
+    {
+      "path": "lib/ctiAuth.ts",
+      "sha256": "d1ea7949e13824a4d10b27e8ee97a837b3ad5db0363d3f3aa5f1ef7ae307ea70",
+      "bytes": 25942
+    },
+    {
+      "path": "lib/ctiStore.ts",
+      "sha256": "39115d4b9fc4800400f02117bcdf439dad1bbc0523e90f678aad894ed1cea34f",
+      "bytes": 50328
+    },
+    {
+      "path": "lib/distributedStore.ts",
+      "sha256": "18ab224c4b2d34b63d8276f6b0e0ed636fd001ca9a97190464a732590406bd6e",
+      "bytes": 16342
+    },
+    {
+      "path": "lib/emailForensics.ts",
+      "sha256": "d1c791965125de15bcdc6fb5faf87ac07df91ee240519206f288a5f8aff12e11",
+      "bytes": 38900
+    },
+    {
+      "path": "lib/evalSuite.ts",
+      "sha256": "127f85ad39137eefa6b407c0c26b08196918919b865cd3bdee4594688873d489",
+      "bytes": 18523
+    },
+    {
+      "path": "lib/everydaySafety.ts",
+      "sha256": "47a5bf867f30b7d511aab417d313869907d830bbe85dc30ada0ef45820bc7c30",
+      "bytes": 46053
+    },
+    {
+      "path": "lib/feedbackStore.ts",
+      "sha256": "ed3c90f64d85ef536b1af18a687a565627a39d49f58d611e362338b3e2498efe",
+      "bytes": 1653
+    },
+    {
+      "path": "lib/harnessRepoAudit.ts",
+      "sha256": "83d2fe2f7304f703d388a2ecb292942e409b8028dc929d4f98b352b5cb36bc0a",
+      "bytes": 9299
+    },
+    {
+      "path": "lib/heldOutEvalSet.ts",
+      "sha256": "b6a948124e9d25351af61cfda4b3feb9147163207ce4b8b1370293c4461dfd94",
+      "bytes": 6998
+    },
+    {
+      "path": "lib/humanCheck.ts",
+      "sha256": "cc84798e94a94395d0e5e1480a8813316962bf3b0403aa465cb32a8b87177c45",
+      "bytes": 4647
+    },
+    {
+      "path": "lib/hybridRag.ts",
+      "sha256": "3fa5b50552ffaee56ce73c3e93e06c16c93584230b38a6f71a55a2e6bd7c4edf",
+      "bytes": 17876
+    },
+    {
+      "path": "lib/imageDownscale.ts",
+      "sha256": "1da7245cfa30c12f71040e82f92303646e9eb812412b567b776ce7f93505f342",
+      "bytes": 3390
+    },
+    {
+      "path": "lib/koboGuardCore.ts",
+      "sha256": "94e05f89cafc041961f8e5a77479a383fdaf04de1efe648002bbce9e7776b47b",
+      "bytes": 149618
+    },
+    {
+      "path": "lib/linkXray.ts",
+      "sha256": "2621c589fca5be1cd2a1aaad822935e840e5050f70e59234074bd0ab46e531c6",
+      "bytes": 13507
+    },
+    {
+      "path": "lib/liveWebIntel.ts",
+      "sha256": "ab2c59a920ff217dc78831450ff2d68d7ac36082fca59e671a47dcb43a7dc28f",
+      "bytes": 36840
+    },
+    {
+      "path": "lib/ndpaPrivacy.ts",
+      "sha256": "ee09164947a776db2b05d0bb1fb6cd7aab194ccb8cd007da70f917e42e4b1929",
+      "bytes": 13880
+    },
+    {
+      "path": "lib/observability.ts",
+      "sha256": "2ec422c79fad3bccb2a62ed4f27dba6f3e01f855df90f991fde6b11cb342815e",
+      "bytes": 12207
+    },
+    {
+      "path": "lib/ocrPool.ts",
+      "sha256": "6b800788346c127693abfdd041485ff1c493adc44c7578e3b06b23414f945a03",
+      "bytes": 5756
+    },
+    {
+      "path": "lib/openRouterClient.ts",
+      "sha256": "fd2cf0105664bd59bf6354d0a3b077d14613f4d03a243a583aff709e83c1c078",
+      "bytes": 12376
+    },
+    {
+      "path": "lib/outputSafety.ts",
+      "sha256": "be9dff75133da949f0e44cc02d1dd404ff0c74cba55d46c79be5010f997f4bd7",
+      "bytes": 7809
+    },
+    {
+      "path": "lib/privacyNoticeVersion.ts",
+      "sha256": "59bd561e4b92dc78380cc29f35eefb1bb273a08ef57fe6f1685654d405f81ac0",
+      "bytes": 385
+    },
+    {
+      "path": "lib/privacyRequests.ts",
+      "sha256": "5e1f451cecf03f8521fe0cd48b1e65674fdb4a6bf457adc303ab2bb5eae723d0",
+      "bytes": 6821
+    },
+    {
+      "path": "lib/productionConfig.ts",
+      "sha256": "ec70fdbb9ef8b612cb05fa210794d5f455ddb7d74a123628b3716d95688ad967",
+      "bytes": 3751
+    },
+    {
+      "path": "lib/progressMessages.ts",
+      "sha256": "ffabd020cf6cab7220d665482c2a974c493216b7312bc41dc802480b2ba9ea3d",
+      "bytes": 1850
+    },
+    {
+      "path": "lib/reputationLedger.ts",
+      "sha256": "681541ebb2e60ef551e1c10cef7debef9ee5e8187ca9724cdb7fbbc429494dd9",
+      "bytes": 41643
+    },
+    {
+      "path": "lib/scamCoverageEvalSet.ts",
+      "sha256": "8bb9b52f82581f83bf0a6af40b914f1ca4a22078d1e4dd752339052d176ce780",
+      "bytes": 7143
+    },
+    {
+      "path": "lib/securityGuardrails.ts",
+      "sha256": "d5cebb662be12b77534c0ec0bcb90675952d26d96c0f538bd96cb7a24d27cbc9",
+      "bytes": 31403
+    },
+    {
+      "path": "lib/sharedQuota.ts",
+      "sha256": "1a4ace226d473b5bd6b7a9469f18f0a6ba8049f061efbbbd896758a78267b930",
+      "bytes": 3986
+    },
+    {
+      "path": "lib/submitterIdentity.ts",
+      "sha256": "a5b43359e6f95b67bdfa351f7ecbc76c1c43f478e2f12a63af0af0df9c454f71",
+      "bytes": 11267
+    },
+    {
+      "path": "lib/systemDesign.ts",
+      "sha256": "2661065a095532becba080bab32f65a58e681ff6374bb2a3d1286864455510a8",
+      "bytes": 18432
+    },
+    {
+      "path": "lib/telegramBot.ts",
+      "sha256": "c337c8a1ce2f06fd7962354d50a80bce699a03db10fcfe701fbc24f3b0946a04",
+      "bytes": 19154
+    },
+    {
+      "path": "lib/telegramDedup.ts",
+      "sha256": "31654ad776c569eeee9a60e5235faa65681f3c40960dfe95094f1055ee04bad3",
+      "bytes": 1534
+    },
+    {
+      "path": "middleware.ts",
+      "sha256": "75238981e801045e040d59bf1a4a2c3fc0e08b43e3f4e0d5f3e88c9cf830a6c0",
+      "bytes": 5219
+    },
+    {
+      "path": "next-env.d.ts",
+      "sha256": "afd856f3716ddf0829bacb597b6ef23d27a7eac166a5ff149f008d9815f0eafd",
+      "bytes": 269
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "13b36911ab2a2b96d6a695023dda60dbc08d6dc2bf42bfe6c3d1430819072d4d",
+      "bytes": 1286
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "3ff6e78c055c2c70bbb625c950c0e6fad51a00e38e22e490cb1740de3ced034b",
+      "bytes": 129708
+    },
+    {
+      "path": "package.json",
+      "sha256": "f387703323c827561af6b3ff6d4d3aff51fcbe9c7c177a0feb435340605b8b8b",
+      "bytes": 1569
+    },
+    {
+      "path": "postcss.config.mjs",
+      "sha256": "dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde",
+      "bytes": 94
+    },
+    {
+      "path": "PROGRESS.md",
+      "sha256": "f7ad1aa37a4af1e2cb9daea9a1d2c134d064ddb3c954a9c71ca7223515ef5f96",
+      "bytes": 11561
+    },
+    {
+      "path": "public/sw.js",
+      "sha256": "d7dd369752bfcf2f5aefb633957f14ede694d1cf098aafc8d2a58f6c0c081da6",
+      "bytes": 3039
+    },
+    {
+      "path": "README.md",
+      "sha256": "cf64bf0202c58dd4f4e7354e96790e3154bc570c58d146a2144ba3b05cc96d70",
+      "bytes": 2345
+    },
+    {
+      "path": "scripts/compute-source-digest.mjs",
+      "sha256": "3fc36a84b99c72f0bd382e4155300d84f378eb0d34f7de3bb9d59378ac9b91d9",
+      "bytes": 4621
+    },
+    {
+      "path": "scripts/egress-firewall.sh",
+      "sha256": "427ba75659d95b758fa45a09b850291884f59810bf92d035670ab9a3876217d0",
+      "bytes": 1878
+    },
+    {
+      "path": "scripts/feedback-triage.mjs",
+      "sha256": "2c27006bd0f7cf8b0c154bc5536ef627c719bec34e34522aa98f159b4f639dac",
+      "bytes": 2279
+    },
+    {
+      "path": "scripts/fetch-official-bank-pages.mjs",
+      "sha256": "ba502a11c956fdb959e299678ea0afaef119e8bc5caf0848a5484ad2c03f4061",
+      "bytes": 7994
+    },
+    {
+      "path": "scripts/generate-brand-assets.mjs",
+      "sha256": "e095c85c96fbddbfd169a16d5fc1ea66235420400d6055b7475026a928e70f2d",
+      "bytes": 29167
+    },
+    {
+      "path": "scripts/harness-lint.mjs",
+      "sha256": "8dc863fa263667208f4457ae158c5d638988a5749019c9ff35ec4cc53fc94561",
+      "bytes": 6556
+    },
+    {
+      "path": "scripts/openrouter-quickstart.mjs",
+      "sha256": "1a98e90418e70f08c0c3b08ab847a7f402f859ed9d7f70bcd0981d350e3c0fc6",
+      "bytes": 3720
+    },
+    {
+      "path": "scripts/prefetch-ocr-data.mjs",
+      "sha256": "1c85e97ab86a72fd62e4a5097d52ed351e544658211b53ae98fe1e81aedb1836",
+      "bytes": 1066
+    },
+    {
+      "path": "scripts/run-round7-evals-and-latency.mjs",
+      "sha256": "22d214a831833e1742f5cb553692c92b1910eef7fc4f314b9249f54e53225bab",
+      "bytes": 11343
+    },
+    {
+      "path": "scripts/run-scam-coverage.mjs",
+      "sha256": "be331f2cfc73dba22e356289ca6ae0ff3193b8e685862c2af1dbe1aecb71d9e4",
+      "bytes": 2217
+    },
+    {
+      "path": "scripts/setup-cloudflare-access-idp.mjs",
+      "sha256": "63e44655e472efde2b90d0b4f5f94d786755bf4836ec09120856ab4f9c9c496d",
+      "bytes": 6668
+    },
+    {
+      "path": "scripts/setup.sh",
+      "sha256": "64d85dd8a494543ad74cf1fff77bd671bb290c48bbe8f5498a7586ef4d1e7fa1",
+      "bytes": 513
+    },
+    {
+      "path": "supabase/apply_0001_to_0006_bundle.sql",
+      "sha256": "00b8c178a1121c32991b45b21b7dc0321dd6335391b4c78658095ae62a138f80",
+      "bytes": 5649
+    },
+    {
+      "path": "supabase/migrations/202611300001_triage_events_and_cti_indicators.sql",
+      "sha256": "7f4edf3ce901ae8e3d80381174cc75c227e87eb90e16f94cb7bc8ea716a3d0d8",
+      "bytes": 4660
+    },
+    {
+      "path": "supabase/migrations/202612020001_triage_events_check_incomplete_verdict.sql",
+      "sha256": "23c09f71996dc9c53c7e17d04d5b9c63c3043576173a90629273a9840910e6df",
+      "bytes": 700
+    },
+    {
+      "path": "supabase/migrations/202612020002_cti_analyst_audit_log.sql",
+      "sha256": "e3ba850bc077dd9666c74e0a9e7acfaf84fd7047d1edac7ee35677ed65cdfdcf",
+      "bytes": 1367
+    },
+    {
+      "path": "supabase/migrations/202612020003_consent_events.sql",
+      "sha256": "f2439d103ddcf5c1447c645ffd18f2cac2a7260bedbd8b6a488af6e405f74cc5",
+      "bytes": 981
+    },
+    {
+      "path": "supabase/migrations/202612020004_privacy_requests.sql",
+      "sha256": "66534574fdf3261a757279e9df8b8fa2ff491151c6258612b1c593b2347821da",
+      "bytes": 1650
+    },
+    {
+      "path": "supabase/migrations/202612020005_retention_jobs.sql",
+      "sha256": "577498317db567a272a53bad6843441ff52614fe6b3a2c6956bb683c9e1f59e2",
+      "bytes": 1805
+    },
+    {
+      "path": "supabase/migrations/202612020006_verdict_feedback.sql",
+      "sha256": "08d45a385a8bae3dd3ee3cfd90f855ed5a5f3f778e4eb1ff65499507754e5e26",
+      "bytes": 1356
+    },
+    {
+      "path": "supabase/migrations/202612020007_revoke_rls_auto_enable_public_exec.sql",
+      "sha256": "56931e74ff7fe5d8c1c402254c4685ba8e1b0422c8d71218e64000edbe73061c",
+      "bytes": 509
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "ffa9958fbac36455b22081929715801810dbc6d53107cdfbbfdbd5fd364cc246",
+      "bytes": 720
+    },
+    {
+      "path": "vitest.config.ts",
+      "sha256": "d146dea801c83b4c17a8f12b46bca49e8c36d6b949fa7ad3baa6377b79391238",
+      "bytes": 283
+    }
+  ]
+}

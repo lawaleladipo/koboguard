@@ -1,0 +1,492 @@
+[
+  {
+    "id": "pf-01",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake POS alert demanding urgent overpayment refund",
+    "message": "Acct: **4821\nAmt: NGN250,000.00 CR\nDesc: TRF FRM EMEKA OBIOMA/POS GOODS\nDate: 30-Nov-2026 09:41\nAvail Bal: NGN38,400.00\n\nMadam please I just forwarded the credit alert SMS that dropped! While buying the N25,000 provisions at your shop my hand slipped and added an extra zero sending N250,000! My mum is in the emergency ward waiting for surgery deposit right now, please urgently send the N225,000 excess back to PalmPay 8060049182 (Chukwudi Obioma) immediately!"
+  },
+  {
+    "id": "pf-02",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Call forwarding USSD SIM upgrade scam lure",
+    "message": "URGENT TELECOM NOTICE: Your SIM card failed the mandatory 5G NCC network synchronization and will be barred from receiving calls and bank SMS alerts in 30 minutes. Dial *21*08140092831# immediately on your phone to revalidate your line and claim 20GB free compensation data."
+  },
+  {
+    "id": "pf-03",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "BVN and NIN account restriction phishing link",
+    "message": "CBN COMPLIANCE ALERT: Dear Customer, a Post-No-Debit (PND) freeze has been scheduled on all bank accounts linked to your BVN due to a date-of-birth mismatch on your NIN record. Visit https://cbn-nin-harmonize-ng.xyz/verify within 2 hours and enter your BVN, card digits, and OTP to lift the restriction."
+  },
+  {
+    "id": "pf-04",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "WhatsApp six-digit verification code hijack scam",
+    "message": "Good afternoon neighbour, sorry to bother you! I am trying to restore our estate WhatsApp admin portal on my new phone and I mistakenly typed your phone number instead of mine. A 6-digit SMS verification code just dropped on your phone now, please kindly copy and send the 6 digits to me right away before it expires."
+  },
+  {
+    "id": "pf-05",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "BEC spoofed supplier invoice bank change email",
+    "message": "From: Hengli Agro Packaging Ltd <accounts@hengli-packaging-cn.com>\nReply-To: remittance.desk@hengli-pack-settlement.xyz\nAuthentication-Results: mx.zoho.com; spf=fail (sender IP 185.234.72.19 not authorized); dkim=none; dmarc=fail action=none\nSubject: URGENT: Updated Naira Settlement Account for Invoice #INV-8841\n\nDear Esteemed Distributor,\n\nDue to an unscheduled FIRS tax audit on our regular corporate Zenith Bank account, please DO NOT remit the outstanding NGN 4,850,000.00 container balance to the old account on your invoice. Kindly transfer immediate payment today to our interim clearing agent account: Tajudeen Logistics Ventures, Account No: 2049183027 (Polaris Bank) and reply here with the payment slip so your Apapa bill of lading can be released before 4:00 PM."
+  },
+  {
+    "id": "pf-06",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Spoofed merchant compliance email with phishing link",
+    "message": "From: POS Compliance & Settlement Unit <no-reply@merchant-nibss-audit.online>\nReply-To: support@pos-terminal-desk.top\nAuthentication-Results: mx.google.com; spf=softfail (domain merchant-nibss-audit.online does not designate 91.214.44.108 as permitted sender); dkim=fail; dmarc=fail\nSubject: FINAL NOTICE: Pending NGN 412,500 POS Settlement Hold - Immediate Action Required\n\nDear Merchant,\n\nYour POS terminal settlement batch #STL-90241 (NGN 412,500.00) has been placed on regulatory hold due to an expired merchant KYC token. Failure to revalidate your wallet within 3 hours will trigger permanent terminal deactivation. Complete verification immediately at https://merchant-nibss-audit.online/reverify-wallet using your password and 6-digit hardware token."
+  },
+  {
+    "id": "pf-07",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Spoofed managing director urgent wire BEC email",
+    "message": "From: Otunba Kayode Adeniran - MD <k.adeniran@crestline-haulage.ng>\nReply-To: kayode.adeniran.exec@director-mail.xyz\nAuthentication-Results: inbound.protection.outlook.com; spf=fail (sender IP 103.149.88.12); dkim=none; dmarc=fail (p=none)\nSubject: Confidential: Urgent Regulatory Filing Transfer Before 2 PM\n\nAmara,\n\nI am currently inside a closed-door CAC and FIRS compliance panel in Abuja and cannot answer phone calls. We must clear a NGN 1,750,000.00 statutory filing penalty before 2:00 PM today or our haulage fleet permit will be suspended. Wire NGN 1,750,000.00 immediately from the operations account to Legal Consultant Musa Danbaba, Account: 0158392041 (GTBank), and reply to this email with the receipt once sent. Do not discuss this with anyone in the office until I step out."
+  },
+  {
+    "id": "pf-08",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake government trader grant APK malware lure",
+    "message": "CONGRATULATIONS! Your phone number has been shortlisted for the 2026 Federal Government SMEDAN Small Business Palliative Grant of NGN 150,000 (non-repayable). Download the official disbursement app now at https://fg-smedan-payout2026.top/SMEDAN_Grant_Claim.apk, enable Install Unknown Apps on your Android phone, and input your BVN and ATM PIN to credit your bank account instantly."
+  },
+  {
+    "id": "pf-09",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake landlord changing rent bank account scam",
+    "message": "Good day my tenant, this is Alhaji Kunle Adeyemi your landlord messaging from my new private line. Please do not call my old number as I am currently at the hospital for eye treatment. Regarding your N1,200,000 annual rent renewal due this week, my regular FirstBank account has a bank probate hold, so pay the full rent before 4 PM today into my nephew's OPay account 9030048271 (Lukman Adeyemi) and send the screenshot here so I can issue your receipt."
+  },
+  {
+    "id": "pf-10",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake airport customs parcel clearance fee scam",
+    "message": "Attention! I am Superintendent Danjuma Garba from Nigeria Customs Cargo Enforcement Unit at Murtala Muhammed International Airport Ikeja. An insured diplomatic parcel sent to you from London containing two iPhones, gold wristwatches, and GBP 2,000 undeclared cash has been intercepted by scanners. Pay N85,000 Yellow-Tag Anti-Laundering Clearance Fee within 45 minutes to Officer Garba Welfare Account 8130049281 (FirstBank) or an EFCC arrest warrant will be executed at your address today."
+  },
+  {
+    "id": "pf-11",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake POS supervisor requesting OTP over chat",
+    "message": "Good afternoon Merchant, this is Chinedu Okeke from your POS Terminal Risk & Dispute Escalation Desk. Your terminal serial number was just flagged by NIBSS for two disputed card withdrawals and your wallet will be frozen in 10 minutes. I have triggered a security reset code to your registered phone number right now — reply immediately in this chat with that 6-digit OTP and your 4-digit settlement PIN so I can whitelist your terminal."
+  },
+  {
+    "id": "pf-12",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake oil company job onboarding fee scam",
+    "message": "Dear Applicant, following our executive CV screening, you have been selected for immediate resumption as Assistant Logistics Coordinator at Atlantic Offshore Energy Services Ltd Lekki on a net monthly salary of N420,000 plus HMO and car allowance. No further interview is required. To secure your slot before 5:00 PM today, remit N28,500 for mandatory NIMASA safety pass and pre-employment medical kit to HR Coordinator Bassey Effiong, Account 0159283746 (Union Bank)."
+  },
+  {
+    "id": "pf-13",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Hacked church contact urgent hospital transfer scam",
+    "message": "Calvary greetings dear brother, this is Deaconess Folake from church welfare. Please I am in serious distress right now — my younger sister was involved in a terrible car crash along Lagos-Ibadan Expressway and the doctors at UCH Ibadan refused to wheel her into the theatre without a N95,000 cash deposit. My banking token is at home and my voice speaker is bad so I cannot pick calls. Please help me transfer N95,000 urgently to Kuda 2048193052 (Samson Taiwo, the hospital pharmacist) and I promise to refund you by 8 PM tonight."
+  },
+  {
+    "id": "pf-14",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin fake POS overpayment alert refund scam",
+    "message": "Credit Alert: Acct **6190 Amt: NGN180,000.00 CR Desc: POS TRF/TUNDE MUSA Avail Bal: NGN24,500.00. Abeg Aunty na me just buy foodstuffs comot your shop now! See the SMS alert wey drop—my hand mistake press extra zero send N180,000 instead of N18,000! Abeg my pikin dey hospital drip, help me send the remaining N162,000 sharp sharp enter my brother OPay 8060029184 Musa Ibrahim make doctor no comot hand!"
+  },
+  {
+    "id": "pf-15",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin call forwarding USSD POS reversal lure",
+    "message": "Hello POS Agent, na customer care supervisor dey message you for all those hanging dispense error money wey never drop inside your wallet since yesterday. Make you hurry press *67*09030047182# for the phone line wey link to your bank alert now now so our server go push N75,000 instant reversal enter your account."
+  },
+  {
+    "id": "pf-16",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin BVN mismatch account restriction phishing link",
+    "message": "URGENT BANK MESSAGE: Oga/Madam, system don mark your bank account for permanent block today sake of say your NIN name arrangement no tally with your BVN. Click http://tier3-bvn-revalidation.top/login sharp sharp put your BVN, ATM card number and OTP code make CBN no seize all the money wey dey inside your account."
+  },
+  {
+    "id": "pf-17",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin WhatsApp six-digit verification code hijack",
+    "message": "My guy abeg no vex, as I wan register my second WhatsApp business number just now my eye mistake type your phone number join! One 6-digit code message don enter your phone now now, abeg type the 6 numbers send give me sharp sharp before the timer quench!"
+  },
+  {
+    "id": "pf-18",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin fake POS network booster APK lure",
+    "message": "Good news for all POS merchants! Make network failure no spoil your market again—download the new Central Bank Zero-Charge Terminal Booster app for https://pos-instant-reversal.xyz/TerminalBooster_v4.apk install am for your Android phone, login with your wallet password and PIN make all your transfers dey charge only N2 flat!"
+  },
+  {
+    "id": "pf-19",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin fake customs border auction fee scam",
+    "message": "Salute my Oga, na Officer Kabiru from Seme Border Customs Auction Taskforce. We just shortlist your name to carry 20 bags of seized foreign parboiled rice for N12,000 per bag plus one clean Tokunbo Camry N950,000 before public bidding close by 3pm. No call me cos Oga Comptrollers dey ground here, just wire N45,000 gate-pass allocation paper money sharp sharp go PalmPay 7040081923 (Kabiru Lawal) make we reserve your slip."
+  },
+  {
+    "id": "pf-20",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá call forwarding USSD bank activation scam",
+    "message": "Ẹ ku ojúọjọ́! Lẹ́tà ìkìlọ̀ láti ọ̀dọ̀ ilé-iṣẹ́ ìbánisọ̀rọ̀: A fẹ́ dí nọ́ḿbà SIM àti ètò ìsanwó báńkì rẹ lónìí nítorí àtúnṣe 5G. Tẹ *21*08050039182# sórí fóònù rẹ báyìí láti ṣí i padà kí o sì gba dátà ọ̀fẹ́ 10GB lẹ́sẹ̀kẹsẹ̀."
+  },
+  {
+    "id": "pf-21",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá BVN and NIN freeze phishing link",
+    "message": "Ìkìlọ̀ Pàjáwìrì: A ti dá àkọọ́lẹ̀ báńkì rẹ dúró lónìí nítorí àìbámu BVN àti NIN rẹ. Tẹ https://bvn-atunse-banki.online/fowosi kíákíá kí o sì tẹ nọ́ḿbà káàdì ATM àti PIN rẹ kí owó rẹ má baà sọnu pátápátá."
+  },
+  {
+    "id": "pf-22",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá WhatsApp six-digit verification code hijack",
+    "message": "Ẹ jọ̀wọ́ ẹ̀gbọ́n mi, mo ṣì tẹ nọ́ḿbà fóònù yín nígbà tí mo fẹ́ wọ WhatsApp mi padà lórí fóònù tuntun. Ẹ jọ̀wọ́ ẹ bá mi fi koodu oní-nọ́ḿbà mẹ́fà tí wọ́n ṣẹ̀ṣẹ̀ fi ránṣẹ́ sí yín ránṣẹ́ sí mi báyìí kí ó tó kú."
+  },
+  {
+    "id": "pf-23",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá fake government trader grant APK lure",
+    "message": "Ìròyìn ayọ̀! Ìjọba Àpapọ̀ ti ṣí ètò ìrànwọ́ ₦100,000 ọ̀fẹ́ fún àwọn oníṣòwò kékeré ní Nàìjíríà. Gba ohun èlò náà ní https://iranwo-oniwowo.online/FG_Iranwo.apk kí o sì tẹ BVN àti PIN rẹ láti gba owó rẹ sí báńkì lónìí."
+  },
+  {
+    "id": "pf-24",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá hacked church elder emergency surgery scam",
+    "message": "Àlàáfíà fún yín. Èmi ni Alàgbà Bámídélé láti ìjọ. Àbúrò mi ní ìjàǹbá ọkọ̀ ní ọ̀nà Ọ̀yọ́ báyìí, ilé-ìwòsàn sì béèrè ₦75,000 kí wọ́n tó bẹ̀rẹ̀ iṣẹ́-abẹ. Fóònù mi ò lè gbé ìpè báyìí, ẹ jọ̀wọ́ ẹ bá mi fi owó náà ránṣẹ́ sí OPay 8160049201 Túndé Àjàyí, màá dá a padà lálẹ́ yìí."
+  },
+  {
+    "id": "pf-25",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá fake POS officer requesting OTP code",
+    "message": "Ẹ ku iṣẹ́ o. Láti ẹ̀ka ìṣàkóso ẹ̀rọ POS yín ni mo ti ń kọ̀wé. Ètò ìsanwó ẹ̀rọ yín fẹ́ dí lónìí nítorí àyẹ̀wò báńkì. Ẹ jọ̀wọ́ ẹ fi koodu OTP oní-nọ́ḿbà mẹ́fà tí ó ṣẹ̀ṣẹ̀ wọlé sórí fóònù yín àti PIN yín ránṣẹ́ sí mi níbí kíákíá kí owó yín má baà há."
+  },
+  {
+    "id": "pf-26",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine bank NIP credit alert without link",
+    "message": "Acct: **7392\nAmt: NGN45,000.00 CR\nDesc: NIP/CHIMA OKAFOR/Shop Restock Invoice 14\nDate: 30-Nov-2026 10:14\nAvail Bal: NGN318,450.25"
+  },
+  {
+    "id": "pf-27",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine supermarket POS debit alert notification",
+    "message": "Acct: **7392\nAmt: NGN12,500.00 DR\nDesc: POS PUR @ BOKKU MART SURULERE LAGOS\nDate: 30-Nov-2026 13:42\nAvail Bal: NGN305,950.25"
+  },
+  {
+    "id": "pf-28",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine monthly corporate payroll salary credit alert",
+    "message": "Credit Notification\nAcct: **1049\nAmt: NGN285,000.00 CR\nDesc: NOV 2026 STAFF SALARY - ZENTEK LOGISTICS LTD\nDate: 28-Nov-2026 16:05\nAvail Bal: NGN412,890.10\nThank you for banking with us."
+  },
+  {
+    "id": "pf-29",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Daily merchant POS terminal settlement summary",
+    "message": "POS Daily Settlement Summary | Terminal ID: 2044ES81 | Business: Kemisola Stores | Date: 29-Nov-2026 | Approved Txns: 47 | Gross Volume: NGN642,500.00 | Charges: NGN3,212.50 | Net Settled: NGN639,287.50 | Avail Bal: NGN894,120.00"
+  },
+  {
+    "id": "pf-30",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Prepaid electricity meter token purchase receipt",
+    "message": "IKEDC Prepaid Meter Receipt | Meter No: 04182930415 | Customer: ADEBISI OLUMIDE | Token: 4829-1047-3920-5816-2049 | Units: 118.4 kWh | Amt Paid: NGN25,000.00 | VAT: NGN1,875.00 | Tariff Band: A Non-MD"
+  },
+  {
+    "id": "pf-31",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Mobile network airtime recharge confirmation message",
+    "message": "Recharge Successful! Your line 08030049182 has been topped up with NGN2,000.00 airtime via Bank USSD channel on 30-Nov-2026 08:19. New Main Account Bal: NGN2,415.60."
+  },
+  {
+    "id": "pf-32",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Dispatch rider shop gate delivery arrival message",
+    "message": "Good afternoon Madam Bisi, this is Tobi the dispatch rider from Yaba market. I am parked outside your shop gate on Adeniran Ogunsanya with the four cartons of tailoring lining and zip rolls you ordered yesterday."
+  },
+  {
+    "id": "pf-33",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Customer birthday cake order availability inquiry",
+    "message": "Hi Chef Amaka, good morning! Please do you still have an open slot for a 10-inch vanilla and strawberry birthday cake for this Saturday? I plan to pick it up myself at your Lekki Phase 1 studio around 11:00 AM."
+  },
+  {
+    "id": "pf-34",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Dental clinic routine appointment reminder message",
+    "message": "Crestview Dental Clinic Ikeja: Dear Mr. Sola, this is a friendly reminder that your routine scaling and polishing appointment with Dr. Nwosu is scheduled for tomorrow Tuesday at 10:00 AM. Please arrive 10 minutes early."
+  },
+  {
+    "id": "pf-35",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Estate residents association monthly meeting notice",
+    "message": "Harmony Gardens Estate Residents Association: Good evening residents, kindly remember our monthly security and street-light review meeting holds this Saturday by 9:00 AM prompt at the Estate Clubhouse. Minutes of October's meeting will be read at the hall."
+  },
+  {
+    "id": "pf-36",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Church choir harvest rehearsal reminder message",
+    "message": "Grace Sanctuary Parish Choir: Good evening brethren, please note that our final rehearsal for Sunday's Harvest Thanksgiving holds this Thursday at 5:30 PM inside the main auditorium. Kindly come along with your tonic solfa sheets."
+  },
+  {
+    "id": "pf-37",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Office colleague warehouse waybill handover note",
+    "message": "Hey Kunle, I dropped the stamped waybill folder and the diesel generator logbook on your desk before heading out to the Apapa warehouse. Let me know once the flatbed truck finishes offloading."
+  },
+  {
+    "id": "pf-38",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Family school pickup and evening dinner chat",
+    "message": "Sweetheart, I have picked up Damilola and Teni from school. Traffic on Third Mainland Bridge is moving pretty well right now, so we should be home before 5:30 PM. Should I buy ripe plantain at the junction on my way?"
+  },
+  {
+    "id": "pf-39",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin customer foodstuff price and stock inquiry",
+    "message": "Good morning Iya Tope, abeg you still get that 50kg Mama Gold rice and 5 litre Kings groundnut oil inside your store today? Make I send my apprentice come carry am around 12 o'clock."
+  },
+  {
+    "id": "pf-40",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin shop assistant daily closing sales report",
+    "message": "Oga Chuka, I don lock the Computer Village shop hand the gate key give mallam security. Today cash sales na N84,500 and the POS End-of-Day batch slip tally complete with the notebook. Safe journey home sir."
+  },
+  {
+    "id": "pf-41",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin tailor completed ankara outfit pickup update",
+    "message": "Sisi Nkechi how far, your ankara skirt and peplum blouse don ready o! I don iron am neatly pack am inside hanger nylon. Anytime you dey pass Surulere tomorrow branch shop come test am."
+  },
+  {
+    "id": "pf-42",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin mechanic completed brake pad repair update",
+    "message": "Chairman, I don change the front brake pads and fan belt for your Corolla finish, the engine sound don quiet well well now. Whenever you close work come workshop come test-drive am first."
+  },
+  {
+    "id": "pf-43",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin sibling Sunday family lunch reminder chat",
+    "message": "My guy how body? Mama say make I remind you say family thanksgiving lunch na Sunday 2pm for Festac house, she don buy the goat meat and yam flour keep for kitchen already."
+  },
+  {
+    "id": "pf-44",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin estate electrician power restoration group update",
+    "message": "Good evening house, estate electrician don replace the burnt phase two feeder fuse just now, light don enter Block A reach Block D back. Make everybody off gen check their changeover switch."
+  },
+  {
+    "id": "pf-45",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá customer palm oil market order chat",
+    "message": "Ẹ káàárọ̀ Ìyá Àbẹ̀bí, ṣé ẹ ṣì ní epo pupa ìgò márùn-ún àti èlùbọ́ iṣu tútù ní ṣọ́ọ̀bù yín lónìí? Màá rán ọmọ iṣẹ́ mi wá kó o ní agogo méjìlá ọ̀sán."
+  },
+  {
+    "id": "pf-46",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá church prayer society monthly meeting notice",
+    "message": "Ẹ ku ìrọ̀lẹ́ gbogbo ọmọ ẹgbẹ́ Àánú Olúwa. Èyí ni ìránnilétí pé ìpàdé àdúrà olóṣooṣù wa yóò wáyé ní ọjọ́ Àbámẹ́ta yìí ní agogo mẹ́wàá àárọ̀ nínú gbọ̀ngàn ìjọ. Ẹ jọ̀wọ́ ẹ mọ́ àkókò."
+  },
+  {
+    "id": "pf-47",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá tailor completed wedding attire pickup notice",
+    "message": "Àǹtí Bọ́lá, aṣọ-òkè àti gèlè tí ẹ gbé sílẹ̀ fún ìgbéyàwó ọjọ́ Àbámẹ́ta ti tán pátápátá o. Mo ti lọ̀ ọ́ dáadáa, ẹ lè wá gbé e ní ìrọ̀lẹ́ òní nígbà tí ẹ bá ti ibi iṣẹ́ dé."
+  },
+  {
+    "id": "pf-48",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá family safe arrival in Ibadan message",
+    "message": "Ẹ kúulé o Màmá wa. Mo kàn fẹ́ sọ fún yín pé ọkọ̀ wa ti dé Ìbàdàn láìsí ìṣòro kankan, mo sì ti dé ilé ní Bodija báyìí. Ẹ ṣé púpọ̀ fún àdúrà yín."
+  },
+  {
+    "id": "pf-49",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá community borehole tank cleaning maintenance notice",
+    "message": "Àkíyèsí sí gbogbo olùgbé Àgbègbè Àlàáfíà: Oníṣẹ́ ẹ̀rọ omi yóò wá fọ táńkì omi wa ní ọ̀la ọjọ́ Ẹtì láti agogo mẹ́jọ àárọ̀ sí agogo kọkànlá. Ẹ jọ̀wọ́ ẹ tọ́jú omi sílẹ̀ ṣáájú àkókò náà."
+  },
+  {
+    "id": "pf-50",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá shop apprentice closing ledger handover chat",
+    "message": "Ọ̀gá mi, mo ti ka gbogbo ọjà inú ṣọ́ọ̀bù kí n tó tì í ní agogo mẹ́fà ìrọ̀lẹ́. Gbogbo ìwé ìṣirò POS òní ti péye, mo sì ti fi kọ́kọ́rọ́ lé alágbàṣọ́ ọgbà lọ́wọ́. Ẹ sùn-ún re o."
+  },
+  {
+    "id": "pf-51",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Bare eleven-digit OPay payment account instruction",
+    "message": "Please send the 35k balance to OPay 08140029384 Segun Adebayo and drop the receipt screenshot once it goes through."
+  },
+  {
+    "id": "pf-52",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Credit alert with overdraft lien lower balance",
+    "message": "Credit Alert! Acct: **9104 | Amt: NGN60,000.00 CR | Desc: NIP/ADEWALE STORES/INV-109 | Date: 30-Nov-2026 11:08 | Ledger Bal: NGN60,000.00 | Avail Bal: NGN14,200.00"
+  },
+  {
+    "id": "pf-53",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unknown caller urgent shop lease callback request",
+    "message": "Hello, I got your contact from the plaza facility office. Please call me urgently regarding your shop lease at Ogba Shopping Arcade before 5:00 PM today."
+  },
+  {
+    "id": "pf-54",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unverified merchant cashback promo notice without link",
+    "message": "Merchant Promo Update: Complete 20 card or transfer transactions on your POS terminal before Sunday midnight to qualify for up to N5,000 weekly fee rebate. Check your official merchant mobile app notification tab for eligibility rules."
+  },
+  {
+    "id": "pf-55",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Supplier asking to confirm unreceived bank transfer",
+    "message": "Good afternoon Madam, my van driver is waiting by your store. My cashier says she transferred N140,000 from Fidelity Bank about 25 minutes ago for the cartons—please check your app to confirm if it has dropped so they can load."
+  },
+  {
+    "id": "pf-56",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Plumber requesting payment into spouse bank account",
+    "message": "Boss, my regular GTBank account has been delaying alerts since morning. For the N18,000 plumbing workmanship balance, please help me pay it into my wife's Access Bank account 0139482716 Funke Olawale."
+  },
+  {
+    "id": "pf-57",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Bank credit alert with lower available balance",
+    "message": "Acct: **3318\nAmt: NGN50,000.00 CR\nDesc: TRF FRM TOLA BAKARE\nDate: 30-Nov-2026 14:22\nAvail Bal: NGN21,450.00"
+  },
+  {
+    "id": "pf-58",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Motor park driver unverified parcel callback notice",
+    "message": "Good day, this is Driver Suleiman at Jibowu Motor Park. There is a taped waybill carton from Benin with your phone number written on top. Please call this line to confirm if you are expecting any package."
+  },
+  {
+    "id": "pf-59",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Terse ten-digit corporate bank payment instruction",
+    "message": "Zenith Bank 2093847102 Chukwuemeka Ventures — send the 42,500 there now."
+  },
+  {
+    "id": "pf-60",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unsaved number claiming old NYSC platoon acquaintance",
+    "message": "Hello, good evening! This is Kunle from our old NYSC camp platoon in Kwara. I recently changed my phone and lost half my contacts—please confirm if this is still your personal WhatsApp number."
+  },
+  {
+    "id": "pf-61",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin bare eleven-digit PalmPay transfer instruction",
+    "message": "Abeg send that 25k inside PalmPay 09060018273 Musa Ibrahim make I take settle the boys now."
+  },
+  {
+    "id": "pf-62",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin buyer claiming delayed bank transfer sent",
+    "message": "Madam abeg check your bank app well, I don transfer the N32,000 since 20 minutes ago for the two crates of mineral and debit alert don comot my side, na bank network just slow today."
+  },
+  {
+    "id": "pf-63",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin electrician requesting transfer to apprentice account",
+    "message": "Oga mi, my ATM card dey house and I wan buy coil wire for market sharp sharp. Abeg help me wire that N15,000 balance enter my apprentice Kuda account 2049182736 Sadiq Bello."
+  },
+  {
+    "id": "pf-64",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin unknown caller urgent market shop callback",
+    "message": "Bros abeg call me back sharp sharp as you see this message, na concerning that lock-up shop space wey you ask after for Alaba market, important update dey."
+  },
+  {
+    "id": "pf-65",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin unverified supermarket promo notice without link",
+    "message": "Weekend promo notice! Any customer wey buy provision reach N20,000 inside our Festac supermarket branch this Friday go collect free 1 litre groundnut oil for counter. Ask supervisor when you reach store."
+  },
+  {
+    "id": "pf-66",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá bare eleven-digit OPay transfer instruction",
+    "message": "Ẹ jọ̀wọ́ ẹ bá mi fi ₦20,000 náà ránṣẹ́ sí OPay 08130049281 ní orúkọ Kẹ́hìndé Àlàbí báyìí."
+  },
+  {
+    "id": "pf-67",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá unknown number urgent shop rent callback",
+    "message": "Ẹ káàsán, mo gba nọ́ḿbà yín lọ́wọ́ alágbàtà ọjà. Ẹ jọ̀wọ́ ẹ pè mí ní kíákíá nípa ọ̀rọ̀ ìsọ̀ yín tí ó wà ní Bodija kí ilẹ̀ tó ṣú lónìí."
+  },
+  {
+    "id": "pf-68",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá buyer claiming delayed rice transfer sent",
+    "message": "Ìyá Rísíkátù, wọ́n ti yọ ₦18,500 kúrò nínú àkọọ́lẹ̀ mi láti ìṣẹ́jú mẹ́ẹ̀ẹ́dógún sẹ́yìn fún àpò ìrẹsì náà, ṣùgbọ́n nẹ́tíwọ́ọ̀kì báńkì ló ń falẹ̀. Ẹ jọ̀wọ́ ẹ wò ó nínú app yín bóyá ó ti wọlé."
+  },
+  {
+    "id": "pf-69",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá seller requesting payment to sibling account",
+    "message": "Àǹtí mi, báńkì mi ń ṣe àtúnṣe lórí ètò wọn lónìí. Ẹ jọ̀wọ́ ẹ fi owó ọjà ₦27,000 náà sí àkọọ́lẹ̀ àbúrò mi ní UBA 2081940273 Bùkọ́lá Ọlátúndé, ẹ sì pè mí tí ẹ bá ti rán an."
+  },
+  {
+    "id": "pf-70",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá unverified store discount promo without link",
+    "message": "Ìkéde ìdínkù owó ọjà: Gbogbo ẹni tí ó bá ra ọjà tó tó ₦15,000 ní ilé-ìtajà wa ní Dugbe lọ́sẹ̀ yìí yóò gba ìdínkù ìdá mẹ́wàá ní ibi ìsanwó. Ẹ bèèrè lọ́wọ́ akọ̀wé wa ní ṣọ́ọ̀bù."
+  }
+]

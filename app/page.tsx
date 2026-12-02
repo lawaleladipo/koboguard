@@ -1,0 +1,3300 @@
+"use client";
+
+import Link from "next/link";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ALLOWED_SAFE_USSD_PAYLOADS,
+  BANK_FREEZE_GUIDE_INTRO,
+  CALL_FORWARDING_SCOPE_LIMIT_BY_LANG,
+  DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG,
+  HELPLINE_STATIC_DISCLAIMER,
+  HOW_TO_UNDO_BANK_FREEZE_DETAIL,
+  OFFICIAL_EMERGENCY_KILL_SWITCHES,
+  OFFLINE_HIJACK_RESCUE_STEPS,
+  USSD_DIRECTORY_LAST_REVIEWED_HUMAN,
+  USSD_DIRECTORY_NEXT_REVIEW_HUMAN,
+  isDirectoryReviewOverdue,
+  buildSafeTelHref,
+  buildUnbrandedPatternShareWarning,
+  getPrimaryDialNumber,
+  detectVerifiedShareablePattern,
+  getContextualFollowUpChoices,
+  truncateUrlMiddle,
+} from "@/lib/everydaySafety";
+import { NO_GOOGLE_OR_GROQ_LIMITATIONS } from "@/lib/ndpaPrivacy";
+import { CHECK_INCOMPLETE_CONFIDENCE, getCheckIncompleteCopy } from "@/lib/checkIncomplete";
+import { prepareImageForUpload } from "@/lib/imageDownscale";
+import { progressMessage } from "@/lib/progressMessages";
+import { PRIVACY_NOTICE_VERSION } from "@/lib/privacyNoticeVersion";
+import {
+  KoboOMarkIcon,
+  KoboSkepticalEyeHero,
+  KoboWordmark,
+} from "@/components/KoboGuardLogo";
+
+type Language = "English" | "Pidgin";
+
+// Cloudflare Turnstile bot check (lib/humanCheck.ts). Only used when the server asks for it
+// (403 `human_check_required`); one pass then covers ~30 minutes of scans.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+interface TurnstileApi {
+  render: (
+    el: HTMLElement,
+    opts: {
+      sitekey: string;
+      action?: string;
+      appearance?: "always" | "execute" | "interaction-only";
+      callback: (token: string) => void;
+      "error-callback"?: () => void;
+      "expired-callback"?: () => void;
+    }
+  ) => string;
+  remove: (widgetId: string) => void;
+}
+
+function loadTurnstile(): Promise<TurnstileApi> {
+  const w = window as unknown as { turnstile?: TurnstileApi };
+  if (w.turnstile) return Promise.resolve(w.turnstile);
+  return new Promise((resolve, reject) => {
+    const existing = document.getElementById("cf-turnstile-script") as HTMLScriptElement | null;
+    const script = existing ?? document.createElement("script");
+    const done = () =>
+      w.turnstile ? resolve(w.turnstile) : reject(new Error("Security check could not load."));
+    script.addEventListener("load", done, { once: true });
+    script.addEventListener("error", () => reject(new Error("Security check could not load.")), {
+      once: true,
+    });
+    if (!existing) {
+      script.id = "cf-turnstile-script";
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  });
+}
+
+async function getTurnstileToken(container: HTMLElement | null): Promise<string> {
+  if (!container || !TURNSTILE_SITE_KEY) throw new Error("Security check is not available.");
+  const api = await loadTurnstile();
+  return new Promise((resolve, reject) => {
+    container.innerHTML = "";
+    let widgetId = "";
+    const finish = (fn: () => void) => {
+      clearTimeout(timer);
+      try {
+        if (widgetId) api.remove(widgetId);
+      } catch {
+        // widget already gone
+      }
+      fn();
+    };
+    const timer = setTimeout(
+      () => finish(() => reject(new Error("Security check timed out. Please try again."))),
+      60_000
+    );
+    widgetId = api.render(container, {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: "scan",
+      appearance: "interaction-only",
+      callback: (token) => finish(() => resolve(token)),
+      "error-callback": () => finish(() => reject(new Error("Security check failed. Please try again."))),
+    });
+  });
+}
+
+interface ActionCard {
+  type: "DIAL_USSD" | "COPY_BROADCAST" | "CHECKLIST_STEP" | "NEXT_QUESTION";
+  label: string;
+  payload: string;
+}
+
+interface ExtractedIocs {
+  urls: string[];
+  phone_numbers: string[];
+  ussd_forwarding_targets: string[];
+  bank_accounts: string[];
+  apk_or_handles: string[];
+}
+
+interface WebCitation {
+  title: string;
+  url: string;
+  snippet?: string;
+  source?: string;
+}
+
+interface LinkXrayResult {
+  initialUrl: string;
+  finalUrl: string;
+  finalDomain: string;
+  redirectHops: string[];
+  wasShortenedOrRedirected: boolean;
+  listedOnOpenPhish: boolean;
+  rdapAgeDays: number | null;
+  hasWebARecord: boolean;
+  isHeadlessMailOnly: boolean;
+  livePageTitle: string | null;
+}
+
+interface EmailForensicsUi {
+  sourceLabel: string;
+  subject: string | null;
+  fromRaw: string | null;
+  fromDisplayName?: string | null;
+  fromAddress: string | null;
+  maskedFromAddress?: string | null;
+  fromDomain: string | null;
+  replyToAddress: string | null;
+  maskedReplyToAddress?: string | null;
+  returnPathAddress: string | null;
+  maskedReturnPathAddress?: string | null;
+  checkedHeadersSummary?: string;
+  originatingIp: string | null;
+  authResults: {
+    spf: string;
+    dkim: string;
+    dmarc: string;
+    dkimSigningDomain: string | null;
+  };
+  liveDnsPolicy: {
+    hasSpfRecord: boolean;
+    hasDmarcRecord: boolean;
+    dmarcPolicy: string;
+  };
+  spoofingSignals: {
+    replyToDomainMismatch: boolean;
+    returnPathMismatchUnauthenticated: boolean;
+    displayNameSpoofsEmailOrBrand: boolean;
+    spoofedBrandInDisplayName: string | null;
+    freemailUsedForCorporateClaim: boolean;
+  };
+  deceptiveLinks: Array<{
+    visibleTextDomain: string;
+    actualHrefUrl: string;
+    actualHrefDomain: string;
+  }>;
+  attachments: Array<{
+    fileName: string;
+    contentType: string;
+    sizeBytes: number;
+    sha256: string | null;
+    isDangerousExtension: boolean;
+    extractedUrlsCount?: number;
+    extractedTextPreview?: string | null;
+    riskReason: string | null;
+  }>;
+  riskScore: number;
+  riskLevel: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+  riskReasons: string[];
+}
+
+interface LocalizedView {
+  headline: string;
+  tactic_tag: string;
+  plain_language_bullets: string[];
+  what_to_do_next: string;
+  tts_spoken_summary: string;
+  action_cards: ActionCard[];
+  follow_up_question: string;
+}
+
+interface AgentResponse {
+  case_id: string;
+  trace_id?: string;
+  complexity_tier?: string;
+  trace_spans?: Array<{ name: string; durationMs: number; detail?: string }>;
+  mode: "PHISHING_TRIAGE" | "ACCOUNT_HIJACK_RESCUE" | "ACCOUNT_HARDENING";
+  verdict:
+    | "SCAM_DETECTED"
+    | "ACTIVE_HIJACK"
+    | "SUSPICIOUS"
+    | "NO_RED_FLAGS"
+    | "CHECK_INCOMPLETE"
+    | "GUIDANCE";
+  confidence_score: number;
+  waterfall_attempts?: Array<{
+    tier: string;
+    model: string;
+    status: string;
+    errorReason?: string;
+    latencyMs: number;
+  }>;
+  pii_redacted_types?: string[];
+  local_only_mode?: boolean;
+  basic_check_only?: boolean;
+  cloud_ai_fallback_used?: boolean;
+  local_check_limitations?: string;
+  bank_warning_active?: boolean;
+  offline_network_fallback?: boolean;
+  needs_input_prompt?: boolean;
+  tactic_tag: string;
+  impersonated_brand: string | null;
+  headline: string;
+  plain_language_bullets: string[];
+  what_to_do_next: string;
+  tts_spoken_summary: string;
+  action_cards: ActionCard[];
+  follow_up_question?: string;
+  extracted_iocs: ExtractedIocs;
+  mitre_techniques?: string[];
+  localized?: Record<Language, LocalizedView>;
+  web_sources?: WebCitation[];
+  link_xrays?: LinkXrayResult[];
+  email_forensics?: EmailForensicsUi[];
+  nuban_checks?: Array<{
+    itemKind?: "bank_account" | "phone";
+    typedValue: string;
+    possibleAccountNumber: string;
+    reportableValue?: string;
+    isGuessedFromMobile: boolean;
+    inferredBankFromText: string | null;
+    inferredBankNote: string;
+    verificationState:
+      | "check_digit_verified"
+      | "check_digit_failed"
+      | "format_only_unverified";
+    badgeLabel: string;
+    primaryInstruction: string;
+    numberCheckNote: string;
+    walletQuestionPrompt: string | null;
+    priorReportState?:
+      | "verified_scam"
+      | "multi_day_warning"
+      | "pending_corroboration"
+      | "no_prior_reports"
+      | "rate_limited";
+    priorReportBadge?: string;
+    communityWarningActive: boolean;
+    communityNote: string;
+  }>;
+  evidence_basis?: string[];
+  engine_source?: string;
+  processing_ms?: number;
+}
+
+interface AttachedMediaItem {
+  id: string;
+  name: string;
+  base64: string;
+  mimeType: string;
+  previewUrl?: string;
+}
+
+const MAX_ATTACHMENTS = 6;
+const CLOUD_CONSENT_STORAGE_KEY = "koboguard_ndpa_precheck_v2";
+
+const DEMO_SCENARIOS: Array<{
+  title: string;
+  summary: string;
+  lang?: Language;
+  expectedBadge?: string;
+  prompt: string;
+}> = [
+  {
+    title: "Fake POS transfer alert asking for refund",
+    summary: "Customer claims N150,000 sent by mistake and demands urgent N135,000 refund.",
+    lang: "English",
+    prompt:
+      "Acct: 012****891 Amt: NGN 150,000.00 CR Desc: NIP/OPAY/MUSA Avail Bal: NGN 42,500.00. Abeg I mistakenly sent N150k instead of N15k to your POS, please refund N135,000 to 8142223399 sharp-sharp!",
+  },
+  {
+    title: "Fake bank message with *21* call code",
+    summary: "SMS claiming N85,000 reversal and telling POS agent to dial *21*08091234567#.",
+    lang: "English",
+    prompt:
+      "GTB-ALERT: A reversal of NGN 85,000.00 has been initiated on your POS account. Dial *21*08091234567# or visit http://gtb-reversal-ng.xyz within 10 mins to cancel.",
+  },
+  {
+    title: "Fake bank email asking to verify BVN",
+    summary: "Email pretending to be FirstBank Compliance with a fake login link and Gmail reply address.",
+    lang: "English",
+    prompt: [
+      "Return-Path: <bounce@mailer-alert-verify.xyz>",
+      "Received: from mail.mailer-alert-verify.xyz (198.51.100.42) by mx.google.com;",
+      "Authentication-Results: mx.google.com; spf=fail smtp.mailfrom=bounce@mailer-alert-verify.xyz; dkim=fail; dmarc=fail (p=REJECT)",
+      'From: "FirstBank Compliance Desk" <compliance@firstbanknigeria.com>',
+      "Reply-To: <urgent-settlement-desk@gmail.com>",
+      "Subject: URGENT: POS Settlement Frozen — Verify BVN & Pay Clearance Fee",
+      "MIME-Version: 1.0",
+      "Content-Type: text/html; charset=UTF-8",
+      "",
+      '<p>Dear Merchant, verify at <a href="http://firstbank-kyc-portal.xyz/login">https://firstbanknigeria.com/verify</a> within 30 minutes.</p>',
+    ].join("\n"),
+  },
+  {
+    title: "Hacked Telegram or WhatsApp account",
+    summary: "Telegram shows an unrecognised login email and WhatsApp shows 'Account in review'.",
+    lang: "English",
+    prompt:
+      "Telegram is showing an email I do not recognise (da***b@smtpany.com — Email will be reset in 6 days / Reset now via SMS) after my account was hacked, and my WhatsApp says 'Account in review'.",
+  },
+  // No "genuine alert" demo on purpose: forged POS alerts are usually plain text too, so showing a
+  // text-only alert that "clears" teaches users the wrong lesson. Only a bank app balance confirms a credit.
+  {
+    title: "Fake CBN grant asking for a fee",
+    summary: "No link at all — just a 'grant' you must pay a processing fee to receive.",
+    lang: "English",
+    prompt:
+      "CONGRATULATIONS! Your BVN has been selected for the CBN Palliative Support Grant of N250,000. Pay N5,000 processing fee to 0123456789 (Access Bank, CBN Grant Desk) today to receive your funds within 24 hours.",
+  },
+];
+
+// Pidgin for every fixed English string the offline on-device check can produce, so the language
+// toggle still works without a connection (docs/LAUNCH_PLAN.md item 29). Unlisted text stays as-is.
+const OFFLINE_PIDGIN: Record<string, string> = {
+  "SCAM DETECTED (Offline Check) — Do NOT dial that *21* call-forwarding code":
+    "SCAM DETECTED (Offline check) — No dial that *21* call-forwarding code",
+  "SCAM DETECTED (Offline Check) — Claimed transfer exceeds available balance with refund pressure":
+    "SCAM DETECTED (Offline check) — The money wey dem say dem send pass the balance, and dem dey push you to refund",
+  "SCAM DETECTED (Offline Check) — Phishing link asking for sensitive bank details":
+    "SCAM DETECTED (Offline check) — Scam link wey dey ask for your bank details",
+  "Do NOT dial the *21* code. If you already dialled it, tap ##002# below on that SIM to clear call forwarding.":
+    "No dial the *21* code. If you don dial am already, tap ##002# for down on that same SIM to cancel call forwarding.",
+  "Do NOT release goods, refund money, or click the link. Check your official banking app balance directly.":
+    "No release goods, no refund money, no click the link. Check your balance yourself for your official bank app.",
+  "Cancel Call Forwarding (##002#)": "Cancel call forwarding (##002#)",
+  "Codes starting with *21*, *67*, *61*, or *62* divert your incoming calls and voice codes to another number.":
+    "Codes wey start with *21*, *67*, *61* or *62* dey divert your calls and voice codes go another person number.",
+  "The claimed credit is larger than the available balance shown, paired with pressure to refund money quickly.":
+    "The credit wey dem claim big pass the balance wey show, and dem dey rush you make you refund quick-quick.",
+  "Real banks do not ask you to verify your BVN, NIN, PIN, or OTP through an SMS or chat link.":
+    "Real bank no dey ask you to confirm BVN, NIN, PIN or OTP through SMS or chat link.",
+  "Offline basic check only — Treat with caution until you verify in your official app":
+    "Offline small check only — Make you careful until you confirm am for your official app",
+  "Attached screenshots, emails, or voice notes could not be inspected while offline.":
+    "We no fit check the screenshot, email or voice note wey you attach because network no dey.",
+  "This message contains payment, account, or link cues that require verification in your official banking app.":
+    "This message get payment, account or link wey you suppose confirm for your official bank app.",
+  "Offline On-Device Basic Check": "Offline check for your phone",
+  "Did you already click any link, dial a code, or send money?":
+    "You don click any link, dial any code, or send money already?",
+};
+
+function toOfflinePidgin(view: LocalizedView): LocalizedView {
+  const tr = (x: string) => OFFLINE_PIDGIN[x] ?? x;
+  const headline = tr(view.headline);
+  const whatToDo = tr(view.what_to_do_next);
+  return {
+    ...view,
+    headline,
+    tactic_tag: tr(view.tactic_tag),
+    plain_language_bullets: view.plain_language_bullets.map(tr),
+    what_to_do_next: whatToDo,
+    tts_spoken_summary: `${headline}. ${whatToDo}`,
+    action_cards: view.action_cards.map((c) => ({ ...c, label: tr(c.label) })),
+    follow_up_question: tr(view.follow_up_question),
+  };
+}
+
+function isBareEmptyOrMetaInput(raw: string): boolean {
+  const t = raw.trim();
+  if (!t) return true;
+  return /^(?:hi|hello|hey|good\s*(?:morning|afternoon|evening)|help|check|check\s+(?:this|a\s+message|message|account|link)|analy[sz]e|test|start)\s*[.!?]*$/i.test(
+    t
+  );
+}
+
+/**
+ * Returns complete-sentence answer buttons tailored specifically to the active follow-up question
+ * so choices never mix unrelated categories ("WhatsApp" next to ambiguous bare "Yes" / "No").
+ */
+function getMatchedFollowUpChoices(
+  question: string | undefined,
+  mode: AgentResponse["mode"],
+  lang: Language,
+  isEmailCase = false
+): Array<{ label: string; prompt: string }> {
+  return getContextualFollowUpChoices({ question, mode, lang, isEmailCase });
+}
+
+function stripLeadingStepNumber(line: string): string {
+  return line.replace(/^(?:(?:step|ìgbésẹ̀)\s*\d+\s*[:.)-]\s*|\d+\s*[.)-]\s*)/i, "").trim();
+}
+
+function buildOfflineHijackResponse(): AgentResponse {
+  const broadcastByLang: Record<Language, string> = {
+    English:
+      "I think my WhatsApp or Telegram account may have been accessed. Please ignore any money or code requests from my account until you speak to me by phone.",
+    Pidgin:
+      "I think person fit don enter my WhatsApp or Telegram account. Abeg ignore any money or code request from my account until you call hear my voice.",
+  };
+  const mkView = (lang: Language): LocalizedView => {
+    const src = OFFLINE_HIJACK_RESCUE_STEPS[lang];
+    return {
+      headline:
+        lang === "Pidgin"
+          ? "Person fit don collect your account — Follow dis steps now"
+          : "Your account may have been taken over — Follow these steps now",
+      tactic_tag: "Account Recovery",
+      plain_language_bullets: [
+        lang === "Pidgin"
+          ? "If your SIM network bar quench suddenly for no reason, borrow another phone call your network operator immediately (SIM-swap sign)."
+          : "If your mobile network signal disappeared for no reason, call your mobile network operator immediately from another phone (sign of SIM swap).",
+      ],
+      what_to_do_next: src.whatToDoNext,
+      tts_spoken_summary: `${src.headline}. ${src.steps.map(stripLeadingStepNumber).join(" ")}`,
+      action_cards: [
+        {
+          type: "DIAL_USSD",
+          label: "Step 1: Cancel all call & OTP forwarding",
+          payload: "##002#",
+        },
+        {
+          type: "COPY_BROADCAST",
+          label: "Step 2: Copy message for your contacts",
+          payload: broadcastByLang[lang],
+        },
+        ...src.steps.slice(1).map((step, idx) => ({
+          type: "CHECKLIST_STEP" as const,
+          label: `Step ${idx + 3}`,
+          payload: stripLeadingStepNumber(step),
+        })),
+      ],
+      follow_up_question:
+        lang === "Pidgin" ? "Which account get problem now?" : "Which account is affected?",
+    };
+  };
+
+  const en = mkView("English");
+  return {
+    case_id: `offline-rescue-${Date.now().toString(36)}`,
+    mode: "ACCOUNT_HIJACK_RESCUE",
+    verdict: "ACTIVE_HIJACK",
+    confidence_score: 98,
+    local_only_mode: true,
+    basic_check_only: true,
+    tactic_tag: en.tactic_tag,
+    impersonated_brand: null,
+    headline: en.headline,
+    plain_language_bullets: en.plain_language_bullets,
+    what_to_do_next: en.what_to_do_next,
+    tts_spoken_summary: en.tts_spoken_summary,
+    action_cards: en.action_cards,
+    extracted_iocs: {
+      urls: [],
+      phone_numbers: [],
+      ussd_forwarding_targets: [],
+      bank_accounts: [],
+      apk_or_handles: [],
+    },
+    localized: {
+      English: en,
+      Pidgin: mkView("Pidgin"),
+    },
+    evidence_basis: ["Loaded from offline on-device emergency guide."],
+    engine_source: "On-Device Offline Rescue",
+  };
+}
+
+function buildOfflineSecureAccountResponse(): AgentResponse {
+  const mkView = (lang: Language): LocalizedView => {
+    if (lang === "Pidgin") {
+      return {
+        headline: "Protect Your WhatsApp, Telegram & SIM Card",
+        tactic_tag: "Account Security Guide",
+        plain_language_bullets: [
+          "Watch out for SIM swap: if your phone network bar quench suddenly for no reason, use another phone call your network operator immediately.",
+        ],
+        what_to_do_next: "Complete Step 1 through Step 4 below.",
+        tts_spoken_summary:
+          "Four steps to protect your account: clear call forwarding with hash-hash-zero-zero-two-hash, remove unknown linked devices, set a six-digit PIN in WhatsApp and a Two-Step password in Telegram, and set a SIM lock PIN against phone theft.",
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Clear any call forwarding on your SIM",
+            payload: "##002#",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Log out unknown linked devices",
+            payload: "Open WhatsApp (Linked Devices) and Telegram (Settings -> Devices) and remove any device you do not know.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Turn on WhatsApp 6-digit PIN & Telegram password",
+            payload: "Set a 6-digit Two-Step PIN in WhatsApp, and set a Two-Step password + your own email in Telegram.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Set a SIM card PIN (protects if phone is stolen)",
+            payload: "In Phone Settings -> SIM Lock, set a SIM PIN so nobody can put your physical SIM into another phone.",
+          },
+        ],
+        follow_up_question: "Which app you wan check next?",
+      };
+    }
+    return {
+      headline: "Protect Your WhatsApp, Telegram & SIM Card",
+      tactic_tag: "Account Security Guide",
+      plain_language_bullets: [
+        "Watch for SIM-swap warning signs: if your phone suddenly loses mobile network signal for no reason, call your mobile operator immediately from another phone.",
+      ],
+      what_to_do_next: "Complete Step 1 through Step 4 below.",
+      tts_spoken_summary:
+        "Four steps to protect your accounts: clear call forwarding with pound-pound-zero-zero-two-pound, remove unknown linked devices, set a six-digit PIN in WhatsApp and a Two-Step password in Telegram, and set a SIM card PIN against phone theft.",
+      action_cards: [
+        {
+          type: "DIAL_USSD",
+          label: "Step 1: Clear any call forwarding on your SIM",
+          payload: "##002#",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 2: Log out any unknown linked devices",
+          payload: "Check WhatsApp (Linked Devices) and Telegram (Settings -> Devices) and remove anything unfamiliar.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 3: Turn on WhatsApp 6-digit PIN & Telegram password",
+          payload: "WhatsApp uses a 6-digit Two-Step Verification PIN; Telegram uses a Two-Step password + your own recovery email.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 4: Set a SIM card PIN (protects if phone is stolen)",
+          payload: "In Phone Settings -> SIM Lock, set a SIM PIN so a stolen SIM cannot be used in another handset.",
+        },
+      ],
+      follow_up_question: "Which app would you like to secure next?",
+    };
+  };
+
+  const en = mkView("English");
+  return {
+    case_id: `offline-secure-${Date.now().toString(36)}`,
+    mode: "ACCOUNT_HARDENING",
+    verdict: "GUIDANCE",
+    confidence_score: 99,
+    local_only_mode: true,
+    tactic_tag: en.tactic_tag,
+    impersonated_brand: null,
+    headline: en.headline,
+    plain_language_bullets: en.plain_language_bullets,
+    what_to_do_next: en.what_to_do_next,
+    tts_spoken_summary: en.tts_spoken_summary,
+    action_cards: en.action_cards,
+    extracted_iocs: {
+      urls: [],
+      phone_numbers: [],
+      ussd_forwarding_targets: [],
+      bank_accounts: [],
+      apk_or_handles: [],
+    },
+    localized: {
+      English: en,
+      Pidgin: mkView("Pidgin"),
+    },
+    evidence_basis: ["On-device account security steps."],
+    engine_source: "On-Device Guide",
+  };
+}
+
+/**
+ * On-Device Offline Basic Verdict Fallback (`buildClientOfflineBasicVerdict`):
+ * Runs right in the browser whenever `fetch` fails (`Failed to fetch` — mobile data dropped or
+ * server unreachable) so the user NEVER hits a dead-end error without a scoped local verdict.
+ */
+function buildClientOfflineBasicVerdict(
+  query: string,
+  lang: Language,
+  hasAttachments: boolean
+): AgentResponse {
+  const low = query.toLowerCase();
+  if (
+    /(hacked|locked\s*out|logged\s*out|account\s+in\s+review|not\s+my\s+email|stole\s+my\s+whatsapp|stole\s+my\s+telegram)/i.test(
+      low
+    )
+  ) {
+    return {
+      ...buildOfflineHijackResponse(),
+      offline_network_fallback: true,
+    };
+  }
+
+  const has21Ussd = /\*{1,2}(?:21|67|61|62|004|405)\*[0-9+]{4,16}#/.test(query);
+  const amtMatch = low.match(/(?:amt|amount|credited)[:\s]*(?:ngn|₦|n)?\s*([\d,]+(?:\.\d{2})?)/);
+  const balMatch = low.match(/(?:avail\s*bal|available\s*balance|bal)[:\s]*(?:ngn|₦|n)?\s*([\d,]+(?:\.\d{2})?)/);
+  const hasBalanceMismatch =
+    Boolean(amtMatch && balMatch) &&
+    parseFloat(amtMatch![1].replace(/,/g, "")) > parseFloat(balMatch![1].replace(/,/g, ""));
+  const hasRefundOrPhish =
+    /(refund|mistakenly|send\s*back|reversal|bvn|nin|otp|pin|suspended|blocked)/i.test(low);
+  const hasLink = /https?:\/\/\S+/i.test(query);
+
+  // An offline on-device check may warn, but must never reassure (lib/checkIncomplete.ts):
+  // if none of these few patterns match, the answer is "couldn't fully check", not "no red flags".
+  const incompleteCopy = getCheckIncompleteCopy(lang, "offline");
+  let verdict: AgentResponse["verdict"] = "CHECK_INCOMPLETE";
+  let headline = incompleteCopy.headline;
+  let whatToDo = incompleteCopy.whatToDoNext;
+  const bullets: string[] = [];
+  const cards: ActionCard[] = [];
+
+  if (has21Ussd || (hasBalanceMismatch && hasRefundOrPhish) || (hasLink && hasRefundOrPhish)) {
+    verdict = "SCAM_DETECTED";
+    headline = has21Ussd
+      ? "SCAM DETECTED (Offline Check) — Do NOT dial that *21* call-forwarding code"
+      : hasBalanceMismatch
+      ? "SCAM DETECTED (Offline Check) — Claimed transfer exceeds available balance with refund pressure"
+      : "SCAM DETECTED (Offline Check) — Phishing link asking for sensitive bank details";
+    whatToDo = has21Ussd
+      ? "Do NOT dial the *21* code. If you already dialled it, tap ##002# below on that SIM to clear call forwarding."
+      : "Do NOT release goods, refund money, or click the link. Check your official banking app balance directly.";
+    if (has21Ussd) {
+      cards.push({
+        type: "DIAL_USSD",
+        label: "Cancel Call Forwarding (##002#)",
+        payload: "##002#",
+      });
+      bullets.push("Codes starting with *21*, *67*, *61*, or *62* divert your incoming calls and voice codes to another number.");
+    }
+    if (hasBalanceMismatch) {
+      bullets.push("The claimed credit is larger than the available balance shown, paired with pressure to refund money quickly.");
+    }
+    if (hasLink) {
+      bullets.push("Real banks do not ask you to verify your BVN, NIN, PIN, or OTP through an SMS or chat link.");
+    }
+  } else if (hasAttachments || hasLink || hasRefundOrPhish || hasBalanceMismatch) {
+    verdict = "SUSPICIOUS";
+    headline =
+      "Offline basic check only — Treat with caution until you verify in your official app";
+    bullets.push(
+      hasAttachments
+        ? "Attached screenshots, emails, or voice notes could not be inspected while offline."
+        : "This message contains payment, account, or link cues that require verification in your official banking app."
+    );
+  } else {
+    bullets.push(...incompleteCopy.bullets);
+  }
+
+  const nubanChecks: AgentResponse["nuban_checks"] = [];
+  const m11 = query.match(/\b(0[789][01]\d{8})\b/);
+  const m10 = query.match(/\b(\d{10})\b/);
+  const walletMatch = low.match(/\b(opay|palmpay|kuda)\b/i);
+  if (m11 && walletMatch) {
+    const bankName =
+      walletMatch[1].toLowerCase() === "opay"
+        ? "OPay"
+        : walletMatch[1].toLowerCase() === "palmpay"
+        ? "PalmPay"
+        : "Kuda MFB";
+    const guessed10 = m11[1].slice(1);
+    nubanChecks.push({
+      typedValue: m11[1],
+      possibleAccountNumber: guessed10,
+      isGuessedFromMobile: true,
+      inferredBankFromText: bankName,
+      inferredBankNote: `Bank inferred from your text: ${bankName} (not verified with the bank).`,
+      verificationState: "format_only_unverified",
+      badgeLabel: "Format only — check digit not verified",
+      primaryInstruction: "Confirm the account name in your bank app before paying.",
+      numberCheckNote: `You typed an 11-digit phone number (${m11[1]}). KòbòGuard cannot verify offline whether ${guessed10} belongs to the same person.`,
+      walletQuestionPrompt: `Is ${guessed10} (without the leading 0) the exact account number you were given in the ${bankName} app? Wallets can assign account numbers independently of phone numbers.`,
+      communityWarningActive: false,
+      communityNote: "Offline: server ledger could not be checked while disconnected.",
+    });
+  } else if (m10 && !m11) {
+    nubanChecks.push({
+      typedValue: m10[1],
+      possibleAccountNumber: m10[1],
+      isGuessedFromMobile: false,
+      inferredBankFromText: null,
+      inferredBankNote: "Offline check — bank check digit and ledger could not be verified on the server.",
+      verificationState: "format_only_unverified",
+      badgeLabel: "Format only — check digit not verified",
+      primaryInstruction: "Confirm the account name in your bank app before paying.",
+      numberCheckNote: "10 digits entered. Confirm the live registered recipient name inside your banking app.",
+      walletQuestionPrompt: null,
+      communityWarningActive: false,
+      communityNote: "Offline: server ledger could not be checked while disconnected.",
+    });
+  }
+
+  const singleView: LocalizedView = {
+    headline,
+    tactic_tag: "Offline On-Device Basic Check",
+    plain_language_bullets: bullets,
+    what_to_do_next: whatToDo,
+    tts_spoken_summary: `${headline}. ${whatToDo}`,
+    action_cards: cards,
+    follow_up_question: "Did you already click any link, dial a code, or send money?",
+  };
+  // "Couldn't fully check" has real copy in both languages, so the language toggle works offline too.
+  const incompleteViewFor = (l: Language): LocalizedView => {
+    const c = getCheckIncompleteCopy(l, "offline");
+    return {
+      ...singleView,
+      headline: c.headline,
+      plain_language_bullets: c.bullets,
+      what_to_do_next: c.whatToDoNext,
+      tts_spoken_summary: `${c.headline} ${c.whatToDoNext}`,
+    };
+  };
+  const offlineLocalized: Record<Language, LocalizedView> =
+    verdict === "CHECK_INCOMPLETE"
+      ? { English: incompleteViewFor("English"), Pidgin: incompleteViewFor("Pidgin") }
+      : { English: singleView, Pidgin: toOfflinePidgin(singleView) };
+
+  return {
+    case_id: `offline-local-${Date.now().toString(36)}`,
+    mode: "PHISHING_TRIAGE",
+    verdict,
+    confidence_score:
+      verdict === "SCAM_DETECTED"
+        ? 90
+        : verdict === "CHECK_INCOMPLETE"
+        ? CHECK_INCOMPLETE_CONFIDENCE
+        : 72,
+    local_only_mode: true,
+    basic_check_only: true,
+    offline_network_fallback: true,
+    tactic_tag: singleView.tactic_tag,
+    impersonated_brand: null,
+    headline: singleView.headline,
+    plain_language_bullets: singleView.plain_language_bullets,
+    what_to_do_next: singleView.what_to_do_next,
+    tts_spoken_summary: singleView.tts_spoken_summary,
+    action_cards: singleView.action_cards,
+    follow_up_question: singleView.follow_up_question,
+    extracted_iocs: {
+      urls: [],
+      phone_numbers: [],
+      ussd_forwarding_targets: [],
+      bank_accounts: [],
+      apk_or_handles: [],
+    },
+    localized: offlineLocalized,
+    nuban_checks: nubanChecks.length > 0 ? nubanChecks : undefined,
+    evidence_basis: ["Server unreachable — evaluated locally in browser via on-device basic rules."],
+    engine_source: "On-Device Offline Fallback",
+  };
+}
+
+export default function KoboGuardPage() {
+  const [language, setLanguage] = useState<Language>("English");
+  // Screen readers pronounce by the page language: "pcm" is Nigerian Pidgin (it was always "en").
+  useEffect(() => {
+    document.documentElement.lang = language === "Pidgin" ? "pcm" : "en";
+  }, [language]);
+  const [cyberMode, setCyberMode] = useState(false);
+  const [showKillSwitch, setShowKillSwitch] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const [inputText, setInputText] = useState("");
+  const [followUpText, setFollowUpText] = useState("");
+  const [showFreeTextReply, setShowFreeTextReply] = useState(false);
+  const [mediaFiles, setMediaFiles] = useState<AttachedMediaItem[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
+
+  const [loading, setLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState("");
+  const [preliminaryVerdict, setPreliminaryVerdict] = useState<{
+    verdict: string;
+    confidence_score: number;
+    tactic_tag: string;
+    headline: string;
+  } | null>(null);
+  const [wasDowngradedFromPreliminary, setWasDowngradedFromPreliminary] = useState(false);
+  const [feedbackSent, setFeedbackSent] = useState<"up" | "down" | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackSending, setFeedbackSending] = useState(false);
+  const [showMistakeNoteBox, setShowMistakeNoteBox] = useState(false);
+  const [mistakeNote, setMistakeNote] = useState("");
+  const [emptyPromptNotice, setEmptyPromptNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<AgentResponse | null>(null);
+  const [history, setHistory] = useState<Array<{ role: string; text: string }>>([]);
+
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioProvider, setAudioProvider] = useState<string>("Voice");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copiedUssdCode, setCopiedUssdCode] = useState<string | null>(null);
+  const [copiedAccountNum, setCopiedAccountNum] = useState<string | null>(null);
+  const [checkedAccountSteps, setCheckedAccountSteps] = useState<Record<number, boolean>>({});
+  const [expandedLinks, setExpandedLinks] = useState<Record<number, boolean>>({});
+  const [cloudConsentGranted, setCloudConsentGranted] = useState(false);
+  const [reputationReported, setReputationReported] = useState(false);
+  const [reportedIndicatorNotes, setReportedIndicatorNotes] = useState<Record<string, string>>({});
+  const [showShareConfirmBox, setShowShareConfirmBox] = useState(false);
+  const [pendingUploadAction, setPendingUploadAction] = useState<{
+    kind: "image" | "audio" | "files" | "check";
+    files?: File[];
+    overridePrompt?: string;
+    overrideLang?: Language;
+    offlineFallbackKind?: "hijack_fallback" | "secure_fallback";
+  } | null>(null);
+
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
+  const emlInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(CLOUD_CONSENT_STORAGE_KEY) === `granted:${PRIVACY_NOTICE_VERSION}`) {
+        setCloudConsentGranted(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isEmergency = showKillSwitch || result?.mode === "ACCOUNT_HIJACK_RESCUE";
+    const completedNormalCheck =
+      Boolean(result) && result?.mode !== "ACCOUNT_HIJACK_RESCUE";
+    window.dispatchEvent(
+      new CustomEvent("koboguard:ui-state", {
+        detail: {
+          hasCompletedCheck: completedNormalCheck,
+          isEmergencyOpen: isEmergency,
+        },
+      })
+    );
+  }, [result, showKillSwitch]);
+
+  const activeView: LocalizedView | null = result
+    ? result.localized?.[language] ?? {
+        headline: result.headline,
+        tactic_tag: result.tactic_tag,
+        plain_language_bullets: result.plain_language_bullets,
+        what_to_do_next: result.what_to_do_next,
+        tts_spoken_summary: result.tts_spoken_summary,
+        action_cards: result.action_cards,
+        follow_up_question: result.follow_up_question ?? "",
+      }
+    : null;
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setAudioPlaying(false);
+  };
+
+  const handleLanguageChange = (nextLang: Language) => {
+    stopAudio();
+    setLanguage(nextLang);
+  };
+
+  const readAndAttachFiles = (incomingFiles: FileList | File[] | null | undefined) => {
+    if (!incomingFiles) return;
+    const list = Array.from(incomingFiles);
+    if (list.length === 0) return;
+
+    list.forEach((file, idx) => {
+      // Images are shrunk on the phone first (lib/imageDownscale.ts); other files are read as-is.
+      void prepareImageForUpload(file).then(({ dataUrl, base64, mimeType }) => {
+        const newItem: AttachedMediaItem = {
+          id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name || `upload-${Date.now()}.png`,
+          base64,
+          mimeType,
+          previewUrl: mimeType.startsWith("image/") ? dataUrl : undefined,
+        };
+        setMediaFiles((prev) => {
+          if (prev.length >= MAX_ATTACHMENTS) return prev;
+          return [...prev, newItem];
+        });
+      });
+    });
+  };
+
+  const isBinaryCloudMedia = (file: File): boolean => {
+    const t = (file.type || "").toLowerCase();
+    const n = (file.name || "").toLowerCase();
+    return (
+      t.startsWith("image/") ||
+      t.startsWith("audio/") ||
+      /\.(png|jpe?g|webp|gif|ogg|oga|mp3|wav|m4a)$/i.test(n)
+    );
+  };
+
+  const requestUploadWithConsentCheck = (
+    kind: "image" | "audio" | "files",
+    incomingFiles?: FileList | File[] | null
+  ) => {
+    if (incomingFiles) {
+      const arr = Array.from(incomingFiles);
+      const hasBinaryMedia = arr.some(isBinaryCloudMedia);
+      if (!cloudConsentGranted && hasBinaryMedia) {
+        setPendingUploadAction({ kind: "files", files: arr });
+        return;
+      }
+      readAndAttachFiles(arr);
+      return;
+    }
+
+    if (!cloudConsentGranted) {
+      setPendingUploadAction({ kind });
+      return;
+    }
+
+    if (kind === "image") imageInputRef.current?.click();
+    if (kind === "audio") audioInputRef.current?.click();
+  };
+
+  const handleCloudConsentDecision = (decision: "allow_cloud" | "cancel") => {
+    const pending = pendingUploadAction;
+    setPendingUploadAction(null);
+    if (!pending || decision === "cancel") return;
+
+    setCloudConsentGranted(true);
+    try {
+      localStorage.setItem(CLOUD_CONSENT_STORAGE_KEY, `granted:${PRIVACY_NOTICE_VERSION}`);
+    } catch {
+      // ignore storage restrictions
+    }
+
+    if (pending.kind === "check") {
+      void executeAnalysisNow(
+        pending.overridePrompt,
+        pending.overrideLang,
+        pending.offlineFallbackKind,
+        true
+      );
+    } else if (pending.kind === "files" && pending.files) {
+      readAndAttachFiles(pending.files);
+    } else if (pending.kind === "image") {
+      imageInputRef.current?.click();
+    } else if (pending.kind === "audio") {
+      audioInputRef.current?.click();
+    }
+  };
+
+  const removeMediaItem = (id: string) => {
+    setMediaFiles((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handlePasteEvent = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    const pastedFiles: File[] = [];
+    for (let i = 0; i < items.length; i += 1) {
+      if (items[i].kind === "file") {
+        const f = items[i].getAsFile();
+        if (f) pastedFiles.push(f);
+      }
+    }
+    if (pastedFiles.length > 0) {
+      e.preventDefault();
+      requestUploadWithConsentCheck("files", pastedFiles);
+    }
+  };
+
+  const handleCheckLinkButton = async () => {
+    try {
+      const clipText = await navigator.clipboard.readText();
+      if (clipText && clipText.trim()) {
+        setInputText((prev) => (prev ? `${prev}\n${clipText.trim()}` : clipText.trim()));
+        textareaRef.current?.focus();
+        return;
+      }
+    } catch {
+      // Clipboard read requires user permission on some mobile browsers
+    }
+    textareaRef.current?.focus();
+  };
+
+  // Only says "sent" once the server confirms it (it used to say "saved" even when the request failed).
+  const submitEvalFeedback = async (rating: "up" | "down", optionalComment?: string) => {
+    if (!result || feedbackSent || feedbackSending) return;
+    setFeedbackSending(true);
+    setFeedbackError(null);
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: result.case_id,
+          rating,
+          verdict: result.verdict,
+          comment: optionalComment?.trim() ? optionalComment.trim().slice(0, 240) : undefined,
+        }),
+      });
+      if (!res.ok) throw new Error("not saved");
+      setFeedbackSent(rating);
+      setShowMistakeNoteBox(false);
+    } catch {
+      setFeedbackError(
+        language === "Pidgin"
+          ? "We no fit send am now. Abeg try again."
+          : "Couldn't send that just now. Please try again."
+      );
+    } finally {
+      setFeedbackSending(false);
+    }
+  };
+
+  const openEmergencyHijackRescue = async () => {
+    stopAudio();
+    setError(null);
+    setCheckedSteps({});
+    setCheckedAccountSteps({});
+    setExpandedLinks({});
+    setFeedbackSent(null);
+    setFeedbackError(null);
+    setWasDowngradedFromPreliminary(false);
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setResult(buildOfflineHijackResponse());
+      return;
+    }
+    try {
+      await runAnalysis(
+        "My account may have been taken over on WhatsApp or Telegram. Show me the recovery steps right now.",
+        language,
+        "hijack_fallback"
+      );
+    } catch {
+      setResult(buildOfflineHijackResponse());
+    }
+  };
+
+  const openCalmSecurityGuide = async () => {
+    stopAudio();
+    setError(null);
+    setCheckedSteps({});
+    setCheckedAccountSteps({});
+    setExpandedLinks({});
+    setFeedbackSent(null);
+    setFeedbackError(null);
+    setWasDowngradedFromPreliminary(false);
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setResult(buildOfflineSecureAccountResponse());
+      return;
+    }
+    try {
+      await runAnalysis(
+        "I want to secure my account and protect my WhatsApp, Telegram, and SIM card.",
+        language,
+        "secure_fallback"
+      );
+    } catch {
+      setResult(buildOfflineSecureAccountResponse());
+    }
+  };
+
+  const runAnalysis = async (
+    overridePrompt?: string,
+    overrideLang?: Language,
+    offlineFallbackKind?: "hijack_fallback" | "secure_fallback"
+  ) => {
+    const query = (overridePrompt ?? inputText).trim();
+    if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
+      setResult(null);
+      setError(null);
+      setEmptyPromptNotice(
+        language === "Pidgin"
+          ? "Paste di message, bank alert, email, link, or 10-digit account number wey you wan check — or upload screenshot / voice note."
+          : "Paste the message, transfer alert, email, link, or account number you want to check — or upload a screenshot or voice note."
+      );
+      textareaRef.current?.focus();
+      return;
+    }
+    setEmptyPromptNotice(null);
+
+    if (!cloudConsentGranted && !offlineFallbackKind) {
+      setPendingUploadAction({
+        kind: "check",
+        overridePrompt,
+        overrideLang,
+        offlineFallbackKind,
+      });
+      return;
+    }
+
+    await executeAnalysisNow(overridePrompt, overrideLang, offlineFallbackKind, cloudConsentGranted);
+  };
+
+  const executeAnalysisNow = async (
+    overridePrompt?: string,
+    overrideLang?: Language,
+    offlineFallbackKind?: "hijack_fallback" | "secure_fallback",
+    explicitCloudConsent = cloudConsentGranted
+  ) => {
+    const chosenLang = overrideLang ?? language;
+    const query = (overridePrompt ?? inputText).trim();
+    if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
+      setResult(null);
+      setEmptyPromptNotice(
+        "Paste the message, transfer alert, email, link, or account number you want to check — or upload a screenshot or voice note."
+      );
+      textareaRef.current?.focus();
+      return;
+    }
+
+    const currentAttachments = [...mediaFiles];
+    setLoading(true);
+    setError(null);
+    setEmptyPromptNotice(null);
+    setCheckedSteps({});
+    setCheckedAccountSteps({});
+    setExpandedLinks({});
+    setFeedbackSent(null);
+    setFeedbackError(null);
+    setReputationReported(false);
+    setReportedIndicatorNotes({});
+    setShowShareConfirmBox(false);
+    setShowMistakeNoteBox(false);
+    setMistakeNote("");
+    setShowFreeTextReply(false);
+    setPreliminaryVerdict(null);
+    setWasDowngradedFromPreliminary(false);
+    setLoadingStage(progressMessage("accepted", chosenLang));
+    stopAudio();
+
+    // Without consent, the "Someone has my account" / "Secure my account" buttons run as fixed
+    // steps only: no cloud AI, and no attachments or chat history leave the phone (lib/consent.ts).
+    const fixedWorkflowOnly = Boolean(offlineFallbackKind) && !explicitCloudConsent;
+    const payloadObj = fixedWorkflowOnly
+      ? { message: query, targetLanguage: chosenLang, fixedWorkflowOnly: true }
+      : {
+          message: query,
+          targetLanguage: chosenLang,
+          localOnlyPrivacyMode: false,
+          cloudAiConsentConfirmed: Boolean(explicitCloudConsent),
+          consentNoticeVersion: PRIVACY_NOTICE_VERSION,
+          mediaItems: currentAttachments.map((m) => ({
+            name: m.name,
+            base64: m.base64,
+            mimeType: m.mimeType,
+          })),
+          history,
+        };
+    let payloadBody = JSON.stringify(payloadObj);
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "Idempotency-Key": `kobo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
+
+    // POSTs a scan; if the server asks for the bot check, runs Turnstile once and retries.
+    const postScan = async (url: string): Promise<Response> => {
+      let res = await fetch(url, { method: "POST", headers, body: payloadBody });
+      if (res.status === 403 && TURNSTILE_SITE_KEY) {
+        const j = (await res.clone().json().catch(() => null)) as { human_check_required?: boolean } | null;
+        if (j?.human_check_required) {
+          setLoadingStage(progressMessage("human_check", chosenLang));
+          const token = await getTurnstileToken(turnstileContainerRef.current);
+          payloadBody = JSON.stringify({ ...payloadObj, turnstileToken: token });
+          setLoadingStage(progressMessage("accepted", chosenLang));
+          res = await fetch(url, { method: "POST", headers, body: payloadBody });
+        }
+      }
+      return res;
+    };
+
+    try {
+      let finalData: AgentResponse | null = null;
+      let sawPrelimVerdict: string | null = null;
+
+      const sseRes = await postScan("/api/agent/stream");
+
+      if (
+        sseRes.ok &&
+        sseRes.headers.get("content-type")?.includes("text/event-stream") &&
+        sseRes.body
+      ) {
+        const reader = sseRes.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() ?? "";
+
+          for (const frame of frames) {
+            const eventMatch = frame.match(/^event:\s*(.+)$/m);
+            const dataMatch = frame.match(/^data:\s*(.+)$/m);
+            if (!eventMatch || !dataMatch) continue;
+            const evtType = eventMatch[1].trim();
+            const parsedJson = JSON.parse(dataMatch[1]);
+            if (evtType === "stage") {
+              // Plain-language phrase by step id (lib/progressMessages.ts) — never the engineer-facing detail.
+              setLoadingStage(progressMessage(parsedJson.step, chosenLang));
+            } else if (evtType === "preliminary") {
+              if (
+                parsedJson.verdict === "SCAM_DETECTED" ||
+                parsedJson.verdict === "ACTIVE_HIJACK" ||
+                parsedJson.verdict === "SUSPICIOUS"
+              ) {
+                sawPrelimVerdict = parsedJson.verdict;
+                setPreliminaryVerdict(parsedJson);
+              }
+            } else if (evtType === "result") {
+              finalData = parsedJson as AgentResponse;
+            } else if (evtType === "error") {
+              throw new Error(parsedJson.error || "Check could not finish");
+            }
+          }
+        }
+      } else {
+        const res = await postScan("/api/agent");
+        const data = await res.json();
+        if (!res.ok && data.consent_required) {
+          setCloudConsentGranted(false);
+          try {
+            localStorage.removeItem(CLOUD_CONSENT_STORAGE_KEY);
+          } catch {
+            // ignore storage restrictions
+          }
+        }
+        if (!res.ok) throw new Error(data.error || `Check failed (${res.status})`);
+        finalData = data as AgentResponse;
+      }
+
+      if (!finalData) {
+        throw new Error("Empty response from server.");
+      }
+
+      if (
+        finalData.needs_input_prompt ||
+        /no\s+message\s+provided\s+for\s+analy/i.test(finalData.headline)
+      ) {
+        setResult(null);
+        setEmptyPromptNotice(
+          "Paste the message, transfer alert, email, link, or account number you want to check — or upload a screenshot or voice note."
+        );
+        textareaRef.current?.focus();
+        return;
+      }
+
+      // Define the preliminary -> final downgrade case explicitly!
+      const severityRank: Record<string, number> = {
+        ACTIVE_HIJACK: 3,
+        SCAM_DETECTED: 3,
+        SUSPICIOUS: 2,
+        CHECK_INCOMPLETE: 2,
+        NO_RED_FLAGS: 1,
+        GUIDANCE: 1,
+      };
+      if (
+        sawPrelimVerdict &&
+        (severityRank[finalData.verdict] ?? 1) < (severityRank[sawPrelimVerdict] ?? 0)
+      ) {
+        setWasDowngradedFromPreliminary(true);
+      }
+
+      setResult(finalData);
+      const attachmentNote =
+        currentAttachments.length > 0
+          ? ` [${currentAttachments.length} file(s): ${currentAttachments
+              .map((f) => f.name)
+              .join(", ")}]`
+          : "";
+      setHistory((prev) => [
+        ...prev,
+        { role: "user", text: `${query}${attachmentNote}`.trim() },
+        { role: "agent", text: finalData.headline },
+      ]);
+      if (!overridePrompt) setInputText("");
+      setFollowUpText("");
+      if (!fixedWorkflowOnly) setMediaFiles([]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err: unknown) {
+      if (offlineFallbackKind === "hijack_fallback") {
+        setResult(buildOfflineHijackResponse());
+        return;
+      }
+      if (offlineFallbackKind === "secure_fallback") {
+        setResult(buildOfflineSecureAccountResponse());
+        return;
+      }
+      // Network / fetch failure fallback ("Failed to fetch"): fall back to an honest on-device
+      // basic verdict rather than stranding the user on an empty red error screen!
+      const msgLower = err instanceof Error ? err.message.toLowerCase() : "";
+      if (
+        query.length > 0 &&
+        (msgLower.includes("failed to fetch") ||
+          msgLower.includes("networkerror") ||
+          msgLower.includes("load failed") ||
+          (typeof navigator !== "undefined" && navigator.onLine === false))
+      ) {
+        setError(null);
+        setResult(
+          buildClientOfflineBasicVerdict(query, chosenLang, currentAttachments.length > 0)
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      setError(
+        err instanceof Error
+          ? `${err.message} — If you have no data, you can still use 'Bank freeze guide' or 'Someone has my account' offline.`
+          : "No internet connection. You can still use 'Bank freeze guide' and 'Someone has my account' offline."
+      );
+    } finally {
+      setLoading(false);
+      setLoadingStage("");
+    }
+  };
+
+  const playBrowserSpeechFallback = (rawText: string) => {
+    setAudioProvider("Phone Voice");
+    const clean = rawText.replace(/<[^>]+>/g, " ");
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setAudioPlaying(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "en-NG";
+    utter.rate = 0.96;
+    utter.onend = () => setAudioPlaying(false);
+    utter.onerror = () => setAudioPlaying(false);
+    setAudioPlaying(true);
+    window.speechSynthesis.speak(utter);
+  };
+
+  // Case-bound TTS playback (`{ caseId, language }` — never arbitrary text; starts ONLY on final verdict)
+  const handlePlayTts = async () => {
+    if (!result || loading) return;
+    const spoken = activeView?.tts_spoken_summary?.trim();
+    if (!spoken) return;
+    if (audioPlaying) {
+      stopAudio();
+      return;
+    }
+
+    if (
+      result.case_id.startsWith("offline-") ||
+      (typeof navigator !== "undefined" && !navigator.onLine)
+    ) {
+      playBrowserSpeechFallback(spoken);
+      return;
+    }
+
+    setAudioLoading(true);
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: result.case_id,
+          language,
+          cloudAiConsentConfirmed: cloudConsentGranted,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.audioBase64) {
+        setAudioProvider("Cloud Voice");
+        const audioSrc = `data:${data.mimeType || "audio/wav"};base64,${data.audioBase64}`;
+        const audio = new Audio(audioSrc);
+        audioRef.current = audio;
+        audio.onended = () => setAudioPlaying(false);
+        audio.onerror = () => playBrowserSpeechFallback(spoken);
+        await audio.play();
+        setAudioPlaying(true);
+        return;
+      }
+      playBrowserSpeechFallback(spoken);
+    } catch {
+      playBrowserSpeechFallback(spoken);
+    } finally {
+      setAudioLoading(false);
+    }
+  };
+
+  const downloadIncidentSummary = () => {
+    if (!result || !activeView) return;
+    const lines = [
+      `KÒBÒGUARD INCIDENT & EVIDENCE SUMMARY`,
+      `PRIVACY NOTICE: Saved onto your own device. Delete this file from your Downloads folder after sharing it with your bank's official fraud desk.`,
+      `Case ID: ${result.case_id}`,
+      `Generated At: ${new Date().toISOString()}`,
+      `Verdict: ${result.verdict}${result.basic_check_only ? " (Basic check only)" : ""}`,
+      `Summary: ${activeView.headline}`,
+      ``,
+      `WHAT TO DO:`,
+      activeView.what_to_do_next,
+      ``,
+      `NOTES:`,
+      ...activeView.plain_language_bullets.map((b, i) => `${i + 1}. ${stripLeadingStepNumber(b)}`),
+      ``,
+      `EXTRACTED DETAILS (FOR BANK FRAUD DESK):`,
+      JSON.stringify(result.extracted_iocs, null, 2),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `koboguard-incident-${result.case_id}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const copyText = (text: string, idx: number) => {
+    void navigator.clipboard.writeText(text);
+    setCopiedIndex(idx);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const copyUssdCode = (code: string) => {
+    void navigator.clipboard.writeText(code);
+    setCopiedUssdCode(code);
+    setTimeout(() => setCopiedUssdCode(null), 2500);
+  };
+
+  const sharePatternTip = async (text: string) => {
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ text });
+        setShowShareConfirmBox(false);
+        return;
+      } catch {
+        // User cancelled or Web Share unsupported for text; fall back to wa.me picker
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    setShowShareConfirmBox(false);
+  };
+
+  const reportSpecificIndicator = async (params: {
+    kind: "bank_account" | "phone";
+    value: string;
+    bankContext?: string | null;
+  }) => {
+    if (!result || result.case_id.startsWith("offline-")) return;
+    const key = `${params.kind}:${params.value}`;
+    if (reportedIndicatorNotes[key]) return;
+    const deviceHint = (() => {
+      try {
+        let id = localStorage.getItem("koboguard_rep_device_v1");
+        if (!id) {
+          id = `dev-${Math.random().toString(36).slice(2, 12)}-${Date.now().toString(36)}`;
+          localStorage.setItem("koboguard_rep_device_v1", id);
+        }
+        return id;
+      } catch {
+        return undefined;
+      }
+    })();
+
+    try {
+      const res = await fetch("/api/reputation-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: result.case_id,
+          kind: params.kind,
+          value: params.value,
+          bankContext: params.bankContext ?? undefined,
+          deviceHint,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.accepted) {
+        setReportedIndicatorNotes((prev) => ({
+          ...prev,
+          [key]:
+            "✓ Keyed hash recorded in KòbòGuard's ledger (awaiting independent reports across 2+ days before raising an active warning).",
+        }));
+      } else {
+        setReportedIndicatorNotes((prev) => ({
+          ...prev,
+          [key]: `Could not record report (${data.reason ?? data.error ?? "rejected"}).`,
+        }));
+      }
+    } catch {
+      setReportedIndicatorNotes((prev) => ({
+        ...prev,
+        [key]: "Network error — could not send report right now.",
+      }));
+    }
+  };
+
+  const reportScamPaymentIndicators = async () => {
+    if (!result || reputationReported) return;
+    setReputationReported(true);
+    const deviceHint = (() => {
+      try {
+        let id = localStorage.getItem("koboguard_rep_device_v1");
+        if (!id) {
+          id = `dev-${Math.random().toString(36).slice(2, 12)}-${Date.now().toString(36)}`;
+          localStorage.setItem("koboguard_rep_device_v1", id);
+        }
+        return id;
+      } catch {
+        return undefined;
+      }
+    })();
+
+    const firstAcct = result.extracted_iocs?.bank_accounts?.[0];
+    const firstPhone = result.extracted_iocs?.phone_numbers?.[0];
+    if (firstAcct) {
+      await fetch("/api/reputation-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: result.case_id,
+          kind: "bank_account",
+          value: firstAcct,
+          bankContext: result.impersonated_brand ?? result.headline,
+          deviceHint,
+        }),
+      }).catch(() => null);
+    } else if (firstPhone) {
+      await fetch("/api/reputation-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: result.case_id,
+          kind: "phone",
+          value: firstPhone,
+          deviceHint,
+        }),
+      }).catch(() => null);
+    }
+  };
+
+  const resetSession = () => {
+    stopAudio();
+    setResult(null);
+    setHistory([]);
+    setInputText("");
+    setFollowUpText("");
+    setMediaFiles([]);
+    setCheckedSteps({});
+    setError(null);
+    setWasDowngradedFromPreliminary(false);
+    setShowMistakeNoteBox(false);
+    setMistakeNote("");
+  };
+
+  const getVerdictBannerStyle = (verdict: AgentResponse["verdict"]) => {
+    switch (verdict) {
+      case "SCAM_DETECTED":
+      case "ACTIVE_HIJACK":
+        return "bg-[#B91C1C] text-white";
+      case "SUSPICIOUS":
+      case "CHECK_INCOMPLETE":
+        return "bg-[#92400E] text-white";
+      case "NO_RED_FLAGS":
+        return "bg-slate-800 text-white";
+      default:
+        return "bg-slate-800 text-white";
+    }
+  };
+
+  const getPlainVerdictTitle = (res: AgentResponse) => {
+    const basicPrefix = res.basic_check_only ? "BASIC CHECK ONLY • " : "";
+    switch (res.verdict) {
+      case "SCAM_DETECTED":
+        return `${basicPrefix}${
+          language === "Pidgin"
+            ? "HIGH SCAM RISK — DO NOT PAY OR CLICK"
+            : "SCAM DETECTED — DO NOT PAY OR CLICK"
+        }`;
+      case "ACTIVE_HIJACK":
+        return `${basicPrefix}ACCOUNT RECOVERY STEPS`;
+      case "SUSPICIOUS":
+        return `${basicPrefix}${
+          language === "Pidgin"
+            ? "BE CAREFUL — RED FLAGS FOUND"
+            : "SUSPICIOUS — CHECK IN YOUR BANK APP"
+        }`;
+      case "NO_RED_FLAGS":
+        return `${basicPrefix}${
+          language === "Pidgin"
+            ? "NO OBVIOUS SCAM SIGN — CONFIRM FOR YOUR BANK APP"
+            : "NO RED FLAGS FOUND — CONFIRM IN YOUR BANK APP"
+        }`;
+      case "CHECK_INCOMPLETE":
+        // No "BASIC CHECK ONLY" prefix: the title itself already says the check was incomplete.
+        return getCheckIncompleteCopy(language, "basic_only").bannerTitle;
+      default:
+        return "ACCOUNT PROTECTION STEPS";
+    }
+  };
+
+  const isTakeoverMode = result?.mode === "ACCOUNT_HIJACK_RESCUE";
+  const isBankWarningMode = Boolean(result?.bank_warning_active);
+  const isStepByStepMode =
+    result?.mode === "ACCOUNT_HIJACK_RESCUE" || result?.mode === "ACCOUNT_HARDENING";
+  const hasReadyInput = Boolean(inputText.trim() || mediaFiles.length > 0);
+
+  const surfaceBg = cyberMode ? "bg-[#0B1120] text-slate-100" : "bg-[#F8FAFC] text-slate-900";
+  const cardBg = cyberMode
+    ? "bg-slate-900 border-slate-700 text-slate-100"
+    : "bg-white border-slate-300 text-slate-900";
+  const subtleBg = cyberMode
+    ? "bg-slate-800 border-slate-700 text-slate-100"
+    : "bg-slate-100 border-slate-300 text-slate-900";
+  const mutedText = cyberMode ? "text-slate-300" : "text-slate-700";
+
+  return (
+    <div
+      className={`min-h-screen flex flex-col items-center transition-colors ${surfaceBg}`}
+      onPaste={handlePasteEvent}
+    >
+      <input
+        ref={imageInputRef}
+        type="file"
+        multiple
+        accept="image/png,image/jpeg,image/webp,image/gif,.apk"
+        onChange={(e) => {
+          requestUploadWithConsentCheck("files", e.target.files);
+          e.target.value = "";
+        }}
+        className="hidden"
+      />
+      <input
+        ref={emlInputRef}
+        type="file"
+        multiple
+        accept=".eml,.email,.txt,message/rfc822,text/plain"
+        onChange={(e) => {
+          readAndAttachFiles(e.target.files);
+          e.target.value = "";
+        }}
+        className="hidden"
+      />
+      <input
+        ref={audioInputRef}
+        type="file"
+        accept="audio/*,.ogg,.oga,.mp3,.wav,.m4a"
+        onChange={(e) => {
+          requestUploadWithConsentCheck("files", e.target.files);
+          e.target.value = "";
+        }}
+        className="hidden"
+      />
+
+      {/* First-Time Cloud AI Pre-Check NDPA 2023 Disclosure Modal (Before First Cloud AI Check or Upload) */}
+      {pendingUploadAction && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cloud-consent-title"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3"
+        >
+          <div className={`w-full max-w-md rounded-2xl border p-4 space-y-2.5 shadow-xl max-h-[94vh] overflow-y-auto ${cardBg}`}>
+            <h2 id="cloud-consent-title" className="text-sm font-extrabold">
+              {language === "Pidgin"
+                ? "Before Your First Cloud AI Check (Privacy Notice)"
+                : "Before Your First Cloud AI Check (NDPA Privacy Notice)"}
+            </h2>
+            <ul className={`text-xs leading-snug space-y-1.5 list-disc pl-4 ${mutedText}`}>
+              <li>
+                <strong>What we check:</strong> what you send us, to tell you if it looks like a scam.
+                Before text goes to AI we hide phone, account and card numbers, BVN/NIN, PINs/OTPs and
+                the personal part of email addresses.
+              </li>
+              <li>
+                <strong>Screenshots &amp; voice notes:</strong> screenshots are read on our own server
+                and only the text goes to AI — not the picture. Voice notes are not checked for now.
+              </li>
+              <li>
+                <strong>Who receives it (outside Nigeria — EU &amp; US):</strong> AI services{" "}
+                <strong>Google</strong> (Gemini), <strong>Groq</strong> and <strong>OpenRouter</strong>{" "}
+                get the masked text. <strong>Cloudflare</strong>, <strong>Upstash</strong> and{" "}
+                <strong>Supabase</strong> (EU) host and store limited records. Website and email
+                domain names are looked up with DNS and domain registries.
+              </li>
+              <li>
+                <strong>How long:</strong> results are kept up to 15 minutes; raw numbers and links
+                from scam messages up to 24 hours; a scrambled code of them 30 days.
+              </li>
+              <li>
+                <strong>Your choice:</strong> tap <strong>Cancel</strong> to not send anything. You can
+                ask us to see or delete your data, or withdraw consent, on{" "}
+                <Link href="/privacy" className="underline font-bold">
+                  the privacy page
+                </Link>
+                .
+              </li>
+            </ul>
+            <div className="space-y-1.5 pt-0.5">
+              <button
+                type="button"
+                onClick={() => handleCloudConsentDecision("allow_cloud")}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
+              >
+                Continue with Cloud AI
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCloudConsentDecision("cancel")}
+                className={`w-full min-h-[44px] px-4 py-1.5 rounded-xl text-xs font-bold underline cursor-pointer ${mutedText}`}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sticky Top Header (Collapses cleanly to 1 compact row on scroll!) */}
+      <header
+        className={`w-full max-w-lg sticky top-0 z-20 backdrop-blur border-b px-4 transition-all ${
+          isScrolled ? "py-1.5 space-y-1.5" : "py-2.5 space-y-2"
+        } ${cyberMode ? "bg-[#0B1120]/95 border-slate-800" : "bg-white/95 border-slate-300"}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={resetSession}
+            className="min-h-[44px] flex items-center gap-2.5 text-left cursor-pointer min-w-0"
+          >
+            <KoboOMarkIcon size={36} darkMode={cyberMode} />
+            <div className="min-w-0">
+              <KoboWordmark darkMode={cyberMode} className="text-base block" />
+              {!isScrolled && (
+                <p className={`text-xs leading-snug ${mutedText}`}>
+                  {language === "Pidgin"
+                    ? "Check message or link before you act"
+                    : "Check a message or link before you act"}
+                </p>
+              )}
+            </div>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            {/* Quieter neutral outline outside takeover/bank-warning mode; turns red during takeover or bank-risk warnings! */}
+            <button
+              type="button"
+              onClick={() => setShowKillSwitch((v) => !v)}
+              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold leading-tight text-center cursor-pointer border ${
+                isTakeoverMode || isBankWarningMode || showKillSwitch
+                  ? "bg-[#B91C1C] border-[#B91C1C] text-white"
+                  : subtleBg
+              }`}
+            >
+              Bank freeze guide
+            </button>
+            <button
+              type="button"
+              onClick={() => setCyberMode((v) => !v)}
+              aria-label={cyberMode ? "Switch to light mode" : "Switch to dark mode"}
+              className={`min-h-[44px] min-w-[44px] px-2.5 py-2 rounded-xl border text-sm font-bold flex items-center justify-center cursor-pointer ${subtleBg}`}
+            >
+              <span aria-hidden="true">{cyberMode ? "☀️" : "🌙"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Offline-Ready Bank & SIM Freeze Reference Guide (14 Verified Official Domain Entries) */}
+        {showKillSwitch && (
+          <div className={`rounded-2xl border p-3.5 space-y-2.5 max-h-96 overflow-y-auto ${cardBg}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-extrabold text-[#B91C1C]">
+                  Bank &amp; SIM Freeze Reference Guide (Works Offline)
+                </p>
+                <p className={`text-xs font-semibold ${mutedText}`}>
+                  Last reviewed: {USSD_DIRECTORY_LAST_REVIEWED_HUMAN} • Next monthly review due:{" "}
+                  {USSD_DIRECTORY_NEXT_REVIEW_HUMAN}
+                </p>
+                {isDirectoryReviewOverdue() && (
+                  <p role="note" className="mt-1 text-xs font-bold text-[#92400E]">
+                    {language === "Pidgin"
+                      ? "These numbers fit don old. Use the number wey dey back of your ATM card first."
+                      : "These contacts may be out of date. Use the number on the back of your card first."}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowKillSwitch(false)}
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg border text-xs font-extrabold cursor-pointer ${subtleBg}`}
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-amber-50 border border-amber-400 p-2.5 text-xs text-slate-900 leading-snug space-y-1.5">
+              <p>{BANK_FREEZE_GUIDE_INTRO}</p>
+              <p>
+                <strong>How to unfreeze later:</strong> {HOW_TO_UNDO_BANK_FREEZE_DETAIL}
+              </p>
+              <p className="text-xs">
+                <strong>Directory notice:</strong>{" "}
+                {HELPLINE_STATIC_DISCLAIMER.replace(/^Directory notice:\s*/i, "")}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {OFFICIAL_EMERGENCY_KILL_SWITCHES.map((item) => {
+                const isStandardGsm = item.confirmedByPerson !== null;
+                return (
+                  <div
+                    key={item.institution}
+                    className={`p-3 rounded-xl border space-y-1.5 ${subtleBg}`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <p className="text-xs font-extrabold">{item.institution}</p>
+                        {item.badgeLabel && (
+                          <span
+                            className={`px-2 py-0.5 rounded text-xs font-bold ${
+                              isStandardGsm
+                                ? "bg-emerald-100 text-emerald-950 border border-emerald-400"
+                                : item.category === "Telecom"
+                                ? "bg-sky-100 text-sky-950 border border-sky-400"
+                                : "bg-amber-100 text-amber-950 border border-amber-400"
+                            }`}
+                          >
+                            {item.badgeLabel}
+                          </span>
+                        )}
+                      </div>
+
+                      {item.sourceLinks && item.sourceLinks.length > 0 && (
+                        <p className={`text-xs ${mutedText}`}>
+                          <strong>Source:</strong>{" "}
+                          {item.sourceLinks.map((src, sIdx) => (
+                            <React.Fragment key={src.url}>
+                              {sIdx > 0 ? " / " : ""}
+                              <a
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline font-semibold"
+                              >
+                                {src.label}
+                              </a>
+                              {src.suffix ? ` ${src.suffix}` : ""}
+                            </React.Fragment>
+                          ))}
+                        </p>
+                      )}
+
+                      <p className={`text-xs leading-snug ${mutedText}`}>{item.instructions}</p>
+
+                      {isStandardGsm && item.verifiedUssdDisplay && (
+                        <p className={`text-xs ${mutedText}`}>
+                          <strong>{item.verifiedUssdLabel ?? "Dial"}:</strong>{" "}
+                          <span className="font-mono font-bold">{item.verifiedUssdDisplay}</span>
+                        </p>
+                      )}
+
+                      {item.inAppFreezeRoute && (
+                        <p className={`text-xs ${mutedText}`}>
+                          <strong>{item.inAppFreezeLabel ?? "In-app freeze route"}:</strong>{" "}
+                          {item.inAppFreezeRoute}
+                        </p>
+                      )}
+
+                      {!isStandardGsm && item.verifiedUssdDisplay && (
+                        <p className={`text-xs ${mutedText}`}>
+                          <strong>{item.verifiedUssdLabel ?? "Verified USSD freeze"}:</strong>{" "}
+                          <span className="font-semibold">{item.verifiedUssdDisplay}</span>
+                        </p>
+                      )}
+
+                      {item.scopeNote && (
+                        <p className={`text-xs ${mutedText}`}>
+                          <strong>Note:</strong> {item.scopeNote}
+                        </p>
+                      )}
+
+                      {item.contactLines?.map((cLine) => (
+                        <p key={`${item.institution}-${cLine.label}`} className={`text-xs ${mutedText}`}>
+                          <strong>{cLine.label}:</strong> {cLine.value}
+                        </p>
+                      ))}
+                    </div>
+
+                    {(() => {
+                      const primary = getPrimaryDialNumber(item);
+                      if (!primary) return null;
+                      return (
+                        <a
+                          href={`tel:${primary.tel}`}
+                          className="min-h-[44px] inline-flex items-center px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-extrabold"
+                        >
+                          <span aria-hidden="true" className="mr-1.5">
+                            📞
+                          </span>
+                          Call {item.institution.split(" (")[0]} — {primary.display}
+                        </a>
+                      );
+                    })()}
+
+                    {item.verifiedUssdOptions && item.verifiedUssdOptions.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {item.verifiedUssdOptions.map((uOpt) => (
+                          <React.Fragment key={uOpt.code}>
+                            <a
+                              href={buildSafeTelHref(uOpt.code)}
+                              className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-xl bg-[#B91C1C] text-white font-mono text-xs font-extrabold"
+                            >
+                              <span aria-hidden="true" className="mr-1.5">
+                                📞
+                              </span>
+                              Dial {uOpt.code}
+                              {uOpt.note ? ` (${uOpt.note})` : ""}
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => copyUssdCode(uOpt.code)}
+                              className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                            >
+                              {copiedUssdCode === uOpt.code
+                                ? `✓ Copied ${uOpt.code}`
+                                : `Copy ${uOpt.code}`}
+                            </button>
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 2-Button Language Selector (Hides on scroll so sticky header stays 1 row!) */}
+        {!isScrolled && (
+          <nav
+            aria-label="Choose language"
+            className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl border ${subtleBg}`}
+          >
+            {(["English", "Pidgin"] as Language[]).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => handleLanguageChange(lang)}
+                className={`min-h-[44px] px-2 py-2 text-xs font-extrabold rounded-lg transition cursor-pointer ${
+                  language === lang
+                    ? "bg-[#0B6E4F] text-white shadow-sm"
+                    : cyberMode
+                    ? "text-slate-200 hover:text-white"
+                    : "text-slate-800 hover:text-slate-950"
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </nav>
+        )}
+      </header>
+
+      {/* Main Mobile Stage */}
+      <main className="w-full max-w-lg flex-1 px-4 py-4 space-y-4">
+        {/* Direction B Hero Illustration: Skeptical X-Ray Kobo Eye */}
+        {!result && !loading && (
+          <section
+            aria-label="KòbòGuard scrutiny banner"
+            className={`rounded-2xl border px-3.5 py-3 flex items-center gap-3.5 shadow-sm ${
+              cyberMode
+                ? "bg-[#091913] border-[#1E5A46] text-[#F6F4EC]"
+                : "bg-white border-slate-200 text-[#0F2A1F]"
+            }`}
+          >
+            <KoboSkepticalEyeHero size={68} darkMode={cyberMode} xrayEnhanced />
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs font-extrabold tracking-tight leading-snug">
+                {language === "Pidgin"
+                  ? "Shine your eye — wetin be dis alert or link?"
+                  : "Scrutinise every alert, link & email before you act"}
+              </p>
+              <p className={`text-xs leading-snug ${mutedText}`}>
+                {language === "Pidgin"
+                  ? "No blind 'Safe' tick — we X-Ray red flags so you confirm real credit inside your bank app."
+                  : "No blind 'Safe' ticks — KòbòGuard X-Rays red flags so you confirm real funds in your bank app."}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Three Clear Choices Above the Fold */}
+        {!result && !loading && (
+          <section aria-label="What do you need help with?" className="space-y-2">
+            <h1 className="text-sm font-extrabold">
+              {language === "Pidgin" ? "Wetin happen? Pick one:" : "What happened? Choose one:"}
+            </h1>
+
+            <div className="grid grid-cols-1 gap-2">
+              <button
+                type="button"
+                onClick={() => textareaRef.current?.focus()}
+                className="w-full min-h-[52px] text-left px-4 py-3 rounded-2xl border-2 border-[#0B6E4F] bg-[#0B6E4F]/10 flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <span className="text-sm font-extrabold">I got a suspicious message or link</span>
+                <span aria-hidden="true" className="text-sm font-extrabold text-[#08553D]">
+                  ↓
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void openEmergencyHijackRescue()}
+                className="w-full min-h-[52px] text-left px-4 py-3 rounded-2xl bg-[#B91C1C] hover:bg-red-800 text-white flex items-center justify-between gap-3 shadow-sm cursor-pointer"
+              >
+                <div>
+                  <span className="text-sm font-extrabold block">Someone has my account</span>
+                  <span className="text-xs opacity-95 block">
+                    {language === "Pidgin"
+                      ? "My WhatsApp, Telegram, or bank account was taken over"
+                      : "My account was taken over (works offline)"}
+                  </span>
+                </div>
+                <span aria-hidden="true" className="text-base font-extrabold shrink-0">
+                  →
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void openCalmSecurityGuide()}
+                className={`w-full min-h-[52px] text-left px-4 py-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer ${cardBg}`}
+              >
+                <span className="text-sm font-extrabold">I want to secure my account</span>
+                <span aria-hidden="true" className="text-base font-extrabold shrink-0">
+                  →
+                </span>
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Message / Link / Screenshot Check Card */}
+        {!result && !loading && (
+          <section
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              requestUploadWithConsentCheck("files", e.dataTransfer.files);
+            }}
+            className={`border rounded-2xl p-4 shadow-sm space-y-3.5 transition ${cardBg} ${
+              isDragging ? "ring-2 ring-[#0B6E4F] border-[#0B6E4F]" : ""
+            }`}
+          >
+            <label htmlFor="koboguard-check-input" className="block text-xs font-extrabold">
+              {language === "Pidgin"
+                ? "Paste or upload message, alert, email, or link"
+                : "Paste or upload a message, alert, email, or link"}
+            </label>
+
+            <textarea
+              id="koboguard-check-input"
+              ref={textareaRef}
+              rows={3}
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder={
+                language === "Pidgin"
+                  ? "Paste bank alert SMS, account number (e.g. OPay 0123456789), WhatsApp message, or link..."
+                  : "Paste an SMS, bank alert, account number and bank (e.g. OPay 0123456789), email, or link..."
+              }
+              className={`w-full rounded-xl border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B6E4F] transition ${
+                cyberMode
+                  ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400"
+                  : "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-600 focus:bg-white"
+              }`}
+            />
+
+            {/* Attached Files Strip */}
+            {mediaFiles.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className={cyberMode ? "text-emerald-300" : "text-[#08553D]"}>
+                    {mediaFiles.length} of {MAX_ATTACHMENTS} file(s) attached
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMediaFiles([])}
+                    className="min-h-[44px] px-2 text-[#B91C1C] underline cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                  {mediaFiles.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className={`relative shrink-0 rounded-xl border overflow-hidden ${subtleBg}`}
+                    >
+                      {item.previewUrl ? (
+                        <img
+                          src={item.previewUrl}
+                          alt={`Uploaded image ${idx + 1}: ${item.name}`}
+                          className="h-20 w-16 object-cover"
+                        />
+                      ) : (
+                        <div className="h-20 w-24 p-2 flex flex-col justify-center items-center text-center">
+                          <span aria-hidden="true" className="text-lg">
+                            {item.mimeType.startsWith("audio/") ? "🎙️" : "📧"}
+                          </span>
+                          <span className="text-xs font-bold truncate w-full">
+                            {item.name}
+                          </span>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.name}`}
+                        onClick={() => removeMediaItem(item.id)}
+                        className="absolute top-0 right-0 h-11 w-11 flex items-start justify-end p-1 cursor-pointer"
+                      >
+                        <span className="h-6 w-6 rounded-full bg-black/80 text-white text-xs font-extrabold flex items-center justify-center">
+                          ✕
+                        </span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Plain-Language Upload & Check Buttons */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => requestUploadWithConsentCheck("image")}
+                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+              >
+                <span aria-hidden="true">📸</span>
+                <span>Upload screenshot</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => emlInputRef.current?.click()}
+                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+              >
+                <span aria-hidden="true">📧</span>
+                <span>Check an email</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => requestUploadWithConsentCheck("audio")}
+                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+              >
+                <span aria-hidden="true">🎙️</span>
+                <span>Upload voice note</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCheckLinkButton()}
+                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+              >
+                <span aria-hidden="true">🔗</span>
+                <span>Check a link</span>
+              </button>
+            </div>
+
+            {/* Honest Point-of-Upload Notice */}
+            <div className={`rounded-xl border p-3 text-xs leading-relaxed space-y-1 ${subtleBg}`}>
+              <p>
+                <strong>Cloud AI protection:</strong> Text (with 10/11-digit numbers, card numbers,
+                and PINs/OTPs masked) and any screenshot or voice note are checked via{" "}
+                <strong>Google LLC</strong>, <strong>Groq</strong>, or <strong>OpenRouter</strong>{" "}
+                (<code>data_collection: &quot;deny&quot;</code>), while <strong>Cloudflare</strong>,{" "}
+                <strong>Upstash</strong> (EU), and <strong>Supabase</strong> (EU) handle edge
+                delivery, rate limits, and keyed-hash telemetry.
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  href="/privacy"
+                  className="min-h-[44px] inline-flex items-center font-extrabold underline"
+                >
+                  Privacy &amp; data rules →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setPendingUploadAction({ kind: "check" })}
+                  className="min-h-[44px] inline-flex items-center font-extrabold underline cursor-pointer"
+                >
+                  Review Cloud AI notice
+                </button>
+              </div>
+            </div>
+
+            {/* Calm Empty-Input Prompt (No verdict card, no SIM-swap warning, no reporting controls!) */}
+            {emptyPromptNotice && (
+              <div
+                role="status"
+                className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold leading-snug ${subtleBg}`}
+              >
+                {emptyPromptNotice}
+              </div>
+            )}
+
+            {/* Primary Check Button */}
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void runAnalysis()}
+              className={`w-full min-h-[52px] py-3.5 px-4 rounded-xl text-sm font-extrabold transition cursor-pointer ${
+                hasReadyInput
+                  ? "bg-[#0B6E4F] hover:bg-[#08553D] text-white shadow-sm active:scale-95"
+                  : cyberMode
+                  ? "bg-slate-800 text-slate-200 border border-slate-600"
+                  : "bg-slate-200 text-slate-900 border border-slate-400"
+              }`}
+            >
+              {!hasReadyInput
+                ? "Add a message, link or screenshot first"
+                : language === "Pidgin"
+                ? "Check this"
+                : `Check this${mediaFiles.length > 1 ? ` (${mediaFiles.length} files)` : ""}`}
+            </button>
+          </section>
+        )}
+
+        {/* Cloudflare Turnstile mounts here only when the server asks for a bot check (invisible unless interaction is needed) */}
+        <div ref={turnstileContainerRef} className="flex justify-center empty:hidden" />
+
+        {/* Checking State */}
+        {loading && (
+          <section
+            role="status"
+            aria-live="polite"
+            className={`border rounded-2xl p-5 space-y-3 shadow-sm ${cardBg}`}
+          >
+            <p className="text-sm font-extrabold flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rounded-full bg-[#0B6E4F] animate-ping"
+              />
+              <span>{loadingStage || "Checking..."}</span>
+            </p>
+            {preliminaryVerdict &&
+              (preliminaryVerdict.verdict === "SCAM_DETECTED" ||
+                preliminaryVerdict.verdict === "ACTIVE_HIJACK" ||
+                preliminaryVerdict.verdict === "SUSPICIOUS") && (
+                <div className="p-3.5 rounded-xl border border-amber-500 bg-amber-50 text-slate-900 text-xs space-y-1">
+                  <p className="font-extrabold uppercase tracking-wide text-[#92400E]">
+                    Early warning (finishing full check...):
+                  </p>
+                  <p className="font-bold">{preliminaryVerdict.headline}</p>
+                </div>
+              )}
+          </section>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl bg-red-50 border border-red-400 p-3.5 text-xs font-bold text-red-900"
+          >
+            <span aria-hidden="true">⚠️ </span>
+            {error}
+          </div>
+        )}
+
+        {/* Try an Example Section (Neutral Badge, Plain Subtitles + Genuine NO_RED_FLAGS Sample!) */}
+        {!result && !loading && (
+          <section className="space-y-2">
+            <h2 className={`text-xs font-extrabold uppercase tracking-wider ${mutedText}`}>
+              Try an example
+            </h2>
+            <div className="space-y-2">
+              {DEMO_SCENARIOS.map((demo) => (
+                <button
+                  key={demo.title}
+                  type="button"
+                  onClick={() => {
+                    if (demo.lang) setLanguage(demo.lang);
+                    setInputText(demo.prompt);
+                    void runAnalysis(demo.prompt, demo.lang);
+                  }}
+                  className={`w-full min-h-[52px] text-left border rounded-xl p-3 flex items-center justify-between gap-3 transition cursor-pointer hover:border-[#0B6E4F] ${cardBg}`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold">{demo.title}</p>
+                    <p className={`text-xs line-clamp-2 ${mutedText}`}>{demo.summary}</p>
+                    {demo.expectedBadge && (
+                      <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-extrabold">
+                        ✓ {demo.expectedBadge}
+                      </span>
+                    )}
+                  </div>
+                  <span className="shrink-0 px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-bold">
+                    Example
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ================= RESULT SCREEN: URGENT ACTION ABOVE THE FOLD! ================= */}
+        {result && activeView && !loading && (
+          <div className="space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={resetSession}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+              >
+                ← Check another
+              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {(() => {
+                  const shareablePattern = detectVerifiedShareablePattern({
+                    verdict: result.verdict,
+                    mode: result.mode,
+                    confidenceScore: result.confidence_score,
+                    tacticTag: activeView.tactic_tag,
+                    ussdTargets: result.extracted_iocs?.ussd_forwarding_targets,
+                    hasEmailSpoofOrReplyToMismatch: Boolean(
+                      result.email_forensics?.some(
+                        (ef) =>
+                          ef.spoofingSignals.replyToDomainMismatch ||
+                          ef.authResults.dmarc === "fail"
+                      )
+                    ),
+                    evidenceText: `${activeView.headline} ${activeView.plain_language_bullets.join(" ")}`,
+                  });
+                  return shareablePattern ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowShareConfirmBox((v) => !v)}
+                      className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                        showShareConfirmBox
+                          ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                          : subtleBg
+                      }`}
+                    >
+                      <span aria-hidden="true">📲 </span>
+                      Share group safety tip
+                    </button>
+                  ) : null;
+                })()}
+                <button
+                  type="button"
+                  onClick={downloadIncidentSummary}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
+                >
+                  <span aria-hidden="true">📄 </span>Save summary (.txt)
+                </button>
+              </div>
+            </div>
+
+            {/* Confirmation-Gated, Unbranded, Pattern-Only Group Safety Share (Zero Numbers / Zero Branding!) */}
+            {showShareConfirmBox &&
+              (() => {
+                const shareablePattern = detectVerifiedShareablePattern({
+                  verdict: result.verdict,
+                  mode: result.mode,
+                  confidenceScore: result.confidence_score,
+                  tacticTag: activeView.tactic_tag,
+                  ussdTargets: result.extracted_iocs?.ussd_forwarding_targets,
+                  hasEmailSpoofOrReplyToMismatch: Boolean(
+                    result.email_forensics?.some(
+                      (ef) =>
+                        ef.spoofingSignals.replyToDomainMismatch ||
+                        ef.authResults.dmarc === "fail"
+                    )
+                  ),
+                  evidenceText: `${activeView.headline} ${activeView.plain_language_bullets.join(" ")}`,
+                });
+                if (!shareablePattern) return null;
+                const unbrandedText = buildUnbrandedPatternShareWarning({
+                  pattern: shareablePattern,
+                  language,
+                });
+                return (
+                  <div className={`rounded-2xl border p-4 space-y-2.5 ${cardBg}`}>
+                    <p className="text-xs font-extrabold">
+                      {language === "Pidgin"
+                        ? "Confirm before sharing to your family, church, or POS group:"
+                        : "Confirm before sharing to your family, church, or estate group:"}
+                    </p>
+                    <p className={`text-xs ${mutedText}`}>
+                      Only share if you confirmed in your official bank or messaging app that this
+                      was a scam attempt. To prevent false alarms or harassment, this message is{" "}
+                      <strong>unbranded</strong> and describes <strong>only the scam trick</strong>{" "}
+                      (no phone numbers, account numbers, or personal details):
+                    </p>
+                    <p className={`text-xs p-3 rounded-xl border leading-relaxed ${subtleBg}`}>
+                      {unbrandedText}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void sharePatternTip(unbrandedText)}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
+                      >
+                        ✓ I confirmed — Share tip
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowShareConfirmBox(false)}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${subtleBg}`}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+            {/* Preliminary -> Final Downgrade Notice */}
+            {wasDowngradedFromPreliminary && (
+              <div className="rounded-xl border border-amber-500 bg-amber-50 px-3.5 py-3 text-xs font-bold text-slate-900">
+                Updated: the full check found fewer red flags. Confirm in your bank app.
+              </div>
+            )}
+
+            {/* Main Result Card — Headline + Immediate Action Steps ABOVE THE FOLD */}
+            <article className={`border rounded-2xl overflow-hidden shadow-sm ${cardBg}`}>
+              <div className={`px-4 py-3.5 ${getVerdictBannerStyle(result.verdict)}`}>
+                <p className="text-xs font-black uppercase tracking-wide">
+                  {getPlainVerdictTitle(result)}
+                </p>
+              </div>
+
+              <div className="p-4 space-y-4">
+                <h1 className="text-base font-extrabold leading-snug">{activeView.headline}</h1>
+
+                {result.offline_network_fallback ? (
+                  <div className="rounded-xl bg-amber-50 border border-amber-500 px-3 py-2.5 text-xs text-slate-900 space-y-1">
+                    <p className="font-semibold">
+                      <strong>Server unreachable — Offline basic check only:</strong> Your browser
+                      could not connect to KòbòGuard&apos;s server, so only on-device pattern rules
+                      ran. Cloud AI, live link checks, and ledger checks could not run. Confirm any
+                      transfer inside your official bank app.
+                    </p>
+                    <p className="text-xs">{NO_GOOGLE_OR_GROQ_LIMITATIONS[language]}</p>
+                  </div>
+                ) : result.cloud_ai_fallback_used ? (
+                  <div className="rounded-xl bg-amber-50 border border-amber-500 px-3 py-2.5 text-xs text-slate-900 space-y-1">
+                    <p className="font-semibold">
+                      <strong>
+                        Cloud AI was not used for this check — on our in-sample test set, local
+                        basic checks caught only about half (56%, 14 of 25) of scams:
+                      </strong>{" "}
+                      External AI providers did not run (or were blocked by pre-launch NDPA gates),
+                      so only local rule, domain, and email-header checks ran. Always confirm
+                      transfers inside your official bank app.
+                    </p>
+                    <p className="text-xs">
+                      {result.local_check_limitations ?? NO_GOOGLE_OR_GROQ_LIMITATIONS[language]}
+                    </p>
+                  </div>
+                ) : result.basic_check_only ? (
+                  <div className="rounded-xl bg-amber-50 border border-amber-400 px-3 py-2.5 text-xs text-slate-900 space-y-1">
+                    <p className="font-semibold">
+                      <strong>
+                        Basic check only (caught about half — 56%, 14 of 25 — of scams on our
+                        in-sample test set):
+                      </strong>{" "}
+                      Checked with KòbòGuard&apos;s local rule, domain, and keyed-hash checks
+                      without Google, OpenRouter, or Groq AI. Always confirm transfers inside your
+                      official bank app.
+                    </p>
+                    <p className="text-xs">
+                      {result.local_check_limitations ?? NO_GOOGLE_OR_GROQ_LIMITATIONS[language]}
+                    </p>
+                  </div>
+                ) : null}
+
+                {/* 1. WHAT TO DO — URGENT ACTION DIRECTLY UNDER HEADLINE (ABOVE THE FOLD!) */}
+                <div className="space-y-2.5">
+                  <h2 className={`text-xs font-extrabold uppercase tracking-wider ${mutedText}`}>
+                    What to do
+                  </h2>
+
+                  {/* Show concise summary line ONLY on non-step-by-step message checks */}
+                  {!isStepByStepMode && activeView.what_to_do_next && (
+                    <div
+                      className={`p-3 rounded-xl border-l-4 text-sm font-bold ${
+                        result.verdict === "NO_RED_FLAGS"
+                          ? `${subtleBg} border-slate-500`
+                          : result.verdict === "CHECK_INCOMPLETE"
+                          ? "bg-amber-50 border-[#92400E] text-slate-900"
+                          : "bg-red-50 border-[#B91C1C] text-slate-900"
+                      }`}
+                    >
+                      {activeView.what_to_do_next}
+                    </div>
+                  )}
+
+                  {/* Interactive Action Steps (Uniform Square Checkboxes on ACCOUNT_HARDENING; Urgent Dialer on Hijack / *21*) */}
+                  {activeView.action_cards.map((card, idx) => {
+                    if (card.type === "DIAL_USSD") {
+                      const cleanCode = card.payload.replace(/\s+/g, "");
+                      // Defence in depth: the server already enforces this allowlist, but never render
+                      // a tap-to-dial button for any code outside it (e.g. a *21*<number># forwarding trap).
+                      if (!ALLOWED_SAFE_USSD_PAYLOADS.has(cleanCode)) return null;
+                      const is002 = cleanCode === "##002#";
+
+                      // Calm-time ACCOUNT_HARDENING uses uniform square checkboxes across ALL 4 steps (Steps 1–4)!
+                      if (result.mode === "ACCOUNT_HARDENING") {
+                        const isDone = Boolean(checkedSteps[idx]);
+                        return (
+                          <div
+                            key={idx}
+                            className={`w-full border rounded-2xl p-3.5 space-y-2.5 transition ${cardBg} ${
+                              isDone ? "border-[#0B6E4F] opacity-85" : ""
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={isDone}
+                              onClick={() =>
+                                setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                              }
+                              className="w-full text-left flex items-start gap-3 cursor-pointer"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                                  isDone
+                                    ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                                    : "border-slate-500 bg-transparent text-transparent"
+                                }`}
+                              >
+                                ✓
+                              </span>
+                              <div className="text-xs space-y-1">
+                                <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
+                                  {card.label} ({cleanCode})
+                                </p>
+                                {is002 && (
+                                  <p className={mutedText}>
+                                    {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
+                                  </p>
+                                )}
+                              </div>
+                            </button>
+
+                            {is002 && (
+                              <p className="text-xs font-semibold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-2.5 py-1.5">
+                                <span aria-hidden="true">📱 </span>
+                                {DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}
+                              </p>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2 pl-9">
+                              <a
+                                href={buildSafeTelHref(cleanCode)}
+                                className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-mono text-xs font-extrabold"
+                              >
+                                <span aria-hidden="true" className="mr-1.5">
+                                  📞
+                                </span>
+                                Dial {cleanCode}
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => copyUssdCode(cleanCode)}
+                                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
+                              >
+                                {copiedUssdCode === cleanCode
+                                  ? `✓ Copied ${cleanCode}`
+                                  : `Copy ${cleanCode}`}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div key={idx} className={`border rounded-2xl p-3.5 space-y-2.5 ${subtleBg}`}>
+                          {is002 && (
+                            <p className="text-xs font-bold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-3 py-2">
+                              <span aria-hidden="true">📱 </span>
+                              {DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}
+                            </p>
+                          )}
+                          <a
+                            href={buildSafeTelHref(cleanCode)}
+                            className="min-h-[52px] flex items-center justify-between w-full p-3.5 rounded-xl font-extrabold shadow-sm active:scale-95 transition bg-[#B91C1C] hover:bg-red-800 text-white"
+                          >
+                            <span className="text-sm pr-2">{card.label}</span>
+                            <span className="px-3 py-1.5 rounded-lg bg-black/30 font-mono text-sm shrink-0">
+                              <span aria-hidden="true">📞 </span>
+                              {cleanCode}
+                            </span>
+                          </a>
+
+                          {is002 && (
+                            <p className={`text-xs font-semibold leading-snug ${mutedText}`}>
+                              {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => copyUssdCode(cleanCode)}
+                              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                            >
+                              {copiedUssdCode === cleanCode
+                                ? `✓ Copied ${cleanCode}`
+                                : `Copy ${cleanCode}`}
+                            </button>
+                            <p className={`text-xs flex-1 min-w-[170px] ${mutedText}`}>
+                              Or open your Phone dialler, paste{" "}
+                              <code className="font-mono font-bold">{cleanCode}</code>, and press Call.
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (card.type === "COPY_BROADCAST") {
+                      // Copy-only contact text box inside takeover recovery — NO duplicate inline
+                      // "Share" / "Warn on WhatsApp" button competing with the single confirmation-gated
+                      // "Share group safety tip" control!
+                      return (
+                        <div key={idx} className={`border rounded-2xl p-3.5 space-y-2.5 ${subtleBg}`}>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold">
+                              <span aria-hidden="true">📋 </span>
+                              {card.label}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => copyText(card.payload, idx)}
+                              className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                            >
+                              {copiedIndex === idx ? "✓ Copied" : "Copy message"}
+                            </button>
+                          </div>
+                          <p className={`text-xs p-2.5 rounded-xl border ${cardBg}`}>
+                            {card.payload}
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    // Step markers: Use interactive SQUARE checkboxes ONLY on tickable multi-step guides,
+                    // and plain numbered sequence badges on non-interactive triage instructions (never radio circles!).
+                    if (!isStepByStepMode) {
+                      return (
+                        <div
+                          key={idx}
+                          className={`w-full border rounded-2xl p-3.5 flex items-start gap-3 ${cardBg}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-6 w-6 rounded-md bg-slate-800 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5"
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="text-xs space-y-0.5">
+                            <p className="font-extrabold">{card.label}</p>
+                            <p className={mutedText}>{card.payload}</p>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const isDone = Boolean(checkedSteps[idx]);
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="checkbox"
+                        aria-checked={isDone}
+                        onClick={() =>
+                          setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                        }
+                        className={`w-full min-h-[52px] text-left border rounded-2xl p-3.5 flex items-start gap-3 transition cursor-pointer ${cardBg} ${
+                          isDone ? "border-[#0B6E4F] opacity-85" : ""
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                            isDone
+                              ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                              : "border-slate-500 bg-transparent text-transparent"
+                          }`}
+                        >
+                          ✓
+                        </span>
+                        <div className="text-xs space-y-0.5">
+                          <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
+                            {card.label}
+                          </p>
+                          <p className={mutedText}>{card.payload}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* 2. Concise Context Bullets (Calm informational note on ACCOUNT_HARDENING; omitted on takeover!) */}
+                {!isTakeoverMode && activeView.plain_language_bullets.length > 0 && (
+                  result.mode === "ACCOUNT_HARDENING" ? (
+                    <div className={`rounded-xl border p-3 text-xs leading-relaxed ${subtleBg}`}>
+                      <p className="font-extrabold mb-0.5">Note on SIM swaps:</p>
+                      {activeView.plain_language_bullets.map((b, idx) => (
+                        <p key={idx} className={mutedText}>
+                          {stripLeadingStepNumber(b)}
+                        </p>
+                      ))}
+                    </div>
+                  ) : (
+                    <div>
+                      <h2 className={`text-xs font-extrabold uppercase tracking-wider mb-1.5 ${mutedText}`}>
+                        {result.verdict === "NO_RED_FLAGS" || result.verdict === "CHECK_INCOMPLETE"
+                          ? "Details"
+                          : "Why this was flagged"}
+                      </h2>
+                      <ul className="space-y-1.5 text-sm">
+                        {activeView.plain_language_bullets.map((b, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span aria-hidden="true" className="font-black">
+                              •
+                            </span>
+                            <span>{stripLeadingStepNumber(b)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                )}
+
+                {/* 3. Spoken Audio Bar (Starts ONLY on Final Verdict, Case-ID Bound) */}
+                <div className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border ${subtleBg}`}>
+                  <button
+                    type="button"
+                    onClick={() => void handlePlayTts()}
+                    disabled={audioLoading}
+                    className="min-h-[44px] px-3.5 py-2 rounded-lg bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold shrink-0 cursor-pointer transition"
+                  >
+                    {audioLoading
+                      ? "Loading voice..."
+                      : audioPlaying
+                      ? "⏹ Stop voice"
+                      : `▶ Listen in ${language}`}
+                  </button>
+                  <span className={`text-xs font-bold ${mutedText}`}>{audioProvider}</span>
+                </div>
+
+                {/* Optional Keyed-Hash Payment Indicator Reputation Report (Only on SCAM_DETECTED with valid account/phone) */}
+                {result.verdict === "SCAM_DETECTED" &&
+                  ((result.extracted_iocs?.bank_accounts?.length ?? 0) > 0 ||
+                    (result.extracted_iocs?.phone_numbers?.length ?? 0) > 0) && (
+                    <div className={`rounded-xl border p-3 text-xs space-y-2 ${subtleBg}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold">
+                          {reputationReported
+                            ? "✓ Keyed hash recorded toward multi-day community check."
+                            : "Confirmed in your bank app this payment request was a scam?"}
+                        </span>
+                        {!reputationReported && (
+                          <button
+                            type="button"
+                            onClick={() => void reportScamPaymentIndicators()}
+                            className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                          >
+                            Flag payment details
+                          </button>
+                        )}
+                      </div>
+                      <p className={`text-xs ${mutedText}`}>
+                        Stores a keyed hash only (never raw account numbers or your identity).
+                        Single reports never trigger a warning until multiple distinct users report
+                        across multiple days.
+                      </p>
+                    </div>
+                  )}
+
+                {/* 4. Feedback ("Report mistake" with explicit privacy disclosure + redaction) */}
+                <div className="pt-2 border-t border-slate-300/60 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className={mutedText} aria-live="polite">
+                      {feedbackSent
+                        ? language === "Pidgin"
+                          ? "Thank you — we don receive am."
+                          : "Thank you — we received your feedback."
+                        : feedbackError
+                        ? feedbackError
+                        : language === "Pidgin"
+                        ? "E help you?"
+                        : "Was this helpful?"}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={Boolean(feedbackSent)}
+                        onClick={() => void submitEvalFeedback("up")}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold cursor-pointer disabled:opacity-60 ${subtleBg}`}
+                      >
+                        <span aria-hidden="true">👍 </span>Yes
+                      </button>
+                      <button
+                        type="button"
+                        disabled={Boolean(feedbackSent)}
+                        onClick={() => setShowMistakeNoteBox((v) => !v)}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold cursor-pointer disabled:opacity-60 ${subtleBg}`}
+                      >
+                        <span aria-hidden="true">👎 </span>Report mistake
+                      </button>
+                    </div>
+                  </div>
+                  <p className={`text-xs ${mutedText}`}>
+                    Reporting sends only this check&apos;s ID and verdict (no screenshot or voice
+                    note; any note is scrubbed of phone/account numbers).
+                  </p>
+                  <p className={`text-xs font-mono ${mutedText}`}>
+                    Case {result.case_id}
+                  </p>
+                  {showMistakeNoteBox && !feedbackSent && (
+                    <div className="flex gap-2 pt-1">
+                      <input
+                        type="text"
+                        maxLength={240}
+                        value={mistakeNote}
+                        onChange={(e) => setMistakeNote(e.target.value)}
+                        placeholder="Optional: what was wrong? (avoid personal details)"
+                        className={`flex-1 min-h-[44px] rounded-xl border px-3 py-2 text-xs ${
+                          cyberMode
+                            ? "bg-slate-950 border-slate-700 text-slate-100"
+                            : "bg-slate-50 border-slate-300 text-slate-900"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void submitEvalFeedback("down", mistakeNote)}
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+
+            {/* Phone & Account Number Check (Strict Verification Discipline + Prior-Report Status) */}
+            {result.nuban_checks && result.nuban_checks.length > 0 && (
+              <section className={`border rounded-2xl p-4 space-y-2.5 ${cardBg}`}>
+                <h2 className="text-xs font-extrabold">
+                  <span aria-hidden="true">🏦 </span>Phone &amp; Account Number Check
+                </h2>
+                {result.nuban_checks.map((nc, idx) => {
+                  const repKind = nc.itemKind ?? "bank_account";
+                  const repVal = nc.reportableValue ?? nc.typedValue;
+                  const repKey = `${repKind}:${repVal}`;
+                  const justReportedMsg = reportedIndicatorNotes[repKey];
+                  const isPhoneOnlyCard = repKind === "phone" && !nc.isGuessedFromMobile;
+
+                  const isAccountStepChecked = Boolean(checkedAccountSteps[idx]);
+                  return (
+                    <div key={idx} className={`p-3 rounded-xl border text-xs space-y-2.5 ${subtleBg}`}>
+                      {/* 1. Interactive First Action: Tickable Name-Check Step + Copy Number Helper */}
+                      <div className="p-3 rounded-xl bg-amber-100 border border-amber-400 text-slate-950 space-y-2">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isAccountStepChecked}
+                          onClick={() =>
+                            setCheckedAccountSteps((prev) => ({
+                              ...prev,
+                              [idx]: !prev[idx],
+                            }))
+                          }
+                          className="w-full text-left flex items-start gap-2.5 cursor-pointer"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-5 w-5 rounded border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                              isAccountStepChecked
+                                ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                                : "border-slate-800 bg-white text-transparent"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                          <span className={`font-extrabold leading-snug ${isAccountStepChecked ? "line-through" : ""}`}>
+                            Step 1: {nc.primaryInstruction}
+                          </span>
+                        </button>
+                        <div className="flex flex-wrap items-center gap-2 pl-7">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard.writeText(nc.possibleAccountNumber);
+                              setCopiedAccountNum(nc.possibleAccountNumber);
+                              setTimeout(() => setCopiedAccountNum(null), 2500);
+                            }}
+                            className="min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
+                          >
+                            {copiedAccountNum === nc.possibleAccountNumber
+                              ? `✓ Copied ${nc.possibleAccountNumber}`
+                              : isPhoneOnlyCard
+                              ? `Copy ${nc.possibleAccountNumber}`
+                              : `Copy ${nc.possibleAccountNumber} to check name in bank app`}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 2. Label + Format / Check-Digit Badge */}
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="font-extrabold text-sm">
+                          {isPhoneOnlyCard ? "Phone number: " : "Possible account number: "}
+                          <span className="font-mono">{nc.possibleAccountNumber}</span>
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded font-bold ${
+                            nc.verificationState === "check_digit_verified"
+                              ? "bg-emerald-100 text-emerald-900"
+                              : nc.verificationState === "check_digit_failed"
+                              ? "bg-red-100 text-red-900"
+                              : "bg-slate-200 text-slate-900"
+                          }`}
+                        >
+                          {nc.badgeLabel}
+                        </span>
+                      </div>
+
+                      {/* 3. Prior-Report Status Badge + Separate Bank Inference */}
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className={`text-xs font-semibold ${mutedText}`}>
+                          {nc.inferredBankNote}
+                        </span>
+                        {nc.priorReportBadge && !isPhoneOnlyCard && (
+                          <span
+                            className={`px-2 py-0.5 rounded text-xs font-bold ${
+                              nc.communityWarningActive
+                                ? "bg-red-100 text-red-950 border border-red-300"
+                                : nc.priorReportState === "pending_corroboration"
+                                ? "bg-amber-100 text-amber-950 border border-amber-400"
+                                : "bg-slate-200 text-slate-900"
+                            }`}
+                          >
+                            {nc.priorReportBadge}
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="leading-snug">{nc.numberCheckNote}</p>
+
+                      {/* 4. Wallet Leading-Zero Pattern Shown as a Question to the User */}
+                      {nc.walletQuestionPrompt && (
+                        <div className={`p-2.5 rounded-lg border font-semibold leading-snug ${cardBg}`}>
+                          {nc.walletQuestionPrompt}
+                        </div>
+                      )}
+
+                      {/* 5. Prior Scam Report Status & Inline Report Button */}
+                      <div
+                        className={`p-2.5 rounded-lg space-y-2 ${
+                          nc.communityWarningActive
+                            ? "bg-red-100 text-red-950 border border-red-300"
+                            : nc.priorReportState === "pending_corroboration" || justReportedMsg
+                            ? "bg-amber-50 text-slate-900 border border-amber-400"
+                            : "bg-slate-200/70 text-slate-900"
+                        }`}
+                      >
+                        <p className="font-semibold leading-snug">
+                          {justReportedMsg ?? nc.communityNote}
+                        </p>
+                        {!justReportedMsg &&
+                          !result.case_id.startsWith("offline-") &&
+                          nc.verificationState !== "check_digit_failed" && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-300/70">
+                              <span className="text-xs">
+                                Was <code className="font-mono font-bold">{repVal}</code> used in a
+                                confirmed scam?
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void reportSpecificIndicator({
+                                    kind: repKind,
+                                    value: repVal,
+                                    bankContext: nc.inferredBankFromText,
+                                  })
+                                }
+                                className={`min-h-[38px] px-2.5 py-1 rounded-lg border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                              >
+                                Report scam {repKind === "phone" ? "phone" : "account"}
+                              </button>
+                            </div>
+                          )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+            )}
+
+            {/* Link Check Details (Middle-Truncated + Tap-to-Expand + Character Wrap) */}
+            {result.link_xrays && result.link_xrays.length > 0 && (
+              <section className={`border rounded-2xl p-4 space-y-2.5 ${cardBg}`}>
+                <h2 className="text-xs font-extrabold">
+                  <span aria-hidden="true">🔗 </span>Website Link Details
+                </h2>
+                {result.link_xrays.map((lx, i) => {
+                  const fullDisplay = lx.wasShortenedOrRedirected
+                    ? `${lx.initialUrl}  ➔  ${lx.finalUrl}`
+                    : lx.finalUrl;
+                  const mid = truncateUrlMiddle(fullDisplay, 54);
+                  const isExpanded = Boolean(expandedLinks[i]);
+                  return (
+                    <div key={i} className={`p-3 rounded-xl border text-xs space-y-2 min-w-0 ${subtleBg}`}>
+                      <p className="font-mono break-all [overflow-wrap:anywhere] min-w-0 leading-relaxed">
+                        {isExpanded || !mid.wasTruncated ? fullDisplay : mid.truncated}
+                      </p>
+                      {mid.wasTruncated && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedLinks((prev) => ({ ...prev, [i]: !prev[i] }))
+                          }
+                          className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                        >
+                          {isExpanded ? "Hide full link" : "Show full link"}
+                        </button>
+                      )}
+                      <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900">
+                          Domain age: {lx.rdapAgeDays !== null ? `${lx.rdapAgeDays} days` : "Unknown"}
+                        </span>
+                        {lx.listedOnOpenPhish && (
+                          <span className="px-2 py-0.5 rounded bg-[#B91C1C] text-white">
+                            Reported phishing link
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+            )}
+
+            {/* Email Sender Check Details (Masked Sender, Zero Personal Display Names, Reconciled Risk Badge) */}
+            {result.email_forensics && result.email_forensics.length > 0 && (
+              <section className={`border rounded-2xl p-4 space-y-3 ${cardBg}`}>
+                <h2 className="text-xs font-extrabold">
+                  <span aria-hidden="true">📧 </span>Email Sender Verification
+                </h2>
+                {result.email_forensics.map((ef, idx) => {
+                  const alignedBadgeLabel =
+                    result.verdict === "SCAM_DETECTED"
+                      ? `${ef.riskLevel === "CRITICAL" ? "CRITICAL" : "HIGH"} RISK`
+                      : result.verdict === "SUSPICIOUS"
+                      ? "MEDIUM RISK"
+                      : result.verdict === "CHECK_INCOMPLETE"
+                      ? "NOT FULLY CHECKED"
+                      : "LOW RISK";
+                  const alignedBadgeTone =
+                    result.verdict === "SCAM_DETECTED"
+                      ? "bg-[#B91C1C] text-white"
+                      : result.verdict === "SUSPICIOUS" || result.verdict === "CHECK_INCOMPLETE"
+                      ? "bg-[#92400E] text-white"
+                      : "bg-slate-200 text-slate-900";
+                  const safeMaskedSender =
+                    ef.maskedFromAddress ??
+                    (ef.fromAddress
+                      ? `${ef.fromAddress.slice(0, 2)}***@${ef.fromDomain ?? "unknown"}`
+                      : ef.fromDomain ?? "unknown");
+                  const safeMaskedReplyTo =
+                    ef.maskedReplyToAddress ??
+                    (ef.replyToAddress
+                      ? `${ef.replyToAddress.slice(0, 2)}***@${ef.replyToAddress.split("@")[1] ?? "unknown"}`
+                      : null);
+
+                  return (
+                    <div key={idx} className={`p-3 rounded-xl border text-xs space-y-2 ${subtleBg}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="font-extrabold truncate">
+                          {ef.subject ? `"${ef.subject}"` : ef.sourceLabel}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded font-bold ${alignedBadgeTone}`}>
+                          {alignedBadgeLabel}
+                        </span>
+                      </div>
+                      <p className="font-mono break-all">
+                        Sender address (masked): <span>{safeMaskedSender}</span>
+                      </p>
+                      {ef.spoofingSignals.spoofedBrandInDisplayName && (
+                        <p className="font-semibold text-[#B91C1C]">
+                          Impersonated brand in header:{" "}
+                          <strong>{ef.spoofingSignals.spoofedBrandInDisplayName}</strong> (does not
+                          match sender domain <code>{ef.fromDomain ?? "unknown"}</code>)
+                        </p>
+                      )}
+                      {safeMaskedReplyTo && (
+                        <p className="font-mono break-all font-bold text-[#B91C1C]">
+                          Replies route to (masked): <span>{safeMaskedReplyTo}</span>
+                        </p>
+                      )}
+                      {ef.checkedHeadersSummary && (
+                        <p className={`text-xs leading-snug ${mutedText}`}>
+                          {ef.checkedHeadersSummary}
+                        </p>
+                      )}
+                      {ef.deceptiveLinks.length > 0 && (
+                        <p className="p-2 rounded-lg bg-red-100 text-red-950 font-mono">
+                          Link shows <b>{ef.deceptiveLinks[0].visibleTextDomain}</b> but actually
+                          opens <b>{ef.deceptiveLinks[0].actualHrefDomain}</b>
+                        </p>
+                      )}
+                      {ef.attachments.length > 0 && (
+                        <div className="space-y-1.5 pt-1 border-t border-slate-300/60">
+                          <p className="font-extrabold">
+                            Attachments unpacked ({ef.attachments.length}):
+                          </p>
+                          {ef.attachments.map((att, aIdx) => (
+                            <div
+                              key={aIdx}
+                              className={`p-2 rounded-lg border space-y-1 ${cardBg}`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1 font-mono text-xs">
+                                <span className="font-bold break-all">{att.fileName}</span>
+                                <span>
+                                  {att.contentType} • {Math.max(1, Math.round(att.sizeBytes / 1024))} KB
+                                </span>
+                              </div>
+                              {att.sha256 && (
+                                <p className={`font-mono text-xs break-all ${mutedText}`}>
+                                  SHA-256: {att.sha256.slice(0, 24)}…
+                                </p>
+                              )}
+                              {typeof att.extractedUrlsCount === "number" &&
+                                att.extractedUrlsCount > 0 && (
+                                  <p className="text-xs font-bold text-amber-900">
+                                    Extracted {att.extractedUrlsCount} link(s) from inside attachment
+                                  </p>
+                                )}
+                              {att.extractedTextPreview && (
+                                <p className={`text-xs italic ${mutedText}`}>
+                                  Text inside file: &ldquo;{att.extractedTextPreview}&rdquo;
+                                </p>
+                              )}
+                              {att.riskReason && (
+                                <p className="text-xs font-bold text-[#B91C1C]">
+                                  ⚠️ {att.riskReason}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </section>
+            )}
+
+            {/* One-Tap Follow-Up Reply Buttons (All 3 Languages — Tailored for Email vs SMS vs Takeover!) */}
+            <section className={`border rounded-2xl p-4 space-y-3 ${cardBg}`}>
+              <h2 className="text-xs font-extrabold">
+                {activeView.follow_up_question ||
+                  (language === "Pidgin" ? "Tap one quick reply:" : "Tap a quick reply:")}
+              </h2>
+
+              <div className="flex flex-wrap gap-2">
+                {getMatchedFollowUpChoices(
+                  activeView.follow_up_question,
+                  result.mode,
+                  language,
+                  Boolean(result.email_forensics && result.email_forensics.length > 0)
+                ).map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => void runAnalysis(chip.prompt)}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer hover:border-[#0B6E4F] ${subtleBg}`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowFreeTextReply((v) => !v)}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold underline cursor-pointer ${cardBg}`}
+                >
+                  {showFreeTextReply ? "Hide text box" : "Type something else"}
+                </button>
+              </div>
+
+              {showFreeTextReply && (
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => requestUploadWithConsentCheck("image")}
+                    aria-label="Upload another screenshot"
+                    className={`min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold shrink-0 cursor-pointer ${subtleBg}`}
+                  >
+                    <span aria-hidden="true">📸+</span>
+                  </button>
+                  <input
+                    id="koboguard-followup-input"
+                    type="text"
+                    value={followUpText}
+                    onChange={(e) => setFollowUpText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && (followUpText.trim() || mediaFiles.length > 0)) {
+                        e.preventDefault();
+                        void runAnalysis(followUpText);
+                      }
+                    }}
+                    placeholder="Type a question..."
+                    className={`flex-1 min-h-[44px] rounded-xl border px-3 py-2 text-xs ${
+                      cyberMode
+                        ? "bg-slate-950 border-slate-700 text-slate-100"
+                        : "bg-slate-50 border-slate-300 text-slate-900"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    disabled={!followUpText.trim() && mediaFiles.length === 0}
+                    onClick={() => void runAnalysis(followUpText)}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0B6E4F] disabled:bg-slate-300 disabled:text-slate-700 text-white text-xs font-extrabold shrink-0 cursor-pointer"
+                  >
+                    Send
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </main>
+
+      {/* Clean User Footer */}
+      <footer className={`w-full max-w-lg px-4 py-4 text-xs flex flex-wrap items-center justify-between gap-2 ${mutedText}`}>
+        <div className="space-y-0.5">
+          <span className="block">KòbòGuard • Check before you act</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/cti"
+            className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
+          >
+            CTI Dashboard
+          </Link>
+          <Link
+            href="/privacy"
+            className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
+          >
+            Privacy (NDPA)
+          </Link>
+          <Link
+            href="/terms"
+            className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
+          >
+            Terms
+          </Link>
+        </div>
+      </footer>
+    </div>
+  );
+}

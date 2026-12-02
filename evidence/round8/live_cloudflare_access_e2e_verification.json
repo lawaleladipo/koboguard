@@ -1,0 +1,18 @@
+{
+  "verifiedAtUtc": "2026-11-30T20:20:07.617Z",
+  "cloudflareAccessTenant": "koboguard-soc.cloudflareaccess.com",
+  "protectedHostname": "<redacted-worker>.workers.dev",
+  "unauthenticatedEdgeStatus": 302,
+  "unauthenticatedRedirectsToAccessLogin": true,
+  "serviceTokenMintedRealRs256Jwt": true,
+  "koboGuardLiveJwtGetCtiStatus": 200,
+  "koboGuardAuthMethod": "cloudflare_access_jwt",
+  "koboGuardAnalystRole": "service_reader",
+  "koboGuardRoleSource": "service_token_restriction",
+  "koboGuardServiceTokenPatchBlockedStatus": 403,
+  "uiContainsBuildStamp": false,
+  "homeHtmlContainsForbiddenBrand": false,
+  "dossierContainsForbiddenBrand": false,
+  "dossierContainsLocalUsersPath": false,
+  "allChecksPassed": true
+}

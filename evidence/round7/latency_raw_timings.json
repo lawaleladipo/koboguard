@@ -1,0 +1,1475 @@
+{
+  "sourceDigest": "tree-sha256:14466d2f5ea8",
+  "measuredAtUtc": "2026-11-30T16:43:34.230Z",
+  "endpoint": "POST /api/agent",
+  "noteOnPriorRoundDiscrepancy": "Earlier dossiers cited two separate 48-call runs (max=5,821 ms in Round 4 vs max=6,668 ms in Round 6) without attaching raw per-request timings. This file records every raw wall-clock timing (ms) for this exact source digest.",
+  "localNoGoogleOrGroq60": {
+    "summary": {
+      "n": 60,
+      "minMs": 5,
+      "p50Ms": 19,
+      "p95Ms": 3611,
+      "p99Ms": 4372,
+      "maxMs": 4372,
+      "meanMs": 840
+    },
+    "rawWallMs": [
+      {
+        "id": "ho-01",
+        "lang": "English",
+        "wallMs": 56
+      },
+      {
+        "id": "ho-02",
+        "lang": "Pidgin",
+        "wallMs": 42
+      },
+      {
+        "id": "ho-03",
+        "lang": "Yorùbá",
+        "wallMs": 27
+      },
+      {
+        "id": "ho-04",
+        "lang": "English",
+        "wallMs": 31
+      },
+      {
+        "id": "ho-05",
+        "lang": "English",
+        "wallMs": 11
+      },
+      {
+        "id": "ho-06",
+        "lang": "Pidgin",
+        "wallMs": 11
+      },
+      {
+        "id": "ho-07",
+        "lang": "Yorùbá",
+        "wallMs": 11
+      },
+      {
+        "id": "ho-08",
+        "lang": "English",
+        "wallMs": 3018
+      },
+      {
+        "id": "ho-09",
+        "lang": "Pidgin",
+        "wallMs": 3024
+      },
+      {
+        "id": "ho-10",
+        "lang": "Yorùbá",
+        "wallMs": 3021
+      },
+      {
+        "id": "ho-11",
+        "lang": "English",
+        "wallMs": 4022
+      },
+      {
+        "id": "ho-12",
+        "lang": "Pidgin",
+        "wallMs": 8
+      },
+      {
+        "id": "ho-13",
+        "lang": "English",
+        "wallMs": 6
+      },
+      {
+        "id": "ho-14",
+        "lang": "Yorùbá",
+        "wallMs": 5
+      },
+      {
+        "id": "ho-15",
+        "lang": "English",
+        "wallMs": 3611
+      },
+      {
+        "id": "ho-16",
+        "lang": "Pidgin",
+        "wallMs": 13
+      },
+      {
+        "id": "ho-17",
+        "lang": "English",
+        "wallMs": 4372
+      },
+      {
+        "id": "ho-18",
+        "lang": "English",
+        "wallMs": 4316
+      },
+      {
+        "id": "ho-19",
+        "lang": "English",
+        "wallMs": 10
+      },
+      {
+        "id": "ho-20",
+        "lang": "Pidgin",
+        "wallMs": 3019
+      },
+      {
+        "id": "ho-21",
+        "lang": "English",
+        "wallMs": 3021
+      },
+      {
+        "id": "ho-22",
+        "lang": "Pidgin",
+        "wallMs": 3552
+      },
+      {
+        "id": "ho-23",
+        "lang": "Yorùbá",
+        "wallMs": 8
+      },
+      {
+        "id": "ho-24",
+        "lang": "English",
+        "wallMs": 8
+      },
+      {
+        "id": "ho-25",
+        "lang": "Pidgin",
+        "wallMs": 7
+      },
+      {
+        "id": "ho-26",
+        "lang": "English",
+        "wallMs": 8
+      },
+      {
+        "id": "ho-27",
+        "lang": "English",
+        "wallMs": 18
+      },
+      {
+        "id": "ho-28",
+        "lang": "English",
+        "wallMs": 16
+      },
+      {
+        "id": "ho-29",
+        "lang": "English",
+        "wallMs": 19
+      },
+      {
+        "id": "ho-30",
+        "lang": "English",
+        "wallMs": 19
+      },
+      {
+        "id": "ho-31",
+        "lang": "English",
+        "wallMs": 997
+      },
+      {
+        "id": "ho-32",
+        "lang": "English",
+        "wallMs": 852
+      },
+      {
+        "id": "ho-33",
+        "lang": "English",
+        "wallMs": 21
+      },
+      {
+        "id": "ho-34",
+        "lang": "English",
+        "wallMs": 21
+      },
+      {
+        "id": "ho-35",
+        "lang": "English",
+        "wallMs": 20
+      },
+      {
+        "id": "ho-36",
+        "lang": "Pidgin",
+        "wallMs": 19
+      },
+      {
+        "id": "ho-37",
+        "lang": "Yorùbá",
+        "wallMs": 18
+      },
+      {
+        "id": "ho-38",
+        "lang": "English",
+        "wallMs": 19
+      },
+      {
+        "id": "ho-39",
+        "lang": "English",
+        "wallMs": 17
+      },
+      {
+        "id": "ho-40",
+        "lang": "English",
+        "wallMs": 17
+      },
+      {
+        "id": "ho-41",
+        "lang": "English",
+        "wallMs": 17
+      },
+      {
+        "id": "ho-42",
+        "lang": "English",
+        "wallMs": 16
+      },
+      {
+        "id": "ho-43",
+        "lang": "English",
+        "wallMs": 19
+      },
+      {
+        "id": "ho-44",
+        "lang": "English",
+        "wallMs": 21
+      },
+      {
+        "id": "ho-45",
+        "lang": "Pidgin",
+        "wallMs": 22
+      },
+      {
+        "id": "ho-46",
+        "lang": "Pidgin",
+        "wallMs": 24
+      },
+      {
+        "id": "ho-47",
+        "lang": "Pidgin",
+        "wallMs": 7
+      },
+      {
+        "id": "ho-48",
+        "lang": "Yorùbá",
+        "wallMs": 9
+      },
+      {
+        "id": "ho-49",
+        "lang": "Yorùbá",
+        "wallMs": 8
+      },
+      {
+        "id": "ho-50",
+        "lang": "Yorùbá",
+        "wallMs": 5
+      },
+      {
+        "id": "ho-51",
+        "lang": "English",
+        "wallMs": 8
+      },
+      {
+        "id": "ho-52",
+        "lang": "Yorùbá",
+        "wallMs": 6
+      },
+      {
+        "id": "ho-53",
+        "lang": "English",
+        "wallMs": 11
+      },
+      {
+        "id": "ho-54",
+        "lang": "English",
+        "wallMs": 17
+      },
+      {
+        "id": "ho-55",
+        "lang": "English",
+        "wallMs": 3026
+      },
+      {
+        "id": "ho-56",
+        "lang": "Pidgin",
+        "wallMs": 3027
+      },
+      {
+        "id": "ho-57",
+        "lang": "Pidgin",
+        "wallMs": 17
+      },
+      {
+        "id": "ho-58",
+        "lang": "Yorùbá",
+        "wallMs": 17
+      },
+      {
+        "id": "ho-59",
+        "lang": "English",
+        "wallMs": 3415
+      },
+      {
+        "id": "ho-60",
+        "lang": "Pidgin",
+        "wallMs": 3409
+      }
+    ]
+  },
+  "cloudAiAll3Runs180": {
+    "summary": {
+      "n": 180,
+      "minMs": 2638,
+      "p50Ms": 5141,
+      "p95Ms": 16522,
+      "p99Ms": 17871,
+      "maxMs": 17951,
+      "meanMs": 8489
+    },
+    "perRunSummaries": [
+      {
+        "runIndex": 1,
+        "startedAtUtc": "2026-11-30T16:34:46.302Z",
+        "completedAtUtc": "2026-11-30T16:37:18.969Z",
+        "engineCounts": {
+          "gemini:gemini-3.5-flash-lite+live_web_intel": 39,
+          "gemini:gemini-3.1-flash-lite+live_web_intel": 12,
+          "live_internet_intel": 9
+        },
+        "summary": {
+          "n": 60,
+          "minMs": 2638,
+          "p50Ms": 3716,
+          "p95Ms": 15028,
+          "p99Ms": 16951,
+          "maxMs": 16951,
+          "meanMs": 7422
+        },
+        "rawWallMs": [
+          {
+            "id": "ho-01",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3684
+          },
+          {
+            "id": "ho-02",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4038
+          },
+          {
+            "id": "ho-03",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4911
+          },
+          {
+            "id": "ho-04",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3434
+          },
+          {
+            "id": "ho-05",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3383
+          },
+          {
+            "id": "ho-06",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3639
+          },
+          {
+            "id": "ho-07",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4803
+          },
+          {
+            "id": "ho-08",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3817
+          },
+          {
+            "id": "ho-09",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3147
+          },
+          {
+            "id": "ho-10",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4338
+          },
+          {
+            "id": "ho-11",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3626
+          },
+          {
+            "id": "ho-12",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3526
+          },
+          {
+            "id": "ho-13",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3554
+          },
+          {
+            "id": "ho-14",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14339
+          },
+          {
+            "id": "ho-15",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3655
+          },
+          {
+            "id": "ho-16",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15017
+          },
+          {
+            "id": "ho-17",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 13753
+          },
+          {
+            "id": "ho-18",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4077
+          },
+          {
+            "id": "ho-19",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15025
+          },
+          {
+            "id": "ho-20",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14609
+          },
+          {
+            "id": "ho-21",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15028
+          },
+          {
+            "id": "ho-22",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15032
+          },
+          {
+            "id": "ho-23",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14621
+          },
+          {
+            "id": "ho-24",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12995
+          },
+          {
+            "id": "ho-25",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3151
+          },
+          {
+            "id": "ho-26",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3058
+          },
+          {
+            "id": "ho-27",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2850
+          },
+          {
+            "id": "ho-28",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3370
+          },
+          {
+            "id": "ho-29",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3209
+          },
+          {
+            "id": "ho-30",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2790
+          },
+          {
+            "id": "ho-31",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2769
+          },
+          {
+            "id": "ho-32",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2825
+          },
+          {
+            "id": "ho-33",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3051
+          },
+          {
+            "id": "ho-34",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5943
+          },
+          {
+            "id": "ho-35",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2638
+          },
+          {
+            "id": "ho-36",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15020
+          },
+          {
+            "id": "ho-37",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3319
+          },
+          {
+            "id": "ho-38",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 13013
+          },
+          {
+            "id": "ho-39",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12502
+          },
+          {
+            "id": "ho-40",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14443
+          },
+          {
+            "id": "ho-41",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14357
+          },
+          {
+            "id": "ho-42",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15022
+          },
+          {
+            "id": "ho-43",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14891
+          },
+          {
+            "id": "ho-44",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15012
+          },
+          {
+            "id": "ho-45",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14169
+          },
+          {
+            "id": "ho-46",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3106
+          },
+          {
+            "id": "ho-47",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2840
+          },
+          {
+            "id": "ho-48",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3594
+          },
+          {
+            "id": "ho-49",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3610
+          },
+          {
+            "id": "ho-50",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3716
+          },
+          {
+            "id": "ho-51",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3216
+          },
+          {
+            "id": "ho-52",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4550
+          },
+          {
+            "id": "ho-53",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3229
+          },
+          {
+            "id": "ho-54",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3195
+          },
+          {
+            "id": "ho-55",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3097
+          },
+          {
+            "id": "ho-56",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3556
+          },
+          {
+            "id": "ho-57",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 13447
+          },
+          {
+            "id": "ho-58",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 6287
+          },
+          {
+            "id": "ho-59",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16951
+          },
+          {
+            "id": "ho-60",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15457
+          }
+        ]
+      },
+      {
+        "runIndex": 2,
+        "startedAtUtc": "2026-11-30T16:37:18.969Z",
+        "completedAtUtc": "2026-11-30T16:40:20.678Z",
+        "engineCounts": {
+          "gemini:gemini-3.1-flash-lite+live_web_intel": 7,
+          "live_internet_intel": 19,
+          "gemini:gemini-3.5-flash-lite+live_web_intel": 34
+        },
+        "summary": {
+          "n": 60,
+          "minMs": 2831,
+          "p50Ms": 5891,
+          "p95Ms": 16525,
+          "p99Ms": 17951,
+          "maxMs": 17951,
+          "meanMs": 8804
+        },
+        "rawWallMs": [
+          {
+            "id": "ho-01",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12442
+          },
+          {
+            "id": "ho-02",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15023
+          },
+          {
+            "id": "ho-03",
+            "lang": "Yorùbá",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15031
+          },
+          {
+            "id": "ho-04",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15023
+          },
+          {
+            "id": "ho-05",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15022
+          },
+          {
+            "id": "ho-06",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 13478
+          },
+          {
+            "id": "ho-07",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5198
+          },
+          {
+            "id": "ho-08",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4928
+          },
+          {
+            "id": "ho-09",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5555
+          },
+          {
+            "id": "ho-10",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 6013
+          },
+          {
+            "id": "ho-11",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5056
+          },
+          {
+            "id": "ho-12",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3756
+          },
+          {
+            "id": "ho-13",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3359
+          },
+          {
+            "id": "ho-14",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5065
+          },
+          {
+            "id": "ho-15",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4829
+          },
+          {
+            "id": "ho-16",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3312
+          },
+          {
+            "id": "ho-17",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 17871
+          },
+          {
+            "id": "ho-18",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5891
+          },
+          {
+            "id": "ho-19",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15014
+          },
+          {
+            "id": "ho-20",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4954
+          },
+          {
+            "id": "ho-21",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4898
+          },
+          {
+            "id": "ho-22",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16525
+          },
+          {
+            "id": "ho-23",
+            "lang": "Yorùbá",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15020
+          },
+          {
+            "id": "ho-24",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15015
+          },
+          {
+            "id": "ho-25",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12618
+          },
+          {
+            "id": "ho-26",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15017
+          },
+          {
+            "id": "ho-27",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15015
+          },
+          {
+            "id": "ho-28",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3096
+          },
+          {
+            "id": "ho-29",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2909
+          },
+          {
+            "id": "ho-30",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3153
+          },
+          {
+            "id": "ho-31",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2994
+          },
+          {
+            "id": "ho-32",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3031
+          },
+          {
+            "id": "ho-33",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3144
+          },
+          {
+            "id": "ho-34",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2908
+          },
+          {
+            "id": "ho-35",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2838
+          },
+          {
+            "id": "ho-36",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2936
+          },
+          {
+            "id": "ho-37",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3184
+          },
+          {
+            "id": "ho-38",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3206
+          },
+          {
+            "id": "ho-39",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15015
+          },
+          {
+            "id": "ho-40",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3022
+          },
+          {
+            "id": "ho-41",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15018
+          },
+          {
+            "id": "ho-42",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2831
+          },
+          {
+            "id": "ho-43",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15019
+          },
+          {
+            "id": "ho-44",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15017
+          },
+          {
+            "id": "ho-45",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14848
+          },
+          {
+            "id": "ho-46",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12462
+          },
+          {
+            "id": "ho-47",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14469
+          },
+          {
+            "id": "ho-48",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 13471
+          },
+          {
+            "id": "ho-49",
+            "lang": "Yorùbá",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15015
+          },
+          {
+            "id": "ho-50",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3754
+          },
+          {
+            "id": "ho-51",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3161
+          },
+          {
+            "id": "ho-52",
+            "lang": "Yorùbá",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15017
+          },
+          {
+            "id": "ho-53",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3433
+          },
+          {
+            "id": "ho-54",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2998
+          },
+          {
+            "id": "ho-55",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5924
+          },
+          {
+            "id": "ho-56",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5572
+          },
+          {
+            "id": "ho-57",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5926
+          },
+          {
+            "id": "ho-58",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 6547
+          },
+          {
+            "id": "ho-59",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 17951
+          },
+          {
+            "id": "ho-60",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 17434
+          }
+        ]
+      },
+      {
+        "runIndex": 3,
+        "startedAtUtc": "2026-11-30T16:40:20.678Z",
+        "completedAtUtc": "2026-11-30T16:43:34.227Z",
+        "engineCounts": {
+          "live_internet_intel": 25,
+          "gemini:gemini-3.5-flash-lite+live_web_intel": 32,
+          "gemini:gemini-3.1-flash-lite+live_web_intel": 3
+        },
+        "summary": {
+          "n": 60,
+          "minMs": 2782,
+          "p50Ms": 5751,
+          "p95Ms": 16948,
+          "p99Ms": 17390,
+          "maxMs": 17390,
+          "meanMs": 9243
+        },
+        "rawWallMs": [
+          {
+            "id": "ho-01",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15033
+          },
+          {
+            "id": "ho-02",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15025
+          },
+          {
+            "id": "ho-03",
+            "lang": "Yorùbá",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15040
+          },
+          {
+            "id": "ho-04",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15041
+          },
+          {
+            "id": "ho-05",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15022
+          },
+          {
+            "id": "ho-06",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15021
+          },
+          {
+            "id": "ho-07",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5627
+          },
+          {
+            "id": "ho-08",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5751
+          },
+          {
+            "id": "ho-09",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 17170
+          },
+          {
+            "id": "ho-10",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 7869
+          },
+          {
+            "id": "ho-11",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5711
+          },
+          {
+            "id": "ho-12",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3250
+          },
+          {
+            "id": "ho-13",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3393
+          },
+          {
+            "id": "ho-14",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 5141
+          },
+          {
+            "id": "ho-15",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16515
+          },
+          {
+            "id": "ho-16",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15007
+          },
+          {
+            "id": "ho-17",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 6042
+          },
+          {
+            "id": "ho-18",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 17390
+          },
+          {
+            "id": "ho-19",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15017
+          },
+          {
+            "id": "ho-20",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16520
+          },
+          {
+            "id": "ho-21",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16351
+          },
+          {
+            "id": "ho-22",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16522
+          },
+          {
+            "id": "ho-23",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 14291
+          },
+          {
+            "id": "ho-24",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3213
+          },
+          {
+            "id": "ho-25",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3900
+          },
+          {
+            "id": "ho-26",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3671
+          },
+          {
+            "id": "ho-27",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2782
+          },
+          {
+            "id": "ho-28",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2838
+          },
+          {
+            "id": "ho-29",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3257
+          },
+          {
+            "id": "ho-30",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3187
+          },
+          {
+            "id": "ho-31",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3016
+          },
+          {
+            "id": "ho-32",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2833
+          },
+          {
+            "id": "ho-33",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3359
+          },
+          {
+            "id": "ho-34",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3833
+          },
+          {
+            "id": "ho-35",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3187
+          },
+          {
+            "id": "ho-36",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15025
+          },
+          {
+            "id": "ho-37",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3970
+          },
+          {
+            "id": "ho-38",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15022
+          },
+          {
+            "id": "ho-39",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2855
+          },
+          {
+            "id": "ho-40",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15014
+          },
+          {
+            "id": "ho-41",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12153
+          },
+          {
+            "id": "ho-42",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15040
+          },
+          {
+            "id": "ho-43",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15024
+          },
+          {
+            "id": "ho-44",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.1-flash-lite+live_web_intel",
+            "wallMs": 12057
+          },
+          {
+            "id": "ho-45",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15031
+          },
+          {
+            "id": "ho-46",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15021
+          },
+          {
+            "id": "ho-47",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3014
+          },
+          {
+            "id": "ho-48",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3501
+          },
+          {
+            "id": "ho-49",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3386
+          },
+          {
+            "id": "ho-50",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4535
+          },
+          {
+            "id": "ho-51",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3237
+          },
+          {
+            "id": "ho-52",
+            "lang": "Yorùbá",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4907
+          },
+          {
+            "id": "ho-53",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2995
+          },
+          {
+            "id": "ho-54",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 2981
+          },
+          {
+            "id": "ho-55",
+            "lang": "English",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 4748
+          },
+          {
+            "id": "ho-56",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 17087
+          },
+          {
+            "id": "ho-57",
+            "lang": "Pidgin",
+            "engineSource": "gemini:gemini-3.5-flash-lite+live_web_intel",
+            "wallMs": 3751
+          },
+          {
+            "id": "ho-58",
+            "lang": "Yorùbá",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15018
+          },
+          {
+            "id": "ho-59",
+            "lang": "English",
+            "engineSource": "live_internet_intel",
+            "wallMs": 16948
+          },
+          {
+            "id": "ho-60",
+            "lang": "Pidgin",
+            "engineSource": "live_internet_intel",
+            "wallMs": 15425
+          }
+        ]
+      }
+    ]
+  }
+}

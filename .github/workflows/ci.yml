@@ -1,0 +1,76 @@
+# KòbòGuard CI/CD (docs/LAUNCH_PLAN.md item 27, docs/deploy.md)
+# - Every push / PR: harness lint, typecheck, tests, production build.
+# - Push to main: build the Docker image and push it to GHCR tagged with the commit SHA
+#   (deploy = run that SHA; rollback = run the previous SHA).
+#
+# Repository settings needed for the image job (Settings → Secrets and variables → Actions → Variables):
+#   NEXT_PUBLIC_TURNSTILE_SITE_KEY, NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME,
+#   NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS, NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL,
+#   NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT   (public values compiled into the page — not secrets)
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14"
+          cache: npm
+      - run: npm ci
+      - run: npm run harness:lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  image:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lowercase image name
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.img.outputs.name }}:${{ github.sha }}
+            ${{ steps.img.outputs.name }}:main
+          build-args: |
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+            NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME=${{ vars.NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME }}
+            NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS=${{ vars.NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS }}
+            NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL=${{ vars.NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL }}
+            NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT=${{ vars.NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

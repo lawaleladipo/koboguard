@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+data/
+.ocr-cache/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.next-verify/

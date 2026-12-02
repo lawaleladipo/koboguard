@@ -1,0 +1,9 @@
+# KòbòGuard
+
+> KòbòGuard helps POS agents, market traders, and everyday users check suspicious SMS alerts, emails, screenshots, voice notes, and website links in English, Nigerian Pidgin, and Yorùbá, with an offline emergency bank freeze directory and account recovery steps.
+
+## Public Pages
+
+- [Check a Message or Link](https://koboguard.app/): Main mobile triage screen with Cloud vs. On-this-phone-only privacy controls, offline bank freeze directory, and account recovery steps.
+- [Privacy & NDPA 2023 Data Notice](https://koboguard.app/privacy): Explains text placeholder redaction, Cloud vs. On-this-phone-only processing, OpenRouter `data_collection: "deny"`, 24-hour raw indicator purge, and the 30-day pseudonymised HMAC ledger.
+- [Terms of Use](https://koboguard.app/terms): Defensive-only fraud and phishing safety terms.

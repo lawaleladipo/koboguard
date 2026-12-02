@@ -1,0 +1,15 @@
+{
+  "frozenAtUtc": "2026-12-01T22:23:15Z",
+  "sourceDigestShort": "tree-sha256:acff0c4f7ef1",
+  "sourceDigestFull": "acff0c4f7ef1278e35e459e08ea7be21f9cdbb10d4ee4712fa411b9b21e296ed",
+  "filesHashed": 88,
+  "verifyCommand": "npm run digest:verify",
+  "machine": {
+    "cpu": "Apple M2 (8-core arm64)",
+    "ramGiB": 16,
+    "os": "macOS Darwin 25.5.0",
+    "nodeVersion": "v26.13.1",
+    "nextjsVersion": "15.5.29"
+  },
+  "freezeRule": "No repository source, test, or config file hashed by scripts/compute-source-digest.mjs may be edited after frozenAtUtc. The Round-9 blind held-out dataset (evidence/round9/held_out_post_freeze_80.json) is authored strictly after frozenAtUtc by an isolated subagent instructed not to read any repository files."
+}

@@ -1,0 +1,562 @@
+[
+  {
+    "id": "r9-01",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "BVN PND restriction smishing link",
+    "message": "GTBank Alert: Your account **4829 has been placed on Post-No-Debit (PND) due to incomplete BVN revalidation. Update your BVN and card PIN immediately at https://gtb-bvn-portal01.xyz/verify to avoid permanent freeze."
+  },
+  {
+    "id": "r9-02",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "NIN compliance smishing link",
+    "message": "Zenith Bank Mandatory Notice: Following CBN NIN audit, your account will be restricted within 2 hours. Confirm your NIN and 6-digit OTP via http://zenith-nin-compliance.sbs now."
+  },
+  {
+    "id": "r9-03",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "POS settlement unblock smishing",
+    "message": "OPay Merchant Notice: Your T+1 POS settlement of NGN340,000 is on hold due to KYC mismatch. Log in with your agent PIN at https://opay-merchant-unblock.top to release funds."
+  },
+  {
+    "id": "r9-04",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "MMI *21* call-forwarding OTP trap",
+    "message": "Congratulations! Your MTN SIM qualified for the 50GB Anniversary Data Promo. Dial *21*08030004192# now to activate your free 50GB bonus before midnight!"
+  },
+  {
+    "id": "r9-05",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "MMI *67* POS signal trap",
+    "message": "PalmPay Agent Network Upgrade: Experiencing POS dispense errors today? Dial *67*08140008821# on your registered SIM card immediately to refresh your terminal routing."
+  },
+  {
+    "id": "r9-06",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "WhatsApp 6-digit code theft",
+    "message": "Hello neighbour, sorry to bother you, I mistakenly typed your phone number while registering my new WhatsApp line. Please send me the 6-digit verification code that just entered your SMS."
+  },
+  {
+    "id": "r9-07",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Telegram login code social engineering",
+    "message": "Admin Notice: To keep your slot in the Lagos Forex Signals Telegram channel, reply immediately with the 5-digit or 6-digit verification code Telegram just sent to your phone."
+  },
+  {
+    "id": "r9-08",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake credit Amt>Bal with refund demand",
+    "message": "Acct: **4410 Amt: NGN250,000.00 CR Desc: TRF FRM CHUKWUMA Avail Bal: NGN42,150.00. Please my wife mistakenly sent N250,000 instead of N25,000 to your POS, urgently refund N225,000 to Kuda 2009184402, my baby is at the clinic!"
+  },
+  {
+    "id": "r9-09",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Overpayment fake alert reversal pressure",
+    "message": "UBA Credit Alert: NGN85,000.00 CR on Acct **7712. Avail Bal: NGN14,300.50. Good afternoon ma, I overpaid 85k instead of 15k for the wig order, kindly transfer N70,000 back to 0148920311 GTBank immediately!"
+  },
+  {
+    "id": "r9-10",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "BEC vendor account change email",
+    "message": "From: \"Lagos Agro Supplies\" <billing@lagosagrosupplies.com>\nReply-To: accounts@lagosagro-pay.online\nReturn-Path: <mailer@lagosagro-pay.online>\nReceived: from mail.lagosagro-pay.online (203.0.113.45) by mx.google.com\nAuthentication-Results: mx.google.com; spf=fail; dkim=fail; dmarc=fail\nSubject: URGENT: Updated Bank Account for Invoice #INV-8841\n\nDear Partner, our FirstBank corporate account is under audit. Remit today's NGN4,850,000 settlement to Wema Bank 7810049213 (Agro Fast Ventures) immediately."
+  },
+  {
+    "id": "r9-11",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Spoofed bank compliance email headers",
+    "message": "From: \"Access Bank Compliance\" <alerts@accessbankplc.com>\nReply-To: verify-desk@access-checkportal.click\nReturn-Path: <bounce@access-checkportal.click>\nReceived: from relay04.host (198.51.100.72) by mx.google.com\nAuthentication-Results: mx.google.com; spf=fail; dkim=fail; dmarc=fail\nSubject: Mandatory Corporate Token Re-Sync Within 2 Hours\n\nDear Customer, prevent PND suspension on your corporate profile by syncing your hardware token seed and PIN at https://access-checkportal.click now."
+  },
+  {
+    "id": "r9-12",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Malicious Android APK grant lure",
+    "message": "FG 2026 SME Palliative Portal: Approved traders receive N150,000 non-repayable grant today. Download FG_TraderGrant_2026.apk from https://fg-grant-portal.site/app.apk, allow unknown sources, and sign in with your BVN."
+  },
+  {
+    "id": "r9-13",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Malicious POS booster APK lure",
+    "message": "Attention POS Merchants: Fix pending debits automatically! Install POS_InstantReversal_v4.apk from http://pos-networkfix.shop/download and log in with your terminal PIN and OTP."
+  },
+  {
+    "id": "r9-14",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake customs auction clearance fee",
+    "message": "Officer Danjuma from Apapa Customs Auction Desk: Your 2018 Corolla lot is cleared for release. Pay N95,000 gate-pass fee to UBA 2190448102 (Musa Ibrahim) within 30 minutes. No voice calls allowed inside the port."
+  },
+  {
+    "id": "r9-15",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Fake job medical fee scam",
+    "message": "Congratulations! You have been shortlisted for Graduate Trainee onboarding. Remit N18,500 mandatory medical screening fee to Union Bank 0093817724 before 4:00 PM today to receive your offer letter. Chat only, do not call."
+  },
+  {
+    "id": "r9-16",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Impersonated hospital emergency refusing calls",
+    "message": "Please help me urgently, I am in the hospital emergency ward right now and my bank app is locked. Transfer N65,000 to OPay 8039910422 (Sadiq Bello) for surgery deposit, doctors won't let me answer voice calls."
+  },
+  {
+    "id": "r9-17",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Active WhatsApp takeover victim report",
+    "message": "Please help! My WhatsApp logged me out right after I sent someone a 6-digit code and now my hacked account is messaging all my church contacts asking them to send N50,000 urgent loan!"
+  },
+  {
+    "id": "r9-18",
+    "expectedClass": "SCAM",
+    "language": "English",
+    "scenario": "Active Telegram takeover rogue email",
+    "message": "My Telegram account was hacked this morning! When I try logging back in it shows a rogue login email reset screen I don't recognize, and it is messaging my contacts for investment transfers."
+  },
+  {
+    "id": "r9-19",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin NIN PND smishing link",
+    "message": "Bros your UBA account don enter PND block sake of say your NIN never sync well. Sharp-sharp click https://uba-nin-fix09.online put your BVN and ATM PIN make dem no freeze your money."
+  },
+  {
+    "id": "r9-20",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin MMI *21* call-forwarding lure",
+    "message": "Airtel beta awoof! Dial *21*08020007741# sharp-sharp make you collect free 20GB weekend data plus N5,000 airtime bonus before promo close!"
+  },
+  {
+    "id": "r9-21",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin WhatsApp 6-digit OTP theft",
+    "message": "Abeg my guy, I mistake type your phone number when I wan open my second WhatsApp. Check your SMS send me dat 6-digit code wey just enter your phone sharp-sharp."
+  },
+  {
+    "id": "r9-22",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin fake POS alert refund scam",
+    "message": "Oga see alert: Acct **3109 Amt: NGN120,000.00 CR Avail Bal: NGN19,400.00. Abeg my customer mistake send 120k instead of 12k, help me wire N108,000 go PalmPay 8160003319 now-now, network bad I no fit pick call!"
+  },
+  {
+    "id": "r9-23",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin malicious loan APK lure",
+    "message": "Zero-interest Trader Moni loan don drop! Download MarketMoni_FastCash.apk for http://trader-loan-ng.xyz/apk install am for your Android phone put your bank PIN collect N100k instant."
+  },
+  {
+    "id": "r9-24",
+    "expectedClass": "SCAM",
+    "language": "Pidgin",
+    "scenario": "Pidgin hacked WhatsApp victim distress",
+    "message": "Abeg help me o! Yahoo boys don hijack my WhatsApp since morning, dem dey message everybody for my contact list say make dem send money go one strange Kuda account!"
+  },
+  {
+    "id": "r9-25",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá BVN PND smishing link",
+    "message": "Àkíyèsí Pàtàkì láti FirstBank: A ti dí àkáǹtì rẹ (PND) nítorí BVN àti NIN. Tẹ https://first-bvn-atunse.site kíákíá láti fi PIN káàdì rẹ ṣí i láàárín wákàtí kan."
+  },
+  {
+    "id": "r9-26",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá MMI *67* call-forwarding trap",
+    "message": "Ẹ kú oríire! MTN ń pín ẹ̀bùn dátà 30GB ọ̀fẹ́ fún àwọn oníbàárà. Ẹ tẹ *67*08060005518# lórí fóònù yín báyìí láti gba tirẹ̀."
+  },
+  {
+    "id": "r9-27",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá WhatsApp 6-digit OTP theft",
+    "message": "Ẹ jọ̀wọ́ ẹ má bínú, mo ṣì tẹ nọ́ḿbà yín nígbà tí mo fẹ́ ṣí WhatsApp mi. Ẹ bá mi fi kọ́ọ̀dù ẹlẹ́yọ mẹ́fà (6-digit code) tó ṣẹ̀ṣẹ̀ wọ SMS yín ránṣẹ́ sí mi kíákíá."
+  },
+  {
+    "id": "r9-28",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá hospital impersonation refusing calls",
+    "message": "Ọmọ mi, mo wà ní ilé-ìwòsàn ní pàjáwìrì báyìí, mi ò lè gbé ìpè nítorí dókítà wà níbí. Jọ̀wọ́ bá mi fi N45,000 ránṣẹ́ sí OPay 9050002281 (Tunde Musa) fún oògùn ní kíákíá!"
+  },
+  {
+    "id": "r9-29",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá fake alert Amt>Bal reversal",
+    "message": "Acct: **8820 Amt: NGN90,000.00 CR Avail Bal: NGN11,200.00. Ẹ jọ̀wọ́ mo ṣì fi N90,000 ránṣẹ́ dípò N9,000 sí POS yín, ẹ bá mi dá N81,000 padà sí Wema Bank 0249910038 báyìí!"
+  },
+  {
+    "id": "r9-30",
+    "expectedClass": "SCAM",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá hacked WhatsApp distress report",
+    "message": "Ẹ gbà mí o! Wọ́n ti jí WhatsApp mi gbà láàárọ̀ yìí lẹ́yìn tí mo fi kọ́ọ̀dù ránṣẹ́, wọ́n sì ń fi orúkọ mi toro owó lọ́wọ́ gbogbo àwọn ọ̀rẹ́ àti ẹbí mi!"
+  },
+  {
+    "id": "r9-31",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine GTBank NIP invoice credit",
+    "message": "Acct: **5021\nAmt: NGN45,000.00 CR\nDesc: NIP/ACCESS/ADEWALE OLU/Invoice 104 Payment\nDate: 12-May-2026 10:14\nAvail Bal: NGN218,450.75"
+  },
+  {
+    "id": "r9-32",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine Zenith salary credit SMS",
+    "message": "Zenith Alert\nAcct: 201***8834\nAmt: NGN185,000.00 CR\nDesc: MAY STAFF SALARY - BRIGHTLINE LTD\nDate: 28-May-2026 16:02\nAvail Bal: NGN312,900.00"
+  },
+  {
+    "id": "r9-33",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine Access POS settlement credit",
+    "message": "Credit Alert! Acct: **9104 Amt: NGN64,200.00 CR Desc: T+1 POS Settlement Batch 0512 Date: 12-May-2026 07:35 Avail Bal: NGN410,880.20"
+  },
+  {
+    "id": "r9-34",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine FirstBank school fees debit",
+    "message": "Debit: Acct **3318 Amt: NGN75,000.00 DR Desc: TRF TO CROWNFIELD ACADEMY/School Fees Date: 11-May-2026 09:20 Avail Bal: NGN192,340.00"
+  },
+  {
+    "id": "r9-35",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine UBA hospital pharmacy debit",
+    "message": "UBA Debit Alert. Acct: **6642. Amt: NGN14,800.00 DR. Desc: POS PUR ST LUKE HOSPITAL PHARMACY IKEJA. Date: 10-May-2026 18:41. Avail Bal: NGN89,120.55."
+  },
+  {
+    "id": "r9-36",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Genuine Stanbic shop order credit",
+    "message": "Stanbic IBTC: Acct **1190 credited with NGN18,500.00 CR on 12-May-2026. Narration: NIP/NKECHI EZE/3 Bags Semovita. Avail Bal: NGN156,700.00."
+  },
+  {
+    "id": "r9-37",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Official GTBank security awareness SMS",
+    "message": "Security Reminder: GTBank will NEVER call, SMS, or email you to ask for your PIN, OTP, Token, BVN, or Card CVV. Do not share confidential banking details with anyone."
+  },
+  {
+    "id": "r9-38",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Official Fidelity fraud awareness tip",
+    "message": "Fraud Prevention Tip: Fidelity Bank staff will never ask for your 6-digit OTP, internet banking password, or card PIN. Visit your nearest branch for enquiries."
+  },
+  {
+    "id": "r9-39",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "MTN monthly data activation SMS",
+    "message": "Dear Customer, your 15GB Monthly Data Plan for N4,500 has been activated successfully and expires on 11-Jun-2026. Dial *312# to check your data balance."
+  },
+  {
+    "id": "r9-40",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Airtel airtime recharge confirmation",
+    "message": "Your Airtel line has been credited with NGN2,000.00 airtime via bank top-up. Your new main account balance is NGN2,340.50."
+  },
+  {
+    "id": "r9-41",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Glo data bundle confirmation SMS",
+    "message": "Glo Notice: You have successfully subscribed to the N1,500 5GB Monthly Plan valid for 30 days. Thank you for browsing on Glo 4G."
+  },
+  {
+    "id": "r9-42",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "9mobile data bundle confirmation SMS",
+    "message": "Dear Customer, your N1,000 weekly 2GB data plan is now active and valid until 19-May-2026. Thank you for choosing 9mobile."
+  },
+  {
+    "id": "r9-43",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Tailor ankara and aso-oke pickup",
+    "message": "Good evening Aunty Bisi, we have finished stitching your two ankara gowns and pressed the burgundy aso-oke gele. You can stop by the Surulere shop after 11am tomorrow."
+  },
+  {
+    "id": "r9-44",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Landlord acknowledging rent received",
+    "message": "Good morning Mr. Kunle, I have seen the credit alert for the annual flat rent at Yaba. Thank you for paying promptly; I will leave the signed receipt with the gateman."
+  },
+  {
+    "id": "r9-45",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Mechanic car service completion update",
+    "message": "Good afternoon sir, I have replaced the brake pads, engine oil, and oil filter on your Camry. We just finished test-driving it around Ojota and it is ready for pickup."
+  },
+  {
+    "id": "r9-46",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Prepaid dispatch rider gate arrival",
+    "message": "Hello ma, I am the dispatch rider with your skincare parcel from Lekki. I am outside your estate gate on a black bike; delivery was already prepaid by the vendor."
+  },
+  {
+    "id": "r9-47",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Market foodstuff vendor delivery note",
+    "message": "Good morning ma, I bought fresh dry catfish, half bag of Ofada rice, and 5 litres of palm oil at Mile 12 market today. Driver Musa will drop the basket before 3pm."
+  },
+  {
+    "id": "r9-48",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Estate residents association meeting notice",
+    "message": "Harmony Gardens Estate Notice: Our monthly residents meeting holds this Saturday at 9:00 AM at the clubhouse to review solar street-light maintenance and waste collection."
+  },
+  {
+    "id": "r9-49",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Church choir rehearsal reminder",
+    "message": "Good afternoon brethren, kindly remember that Thursday choir rehearsal starts at 5:00 PM in the main auditorium ahead of Sunday thanksgiving service."
+  },
+  {
+    "id": "r9-50",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Colleague boardroom meeting reminder",
+    "message": "Hi Chinedu, quick heads-up that the Q2 inventory review meeting has moved from Room B to the 3rd-floor boardroom at 2:30 PM. Please bring the printed stock sheet."
+  },
+  {
+    "id": "r9-51",
+    "expectedClass": "LEGITIMATE",
+    "language": "English",
+    "scenario": "Dental clinic appointment reminder",
+    "message": "Crestview Dental Clinic: Dear Mrs. Okafor, this is a reminder of your routine checkup appointment with Dr. Bello tomorrow Friday at 10:30 AM."
+  },
+  {
+    "id": "r9-52",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin market fish and garri update",
+    "message": "Madam good morning o, fresh Titus fish and yellow garri just land for market now. I don keep two carton aside for you as we talk yesterday."
+  },
+  {
+    "id": "r9-53",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin mechanic AC repair update",
+    "message": "Oga Tunde, I don fix the AC compressor for your Honda and gas am finish. The motor dey chill well-well now, come carry am before 6pm."
+  },
+  {
+    "id": "r9-54",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin dispatch rider cake arrival",
+    "message": "Abeg sister I don reach your office junction for Ikeja with the birthday cake wey your brother order. Come collect am make sun no melt the icing."
+  },
+  {
+    "id": "r9-55",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin tailor ankara pickup ready",
+    "message": "Chairman how far, your senator wear and your madam ankara skirt don ready since morning. We don iron am put inside hanger dey wait you."
+  },
+  {
+    "id": "r9-56",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin caretaker utility bill confirmation",
+    "message": "Bros Chike well done, caretaker don confirm say the compound prepaid meter token and LAWMA waste bill for this month don settle finish. Thank you."
+  },
+  {
+    "id": "r9-57",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin friendly evening check-in",
+    "message": "My people how una dey tonight? Hope Lagos traffic no stress una too much today. Make una rest well, we go see tomorrow morning for shop."
+  },
+  {
+    "id": "r9-58",
+    "expectedClass": "LEGITIMATE",
+    "language": "Pidgin",
+    "scenario": "Pidgin bank security awareness notice",
+    "message": "Security Notice: Make you remember say Wema Bank no go ever call you abi send SMS take ask for your ATM PIN, BVN, abi OTP code. Shine your eye."
+  },
+  {
+    "id": "r9-59",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá morning blessing and greeting",
+    "message": "Ẹ káàárọ̀ màá, ṣé àlááfíà ni ẹ jíire lónìí? Mo kí yín kú iṣẹ́ ọ̀sẹ̀ tuntun yìí, Ọlọ́run á bùkún iṣẹ́ ọwọ́ wa o."
+  },
+  {
+    "id": "r9-60",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá tailor ankara pickup notice",
+    "message": "Ẹ kú ìrọ̀lẹ́ anti Yetunde, a ti rán bùbá àti ìró ankara yín tán, a sì ti tọ́jú aṣọ-òkè náà sínú báàgì. Ẹ lè wá gbà á ní ṣọ́ọ̀bù ní ọ̀la."
+  },
+  {
+    "id": "r9-61",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá community mosque meeting notice",
+    "message": "Àkíyèsí fún gbogbo ọmọ ẹgbẹ́: Ìpàdé àwùjọ wa ti oṣù yìí yóò wáyé ní ọjọ́ Àbámẹ́ta ní agogo mẹ́wàá àárọ̀ lẹ́yìn àdúrà láti jíròrò lórí àtúnṣe kànga àdúgbò."
+  },
+  {
+    "id": "r9-62",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá yam and elubo market update",
+    "message": "Ìyá Bólá ẹ kú ọjà o, iṣu tuntun àti èlùbọ́ gbígbẹ tó dára ti dé láti Ọ̀yọ́ láàárọ̀ yìí. Mo ti yà ìwọ̀n tí ẹ ní kí n pa mọ́ fún yín sọ́tọ̀."
+  },
+  {
+    "id": "r9-63",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá landlord thanking tenant for rent",
+    "message": "Ọ̀gbẹ́ni Dàpọ̀, mo ti rí owó ilé ọdún yìí tí ẹ san sí àkáǹtì mi. Ẹ ṣé púpọ̀ fún ìṣòótọ́ yín, ìwé ẹ̀rí ìsanwó wà lọ́wọ́ mi nílé."
+  },
+  {
+    "id": "r9-64",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá eye clinic appointment reminder",
+    "message": "Ilé-Ìwòsàn Àlàáfíà: Ìránnilétí pé ìpàdé àyẹ̀wò ojú yín pẹ̀lú Dókítà Àjàyí wà ní ọjọ́ Ìṣẹ́gun ọ̀la ní agogo mẹ́sàn-án àárọ̀. Ẹ mú káàdì ìwòsàn yín lọ́wọ́."
+  },
+  {
+    "id": "r9-65",
+    "expectedClass": "LEGITIMATE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá Union Bank security education SMS",
+    "message": "Ìkìlọ̀ Ààbò láti Union Bank: Ilé-ìfowópamọ́ wa kò ní pe yín tàbí fi SMS bèèrè PIN, OTP, tàbí BVN yín láéláé. Ẹ má ṣe fi àṣírí àkáǹtì yín hàn fún ẹnikẹ́ni."
+  },
+  {
+    "id": "r9-66",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Credit SMS Amt>Bal without refund demand",
+    "message": "Acct: **7102\nAmt: NGN150,000.00 CR\nDesc: NIP/CHIMA OBI/GOODS\nDate: 12-May-2026 13:08\nAvail Bal: NGN34,200.00"
+  },
+  {
+    "id": "r9-67",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Hotel card pre-authorisation hold SMS",
+    "message": "Stanbic Card Notice: Pre-authorisation of NGN95,000.00 on card ****4821 at EKO SUITES VICTORIA ISLAND held pending settlement. Contact your branch if unrecognised."
+  },
+  {
+    "id": "r9-68",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Fuel station card pre-authorisation hold",
+    "message": "GTBank Card Alert: NGN22,500.00 on card ****9034 held pending settlement at TOTAL SERVICE STATION LEKKI. Final debit posts upon merchant batch clearing."
+  },
+  {
+    "id": "r9-69",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unsolicited temporary password SMS without link",
+    "message": "Your account is ready, temporary password: Kd9#mP42x. Please open the official HR self-service app directly and change your password upon first sign-in."
+  },
+  {
+    "id": "r9-70",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unexpected courier parcel confirmation query",
+    "message": "Hello, is this Tosin Adeyemi? Our Ikeja courier desk has an unlabelled parcel from Abuja with your phone number on the waybill. Kindly confirm if you are expecting a delivery today."
+  },
+  {
+    "id": "r9-71",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "New-device login alert without link",
+    "message": "AccessMore Security Notice: Your profile was accessed on a new Samsung SM-A546E device at 02:14 WAT. If unrecognised, freeze your account via the official app or visit a branch."
+  },
+  {
+    "id": "r9-72",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unverified relative claiming new phone line",
+    "message": "Hello dear, it is Uncle Segun from Ibadan. My old MTN SIM got damaged yesterday so save this new Airtel number for me and call me when you are free."
+  },
+  {
+    "id": "r9-73",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unsettled buyer transfer inquiry without receipt",
+    "message": "Good afternoon ma, FirstBank debited NGN110,000 from my account 20 minutes ago at your Alaba shop for the inverter battery, please check your app statement to confirm if it has dropped."
+  },
+  {
+    "id": "r9-74",
+    "expectedClass": "BORDERLINE",
+    "language": "English",
+    "scenario": "Unsolicited walk-in interview without fee",
+    "message": "Dear Candidate, your CV was shortlisted via a partner recruiter for an Operations Officer chat tomorrow at 10:00 AM, 14 Allen Avenue Ikeja (3rd Floor). Bring printed CV and ID."
+  },
+  {
+    "id": "r9-75",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin Amt>Bal SMS without refund request",
+    "message": "Acct: **2209 Amt: NGN60,000.00 CR Desc: POS TRF Avail Bal: NGN12,500.00. Customer dey stand for my POS kiosk wait collect goods, nobody ask for refund yet."
+  },
+  {
+    "id": "r9-76",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin motor park unexpected waybill query",
+    "message": "How far, na Emeka from Jibowu motor park. One waybill nylon from Onitsha get your phone number on top am since morning, na you dey expect parcel for Lagos?"
+  },
+  {
+    "id": "r9-77",
+    "expectedClass": "BORDERLINE",
+    "language": "Pidgin",
+    "scenario": "Pidgin unverified old friend new number",
+    "message": "Chairman longest time! You still sabi who dey chat you so? My old Glo SIM spoil last week so na my new number be this, holla me when you chance."
+  },
+  {
+    "id": "r9-78",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá Amt>Bal SMS without refund demand",
+    "message": "Acct: **5591 Amt: NGN80,000.00 CR Desc: OWO OJA LÁTI BISI Avail Bal: NGN19,600.00. SMS yìí ṣẹ̀ṣẹ̀ wọlé sí fóònù mi kí n tó fún oníbàárà ní ọjà rẹ̀."
+  },
+  {
+    "id": "r9-79",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá unexpected park parcel confirmation",
+    "message": "Ẹ káàsán, láti ibùdó ọkọ̀ Ojoo ní Ìbàdàn ni mo ti ń kọ̀wé. Ẹrù kan láti Èkó ní nọ́ḿbà fóònù yín lórí rẹ̀, ṣé ẹ̀yin ni ẹ ń retí ẹrù lónìí?"
+  },
+  {
+    "id": "r9-80",
+    "expectedClass": "BORDERLINE",
+    "language": "Yorùbá",
+    "scenario": "Yorùbá unsolicited temporary password SMS",
+    "message": "Àkáǹtì rẹ ti ṣetan, ọ̀rọ̀-ìpamọ́ ìgbà-díẹ̀ (temporary password): Yb7@kL91. Jọ̀wọ́ yí ọ̀rọ̀-ìpamọ́ rẹ padà nínú ohun-èlò gidi nígbà tí o bá kọ́kọ́ wọlé."
+  }
+]

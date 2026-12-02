@@ -1,0 +1,265 @@
+{
+  "generatedAtUtc": "2026-11-30T16:54:55.594Z",
+  "entries": [
+    {
+      "slug": "etsi_3gpp_ts_22030",
+      "institution": "3GPP / ETSI TS 122 030 (Universal ##002# MMI Specification)",
+      "fetchedAtUtc": "2026-11-30T16:54:35.993Z",
+      "attemptedUrls": [
+        "https://www.etsi.org/deliver/etsi_ts/122000_122099/122030/17.00.00_60/ts_122030v170000p.pdf",
+        "https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=597"
+      ],
+      "finalUrl": "https://www.etsi.org/deliver/etsi_ts/122000_122099/122030/17.00.00_60/ts_122030v170000p.pdf",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/etsi_3gpp_ts_22030.pdf",
+      "sha256": "8c0b09ee2f09b1a1b42fe9d45bca8fa12a63f5960a304cb14c55259ce673e98d",
+      "bytes": 182966,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": "PDF document (182966 bytes, full SHA-256: 8c0b09ee2f09b1a1b42fe9d45bca8fa12a63f5960a304cb14c55259ce673e98d)"
+    },
+    {
+      "slug": "ncc_harmonised_shortcodes",
+      "institution": "Nigerian Communications Commission (NCC)",
+      "fetchedAtUtc": "2026-11-30T16:54:36.966Z",
+      "attemptedUrls": [
+        "https://ncc.gov.ng/media-centre/news-headlines/1367-press-statement-implementation-of-harmonised-short-codes",
+        "https://www.ncc.gov.ng/consumer"
+      ],
+      "finalUrl": "https://ncc.gov.ng/media-centre/press-releases",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/ncc_harmonised_shortcodes.html",
+      "sha256": "f50f5d9434a0a824278ed6d9f4f847c7da9508ee6196e4d092f824340d6d4813",
+      "bytes": 122497,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [
+        "+234-209-461-7000",
+        "+234-209-461-7514",
+        "+2342094617514"
+      ],
+      "sampleExcerpt": "Press Releases | NCC Skip to main content Secondary menu E-Services Consumer Portal Ease of Doing Business Careers FAQ Contact Us Reportgov.ng About NCC Who We Are Leadership Our Mandate Strategic Vision Strategic Plans History SERVICOM Charter Commission Projects Peering & Educational Visits Industry Licensing Apply for a Licence Licensing Process List of Licensees Licences and Frameworks Licensing FAQs Numbering & Type Approval National Numbering Type Approval Spectrum Administration Frequency Management & Assignment Frequency Allocation Tables Spectrum Auctions Spectrum Utilisation Reportin"
+    },
+    {
+      "slug": "gtco",
+      "institution": "GTBank (GTCO)",
+      "fetchedAtUtc": "2026-11-30T16:54:38.988Z",
+      "attemptedUrls": [
+        "https://www.gtbank.com/help-centre",
+        "https://www.gtbank.com/contact-us",
+        "https://www.gtbank.com/"
+      ],
+      "finalUrl": "https://www.gtbank.com/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/gtco.html",
+      "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d",
+      "bytes": 212,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": ""
+    },
+    {
+      "slug": "accessbank",
+      "institution": "Access Bank",
+      "fetchedAtUtc": "2026-11-30T16:54:40.379Z",
+      "attemptedUrls": [
+        "https://www.accessbankplc.com/contact-us",
+        "https://www.accessbankplc.com/"
+      ],
+      "finalUrl": "https://www.accessbankplc.com/contact-us",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/accessbank.html",
+      "sha256": "a40a8565c8dc5e8faf331b2103338ebed5fff7a6e0d345adafbe73ab11208c69",
+      "bytes": 457880,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [
+        "0201-2712005-7",
+        "0201-2273000-9",
+        "07003000000",
+        "02012802500",
+        "0201 280 2500",
+        "300"
+      ],
+      "sampleExcerpt": "Contact Us | Access Bank About Us Sustainable Banking Investor Relations Media Careers Branch & ATM Locator Market Rates HELP Country Locations CongoDemRepublic Gambia Ghana Nigeria Rwanda SierraLeone UnitedKingdom Zambia Kenya SouthAfrica Mozambique Cameroon Guinea Botswana Angola Tanzania Home Personal Business Corporate Private Ways to Bank Contact Us I am... PERSONAL BANKING Bancassurance Borrowing Diaspora Banking Everyday Accounts Kids & Teens Money Transfer Promos & Propositions Saving & Investing The “W&quot; Initiative Bancassurance Something sweet for ENTREPRENEURS Advance for School"
+    },
+    {
+      "slug": "zenithbank",
+      "institution": "Zenith Bank",
+      "fetchedAtUtc": "2026-11-30T16:54:41.954Z",
+      "attemptedUrls": [
+        "https://www.zenithbank.com/customer-service/",
+        "https://www.zenithbank.com/"
+      ],
+      "finalUrl": "https://www.zenithbank.com/customer-service/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/zenithbank.html",
+      "sha256": "04c317c886b323dbd09c00c2e5f9cdde625ff0dd2524f7894d73d519286e67cf",
+      "bytes": 5996,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": "Pardon Our Interruption Pardon Our Interruption As you were browsing something about your browser made us think you were a bot. There are a few reasons this might happen: You've disabled JavaScript in your web browser. You're a power user moving through this website with super-human speed. You've disabled cookies in your web browser. A third-party browser plugin, such as Ghostery or NoScript, is preventing JavaScript from running. To regain access, please make sure that cookies and JavaScript are enabled before reloading the page. Please stand by We&apos;re getting everything ready for you. Th"
+    },
+    {
+      "slug": "firstbank",
+      "institution": "FirstBank",
+      "fetchedAtUtc": "2026-11-30T16:54:42.518Z",
+      "attemptedUrls": [
+        "https://www.firstbanknigeria.com/home/contact/",
+        "https://www.firstbanknigeria.com/"
+      ],
+      "finalUrl": null,
+      "httpStatus": null,
+      "savedFile": null,
+      "sha256": null,
+      "bytes": 0,
+      "blockedByBotGateOrError": "fetch failed",
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": null
+    },
+    {
+      "slug": "uba",
+      "institution": "UBA",
+      "fetchedAtUtc": "2026-11-30T16:54:43.140Z",
+      "attemptedUrls": [
+        "https://www.ubagroup.com/nigeria/contact-us/",
+        "https://www.ubagroup.com/"
+      ],
+      "finalUrl": "https://www.ubagroup.com/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/uba.html",
+      "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d",
+      "bytes": 212,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": ""
+    },
+    {
+      "slug": "stanbic",
+      "institution": "Stanbic IBTC",
+      "fetchedAtUtc": "2026-11-30T16:54:43.844Z",
+      "attemptedUrls": [
+        "https://www.stanbicibtcbank.com/nigeria/personal/contact-us",
+        "https://www.stanbicibtcbank.com/"
+      ],
+      "finalUrl": "https://www.stanbicibtcbank.com/nigeriabank/personal",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/stanbic.html",
+      "sha256": "adb2493bb2246674f664d548f327827cec08cd431620c63862739028d91cef4b",
+      "bytes": 250007,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [
+        "0700 909 9099",
+        "0700 333 3333",
+        "+234 700 333 3333",
+        "0201 2709 676",
+        "0201 4222 222",
+        "+234 700 909 9099",
+        "0201 422 7777",
+        "0201 271 7739",
+        "0700 909 909 909",
+        "+234 0700 909 9099",
+        "+234 11 444 4444",
+        "+234 123 456 7890"
+      ],
+      "sampleExcerpt": "Personal bank accounts and online loans in Nigeria | Stanbic IBTC Bank Stanbic IBTC Mobile App 3.0 Stanbic IBTC Mobile App 3.0 Free &ndash; On the Play Store OPEN Personal Business Corporate and Investment About us Contact us Nigeria Choose your country or region Africa Angola Botswana Côte-d'Ivoire DRC Egypt Eswatini Ghana Kenya Lesotho Malawi Mauritius Mozambique Namibia Nigeria South Africa Tanzania Uganda Zambia Zimbabwe Americas United States of America Asia Middle East China United Arab Emirates Europe Isle of Man Jersey United Kingdom personal\"> Products and Services personal > products"
+    },
+    {
+      "slug": "wemabank",
+      "institution": "Wema Bank / ALAT",
+      "fetchedAtUtc": "2026-11-30T16:54:46.436Z",
+      "attemptedUrls": [
+        "https://wemabank.com/contact-us",
+        "https://wemabank.com/"
+      ],
+      "finalUrl": "https://wemabank.com/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/wemabank.html",
+      "sha256": "8c7cc6d65c058934f93d8142336a8756edb415fee2075b0cdc0419a66eb5c741",
+      "bytes": 1923,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": "Wema Bank"
+    },
+    {
+      "slug": "fidelitybank",
+      "institution": "Fidelity Bank",
+      "fetchedAtUtc": "2026-11-30T16:54:47.093Z",
+      "attemptedUrls": [
+        "https://www.fidelitybank.ng/contact-us/",
+        "https://www.fidelitybank.ng/"
+      ],
+      "finalUrl": "https://www.fidelitybank.ng/contact-us/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/fidelitybank.html",
+      "sha256": "75e1304ad275abf93b491da060fdd2e25f56b80e3fe82b5e5999406382ac0e01",
+      "bytes": 250002,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [
+        "0700 343 35489",
+        "0908 798 9069",
+        "0903 000 5252",
+        "0903 000 0302",
+        "300",
+        "02014611119",
+        "02014485252"
+      ],
+      "sampleExcerpt": "Contact Us - Fidelity Bank Plc | Contact True Serve Skip to content ONLINE BANKING Online Banking Personal Corporate Login Register | Open New Account Login Register | Open New Account X Open An Account Open Personal Account Open Business Account Reactivate Dormant Account X Home About Us Investor Relations Agric &#038; Export Fidelity EMP Gallery Sustainability CSR Health &#038; Social Welfare Education Youth Empowerment Environment Media Media Centre Gallery Magazine Publication Blog Helpdesk Help &#038; Support True Serve Voice of Customer Branch/ATM Locator Careers Shareholder Enquiry Info"
+    },
+    {
+      "slug": "opay",
+      "institution": "OPay",
+      "fetchedAtUtc": "2026-11-30T16:54:47.880Z",
+      "attemptedUrls": [
+        "https://www.opayweb.com/contact",
+        "https://www.opayweb.com/"
+      ],
+      "finalUrl": "https://www.opayweb.com/contact",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/opay.html",
+      "sha256": "fa602200bc1fd127ecbb8906cd883f6896ceffef60f773d984a5faf65eca3e88",
+      "bytes": 48858,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [
+        "0700 8888 328",
+        "0700 8888 329"
+      ],
+      "sampleExcerpt": "OPay ｜ We are Beyond Banking ☰ Business Company About Us Contact Us CSR Corporate Social Responsibility Education OPay Scholars Play4aChild Infrastructure Campus Upgrade Empowerment Women Empowerment Newsroom Careers Business Company About Us Contact Us CSR Corporate Social Responsibility Education OPay Scholars Play4aChild Infrastructure Campus Upgrade Empowerment Women Empowerment Newsroom Careers We are Beyond Banking We are Beyond Banking OPay offers secure, easy, and affordable financial solutions. Enjoy fast transactions, incentives, and a reliable debit card. Simplify your finances and "
+    },
+    {
+      "slug": "palmpay",
+      "institution": "PalmPay",
+      "fetchedAtUtc": "2026-11-30T16:54:48.218Z",
+      "attemptedUrls": [
+        "https://www.palmpay.com/contact",
+        "https://www.palmpay.com/"
+      ],
+      "finalUrl": "https://www.palmpay.com/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/palmpay.html",
+      "sha256": "2d93c7720650853034aaa3c80a8a6264e94e4b6333905917cdcf1caa75dee953",
+      "bytes": 1745,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [],
+      "sampleExcerpt": ""
+    },
+    {
+      "slug": "kuda",
+      "institution": "Kuda MFB",
+      "fetchedAtUtc": "2026-11-30T16:54:49.187Z",
+      "attemptedUrls": [
+        "https://kuda.com/en-ng/contact/",
+        "https://kuda.com/"
+      ],
+      "finalUrl": "https://www.kuda.com/contact/",
+      "httpStatus": 200,
+      "savedFile": "evidence/round8/sources/kuda.html",
+      "sha256": "56117adab0ce2f566ace85aa3431ae47315ad0e171017c61faf77d0070765af9",
+      "bytes": 141846,
+      "blockedByBotGateOrError": null,
+      "extractedPhoneCandidates": [
+        "0700022555832",
+        "300"
+      ],
+      "sampleExcerpt": "Kuda Customer Care: Contact Kuda Support in the App | Kuda Spend+Save now pays 9% yearly interest to Premium users! Learn more here Download logo PNG Download press kit ZIP Personal Business Personal Business Help Sign in Join Kuda Personal Business Personal Business Kuda is the digital bank built for Nigerians who want more from life. Personal Home Explore Products and Services Transfers Get 25 free transfers to any bank, every month. Borrowing Access loans and overdrafts when you need them. Savings Save with a range of products earning up to 16% per year. Kuda Premium Unlock cashback, discou"
+    }
+  ]
+}

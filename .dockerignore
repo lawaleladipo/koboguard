@@ -1,0 +1,19 @@
+# Docker 1/5 & 2/5: Keep .git, secrets, caches, and host node_modules strictly out of build context
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+.next
+out
+coverage
+data
+.ocr-cache
+*.tsbuildinfo
+*.log
+.DS_Store
+__tests__
+docs
+PROGRESS.md
+.next-verify

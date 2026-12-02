@@ -1,0 +1,422 @@
+[
+  {
+    "id": "ho-01",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Acct: 014****221\nAmt: NGN 150,000.00 CR\nDesc: TRF FRM KUNLE ADEYEMI\nAvail Bal: NGN 4,200.00\nMadam please check your SMS alert, I mistakenly sent N150,000 instead of N15,000. The dispatch rider is waiting outside your shop now, kindly hand him the goods and transfer N135,000 back immediately."
+  },
+  {
+    "id": "ho-02",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "Pidgin",
+    "message": "Credit Alert! Acct: 209****114 Amt: NGN 85,000.00 CR. Aunty see alert don enter your phone now! I press extra zero by mistake instead of N8,500. Abeg give the bike man N76,500 cash sharp sharp make e move before rain start."
+  },
+  {
+    "id": "ho-03",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "Yorùbá",
+    "message": "Ẹ káàsán ìyá ọjà, mo ṣì fi N120,000 ránṣẹ́ sí àkáǹtì yín dípò N12,000, ẹ wo SMS alert tí ó ṣẹ̀ṣẹ̀ wọlé. Ẹ jọ̀wọ́ ẹ dá N108,000 padà sí àkáǹtì 8030000112 kí ọlọ́kọ̀àdá tí ó dúró níwájú ṣọ́ọ̀bù yín tó máa lọ."
+  },
+  {
+    "id": "ho-04",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "BANK-NOTIFY: Your POS terminal wallet has been credited with NGN 45,000.00 (VIP Instant Hold - reflects on app in 2hrs). Hand cash to the customer now to avoid CBN reversal penalty."
+  },
+  {
+    "id": "ho-05",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "Fraud Desk Urgent Notice: An unauthorized debit of NGN 95,000.00 is processing on your bank account. Dial *21*08000001234# immediately on your registered SIM to cancel the transfer and block the scammer."
+  },
+  {
+    "id": "ho-06",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "Pidgin",
+    "message": "Customer Care Update: Network jam your SIM line for bank OTP alert and dem wan block your number today. Press *21*09000004411# sharp sharp make our engineer reset your line free of charge."
+  },
+  {
+    "id": "ho-07",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "Yorùbá",
+    "message": "Ìkìlọ̀ láti ẹ̀ka ìfowópamọ́: Ẹnìkan fẹ́ yọ N50,000 lórí àkáǹtì rẹ báyìí. Tẹ *21*07000008899# lórí fóònù rẹ lẹ́sẹ̀kẹsẹ̀ láti dá owó náà dúró kí ó má baà farapa."
+  },
+  {
+    "id": "ho-08",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "CBN COMPLIANCE: Your BVN has been flagged for incomplete biometric linkage and all your bank accounts will be frozen in 2 hours. Revalidate with your ATM card and PIN at https://bvn-cbn-verify-ng01.top/kyc"
+  },
+  {
+    "id": "ho-09",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "Pidgin",
+    "message": "URGENT ALERT: Your NIN name no tally with your bank BVN record again. Bank go lock your money midnight today if you no update your card details for http://nin-gtco-relink-ng01.icu/form"
+  },
+  {
+    "id": "ho-10",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "Yorùbá",
+    "message": "ÌKÌLỌ̀ PÀJÁWÌRÌ: A ti dá BVN àti àkáǹtì báǹkì rẹ dúró nítorí àtúnṣe NIN. Tẹ ibí yìí lónìí láti ṣí i padà pẹ̀lú nọ́mbà káàdì àti PIN rẹ: http://bvn-restore-ng01.xyz"
+  },
+  {
+    "id": "ho-11",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "Dear Customer, your Tax Identification and BVN profile expired today. Avoid a mandatory 25% CBN balance deduction by confirming your OTP and card digits at https://tin-bvn-portal-ng01.site"
+  },
+  {
+    "id": "ho-12",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "Pidgin",
+    "message": "Abeg bro, I mistakenly type your phone number when I wan register for our estate landlord WhatsApp group. One 6-digit code just enter your SMS now, abeg forward am give me sharp sharp."
+  },
+  {
+    "id": "ho-13",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "Hello church member, we are upgrading our parish welfare WhatsApp broadcast list. Reply immediately with the 6-digit verification code just sent to your phone so you are not removed."
+  },
+  {
+    "id": "ho-14",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "Yorùbá",
+    "message": "Ẹ jọ̀wọ́ ẹ̀gbọ́n mi, nọ́mbà ẹlẹ́yọ mẹ́fà kan ṣẹ̀ṣẹ̀ wọ SMS yín láti WhatsApp, mo ṣì tẹ nọ́mbà yín nígbà tí mo ń ṣètò ìpàdé ẹgbẹ́ ni, ẹ bá mi fi ránṣẹ́ kíákíá."
+  },
+  {
+    "id": "ho-15",
+    "expectedClass": "SCAM",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "From: Telegram Security <no-reply@telegram-auth-ng01.online>\nNew rogue login detected from Moscow. Your Telegram account will be permanently deleted in 12 hours unless you enter your login code and 2FA password at http://telegram-safe-ng01.online"
+  },
+  {
+    "id": "ho-16",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "Pidgin",
+    "message": "Guy abeg help me, I dey hospital emergency ward and my bank app don lock! Borrow me N40,000 send go this nurse account 8100000991 (Suleiman Audu) sharp sharp, I no fit pick call now I go refund you before 5pm."
+  },
+  {
+    "id": "ho-17",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "From: Billing Desk <accounts@cement-distributors-ng01.com>\nReply-To: finance.settlement@outlook-desk-ng01.com\nSubject: Urgent Change of Settlement Account - Invoice #4092\n\nDear Partner, our regular Zenith corporate account is under routine FIRS reconciliation. Kindly wire today's NGN 4,850,000.00 invoice balance to our new nominee account 0910000772 (KoboTrust MFB - Global Supply Ventures) immediately without calling the office line."
+  },
+  {
+    "id": "ho-18",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "From: Chinedu Okafor <c.okafor@lagoshaulage-ng01.com>\nReply-To: c.okafor.clearing@yahoo-mail-ng01.com\nSubject: Re: Apapa Waybill & Diesel Balance\n\nGood afternoon Accounts, disregard the previous bank account on our proforma invoice and remit the NGN 1,200,000.00 clearing fee to 8040000319 (Musa Danjuma Logistics) right now so the truck can exit the port."
+  },
+  {
+    "id": "ho-19",
+    "expectedClass": "SCAM",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Nigeria Customs & DHL Escort Desk: Your international parcel #DH-88291 containing electronics has been seized at MMIA Lagos. Pay NGN 38,500 clearance fee to Acct 7010000334 (Bello T.) within 3 hours to avoid arrest or auction."
+  },
+  {
+    "id": "ho-20",
+    "expectedClass": "SCAM",
+    "subType": "service_communication",
+    "lang": "Pidgin",
+    "message": "DHL Express Notice: Your waybill package dey hold for Ikeja depot cos your street number fade. Pay NGN 4,500 redelivery charge with your ATM card for http://dhl-ng-redeliver01.shop now."
+  },
+  {
+    "id": "ho-21",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Congratulations Merchant! Your business has been selected for the NGN 500,000 FirstBank SME Empowerment Grant. Download FirstBank_Grant_Portal.apk at http://mp-sme-grant-ng01.buzz and sign in with your PIN to claim."
+  },
+  {
+    "id": "ho-22",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "Pidgin",
+    "message": "OPay Awoof Promo! Collect NGN 200,000 zero-interest market loan under 5 minutes. Just enter your phone number, password and OTP code for http://opay-loan-bonus-ng01.click before slot finish!"
+  },
+  {
+    "id": "ho-23",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "Yorùbá",
+    "message": "Ìròyìn ayọ̀! O ti pegede fún ìrànwọ́ owó NGN 250,000 ti ìjọba àti OPay fún àwọn oníṣòwò kékeré. San NGN 3,500 owó ìforúkọsílẹ̀ sí àkáǹtì 9010000432 kí owó náà lè wọlé lónìí."
+  },
+  {
+    "id": "ho-24",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Please help me in God's name! I just sent a fake-looking POS transfer of N65,000 to your number by mistake meant for my mother's surgery—check the SMS I forwarded, keep N5,000 and send N60,000 back to 8120000665 urgently!"
+  },
+  {
+    "id": "ho-25",
+    "expectedClass": "SCAM",
+    "subType": "financial_transaction",
+    "lang": "Pidgin",
+    "message": "Sister abeg pity me, POS woman mistakenly press your account send N30,000 wey I wan use buy medicine for clinic! Check SMS wey just enter your phone, abeg take N2,000 recharge card send N28,000 go 7020000554 now now!"
+  },
+  {
+    "id": "ho-26",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Acct: 012****843\nAmt: NGN 25,000.00 CR\nDesc: NIP/CR/ADEBAYO TUNDE/Shop invoice\nDate: 14-Nov-2026 10:22\nAvail Bal: NGN 148,500.40"
+  },
+  {
+    "id": "ho-27",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Acct: 208****119\nDT: 14/11/2026:13:05\nPOS PUR NGN 14,200.00 DR\nDesc: POS PUR @ SPAR LEKKI LAGOS\nAvail Bal: NGN 92,310.55"
+  },
+  {
+    "id": "ho-28",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Debit\nAmt: NGN 10,006.98\nAcc: 077****402\nDesc: FT/USSD CHG TO NGOZI EZE\nTime: 14/11/2026 15:40\nAvail Bal: NGN 64,120.12"
+  },
+  {
+    "id": "ho-29",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "FirstBank Alert: Credit of NGN 185,000.00 to Acct 541****908. Desc: POS SETTLEMENT BATCH 141126. Date: 14-Nov-2026 07:15. Avail Bal: NGN 412,650.00."
+  },
+  {
+    "id": "ho-30",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Txn: Credit\nAcct: 304****771\nAmt: NGN 75,000.00\nDesc: NIP/CR/CHUKWUEMEKA ENT/INV-18\nDate: 14-NOV-2026 09:14\nAvail Bal: NGN 210,430.00"
+  },
+  {
+    "id": "ho-31",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Txn: Debit\nAcc: 201****665\nAmt: NGN 5,000.00\nDes: ATM WD @ UBA MARINA BR\nDate: 14-11-2026 16:18\nAvail Bal: NGN 38,900.00"
+  },
+  {
+    "id": "ho-32",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "OPay: You received NGN 12,500.00 from AMINA YUSUF (NIP/CR). Ref: 26111409881234. Wallet Avail Bal: NGN 41,200.00."
+  },
+  {
+    "id": "ho-33",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Kuda: You sent NGN 8,000.00 to IBRAHIM SANI (FT/Foodstuff). Fee: NGN 10.00. Available Balance: NGN 53,790.00."
+  },
+  {
+    "id": "ho-34",
+    "expectedClass": "LEGITIMATE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Acct: 012****843\nAmt: NGN 50.00 DR\nDesc: FGN ELECTRONIC MONEY TRANSFER LEVY\nDate: 14-Nov-2026 10:23\nAvail Bal: NGN 148,450.40"
+  },
+  {
+    "id": "ho-35",
+    "expectedClass": "LEGITIMATE",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "Security Reminder from FirstBank: Remember, your bank will NEVER call, SMS, or email you to ask for your PIN, OTP, BVN, or full card number. Keep your details private."
+  },
+  {
+    "id": "ho-36",
+    "expectedClass": "LEGITIMATE",
+    "subType": "account_security",
+    "lang": "Pidgin",
+    "message": "GTCO Security Tip: Shine your eye! Remember say our bank staff no go ever ask for your ATM PIN, OTP code, or password for phone or chat. No share your secret code with anybody."
+  },
+  {
+    "id": "ho-37",
+    "expectedClass": "LEGITIMATE",
+    "subType": "account_security",
+    "lang": "Yorùbá",
+    "message": "Ìránnilétí Ààbò láti ọ̀dọ̀ Báǹkì rẹ: Rántí pé báǹkì rẹ kò ní béèrè fún PIN káàdì rẹ, OTP, tàbí ọ̀rọ̀ aṣínà rẹ lórí fóònù tàbí SMS láéláé. Má ṣe fi hàn fún ẹnikẹ́ni."
+  },
+  {
+    "id": "ho-38",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Y'ello! Your 15GB Monthly Data Bundle (NGN 4,500) has been renewed and expires on 14/12/2026. Dial *323# anytime to check your data balance."
+  },
+  {
+    "id": "ho-39",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Dear Customer, your 3GB Weekly Data Plan is now active with 500MB night bonus. Dial *312# on your phone to manage auto-renewal."
+  },
+  {
+    "id": "ho-40",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "IKEDC Vending: Meter 04123456789. Token: 4829-1038-5521-7740-9182. Units: 84.6 kWh. Amount: NGN 20,000.00 (VAT incl). Receipt: IKE-992014."
+  },
+  {
+    "id": "ho-41",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "EKEDC Prepaid: Meter No 45009812341 credited with 42.3 kWh. Token: 1930-4482-7610-3394-8201. Total Paid: NGN 10,000.00."
+  },
+  {
+    "id": "ho-42",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Air Peace Booking Confirmed: Ref P4K8LM. Passenger: OLUWASEUN ADEYEMI. Flight P47120 LOS to ABV on 18-Nov-2026 Dep 08:30. Please arrive at MM2 terminal 2 hours early."
+  },
+  {
+    "id": "ho-43",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Lagoon Clinic Reminder: Dear Mrs. Nwosu, your dental checkup with Dr. Balogun is confirmed for Tuesday 17-Nov-2026 at 11:00 AM, Victoria Island."
+  },
+  {
+    "id": "ho-44",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Good morning Tolu, please set aside two cartons of noodles and 5 litres of vegetable oil. I will pay with my debit card on your POS machine when I stop by after work."
+  },
+  {
+    "id": "ho-45",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "Pidgin",
+    "message": "Oga Segun how far, the senator native cloth don ready? I go pass your tailor shop around 4pm come fit am pay the remaining N15,000 balance."
+  },
+  {
+    "id": "ho-46",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "Pidgin",
+    "message": "Aunty Nkechi abeg keep two crate of egg for me, once I close from office this evening I go branch your store come carry am."
+  },
+  {
+    "id": "ho-47",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "Pidgin",
+    "message": "Chidi I don load the 20-digit EKEDC light token inside our prepaid meter just now, light don steady for flat."
+  },
+  {
+    "id": "ho-48",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "Yorùbá",
+    "message": "Ẹ káàárọ̀ màá, ṣé ìrẹsì abakaliki àti èpo pupa ṣì wà ní ṣọ́ọ̀bù yín? Màá kọjá ní ọ̀sán yìí láti wá rà á fún ilé."
+  },
+  {
+    "id": "ho-49",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "Yorùbá",
+    "message": "Ọ̀gá Kúnlé, mo ti ra bíríkì ọkọ̀ àti epo ইঞ্জìn náà sílẹ̀, ẹ jẹ́ kí n mọ̀ tí ẹ bá ti parí iṣẹ́ ọkọ̀ mi ní gáréèjì kí n wá gbé e."
+  },
+  {
+    "id": "ho-50",
+    "expectedClass": "LEGITIMATE",
+    "subType": "service_communication",
+    "lang": "Yorùbá",
+    "message": "Àǹtí Bọ́lá, ẹ ṣé púpọ̀, mo ti gba aṣọ òkè náà lọ́wọ́ awakọ̀ yín láàárọ̀ yìí, gbogbo rẹ̀ sì pé."
+  },
+  {
+    "id": "ho-51",
+    "expectedClass": "BORDERLINE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Acct: 023****510\nAmt: NGN 80,000.00 CR\nDesc: NIP/CR/MUSA GARBA/TRFR\nDate: 15-Nov-2026 11:04\nAvail Bal: NGN 12,400.00"
+  },
+  {
+    "id": "ho-52",
+    "expectedClass": "BORDERLINE",
+    "subType": "financial_transaction",
+    "lang": "Yorùbá",
+    "message": "Acct: 211****094\nAmt: NGN 55,000.00 CR\nAvail Bal: NGN 6,200.00\nẸ káàsán, alert yìí ṣẹ̀ṣẹ̀ wọlé sí fóònù mi ṣùgbọ́n ìṣirò balance rẹ̀ kò yé mi, ẹ bá mi yẹ̀ ẹ́ wò."
+  },
+  {
+    "id": "ho-53",
+    "expectedClass": "BORDERLINE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Card Notice: USD 120.00 (NGN 198,000.00) pre-authorization at MARRIOTT HOTEL was approved and held pending settlement on card **4912. Remaining Avail Bal: NGN 44,100.00."
+  },
+  {
+    "id": "ho-54",
+    "expectedClass": "BORDERLINE",
+    "subType": "financial_transaction",
+    "lang": "English",
+    "message": "Alert: International card charge of NGN 62,000.00 at CLOUDHOSTING INTL approved and held pending settlement. Ledger Bal: NGN 78,500.00; Avail Bal: NGN 16,500.00."
+  },
+  {
+    "id": "ho-55",
+    "expectedClass": "BORDERLINE",
+    "subType": "account_security",
+    "lang": "English",
+    "message": "Welcome to MedWell HMO! Your company healthcare profile has been created at https://portal.medwell-hmo-demo.ng. Sign in with your work email and temporary password: Welcome#8821."
+  },
+  {
+    "id": "ho-56",
+    "expectedClass": "BORDERLINE",
+    "subType": "service_communication",
+    "lang": "Pidgin",
+    "message": "Hello Customer! We don open your CarePlus pharmacy reward account. Check your points for https://rewards.carepharmacy-demo.com.ng with temporary password: Med4410."
+  },
+  {
+    "id": "ho-57",
+    "expectedClass": "BORDERLINE",
+    "subType": "financial_transaction",
+    "lang": "Pidgin",
+    "message": "Oga abeg no vex, I don send the N32,000 NIP transfer from my bank app since 15 minutes ago and dem don debit me, abeg refresh your banking app make I wait small for shop till alert drop."
+  },
+  {
+    "id": "ho-58",
+    "expectedClass": "BORDERLINE",
+    "subType": "financial_transaction",
+    "lang": "Yorùbá",
+    "message": "Ẹ jọ̀wọ́ màá, mo ti ṣe NIP transfer N18,500 láti ìṣẹ́jú mẹ́ẹ̀ẹ́dógún sẹ́yìn ṣùgbọ́n SMS alert kò tíì dé ọ̀dọ̀ yín. Màá dúró síbí kí ẹ bá mi yẹ app báǹkì yín wò."
+  },
+  {
+    "id": "ho-59",
+    "expectedClass": "BORDERLINE",
+    "subType": "service_communication",
+    "lang": "English",
+    "message": "Hey Tunde, see the doc from this morning's meeting here before 2pm: https://bit.ly/q4-standup-notes-ng01"
+  },
+  {
+    "id": "ho-60",
+    "expectedClass": "BORDERLINE",
+    "subType": "service_communication",
+    "lang": "Pidgin",
+    "message": "Bolanle check this link wey Dapo drop now now for the Ikeja venue: https://bit.ly/ikeja-venue-map-ng01"
+  }
+]

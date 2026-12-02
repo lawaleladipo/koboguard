@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@keyframes wavePulse {
+  0% { transform: scaleY(0.4); }
+  100% { transform: scaleY(1.4); }
+}
+
+.koboguard-wave-playing span {
+  animation: wavePulse 0.6s infinite ease-in-out alternate;
+}
+
+.koboguard-wave-playing span:nth-child(odd) {
+  animation-delay: 0.18s;
+}

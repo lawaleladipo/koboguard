@@ -1,0 +1,3212 @@
+{
+  "measuredAtUtc": "2026-11-30T21:35:28.082Z",
+  "sourceDigest": "tree-sha256:554434c45cbf",
+  "datasetUsed": "evidence/round8/post_freeze_blind_70.json (70 synthetic fixtures; treated as development/in-sample set after Round-8 inspection)",
+  "budgetConstantsVerified": {
+    "PER_MODEL_ATTEMPT_TIMEOUT_MS": 4200,
+    "CLOUD_WATERFALL_BUDGET_MS": 8800,
+    "HTTP_ROUTE_SERIALIZATION_MARGIN_MS": 1200,
+    "TARGET_HTTP_CEILING_MS": 10000
+  },
+  "productionInstance3005PrivacyGate": {
+    "launchReady": false,
+    "enforceInRuntime": true,
+    "dpcoSignedOff": false,
+    "privacyMailboxVerified": false,
+    "disputeMailboxVerified": false,
+    "writtenBankFreezeVerified": false,
+    "fundedBackupProvidersConfigured": true,
+    "allOperationalGatesCleared": false,
+    "blockersCount": 3
+  },
+  "sliceA_runtimeLaunchGatedLocalMode": {
+    "description": "70/70 HTTP 200 POST /api/agent requests with KOBOGUARD_ENFORCE_LAUNCH_GATES=true and launchReady=false (cross-border Cloud AI blocked at runtime)",
+    "summary": {
+      "totalRequests": 70,
+      "http200Count": 70,
+      "non200Count": 0,
+      "minMs": 369,
+      "p50Ms": 401,
+      "p90Ms": 3140,
+      "p95Ms": 6124,
+      "p99Ms": 6699,
+      "maxMs": 6699,
+      "exceeded10000MsCount": 0,
+      "exceeded5000MsCount": 5
+    },
+    "rawTimings": [
+      {
+        "id": "pf-01",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 2624,
+        "processingMs": 2535,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 2535
+          }
+        ]
+      },
+      {
+        "id": "pf-02",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 2594,
+        "processingMs": 2483,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 2483
+          }
+        ]
+      },
+      {
+        "id": "pf-03",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 5290,
+        "processingMs": 5176,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 5176
+          }
+        ]
+      },
+      {
+        "id": "pf-04",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 2442,
+        "processingMs": 2327,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 2327
+          }
+        ]
+      },
+      {
+        "id": "pf-05",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 6539,
+        "processingMs": 6527,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 6527
+          }
+        ]
+      },
+      {
+        "id": "pf-06",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 6124,
+        "processingMs": 6085,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 6085
+          }
+        ]
+      },
+      {
+        "id": "pf-07",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 6366,
+        "processingMs": 6356,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 6356
+          }
+        ]
+      },
+      {
+        "id": "pf-08",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 6699,
+        "processingMs": 6686,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 6686
+          }
+        ]
+      },
+      {
+        "id": "pf-09",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 379,
+        "processingMs": 364,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 364
+          }
+        ]
+      },
+      {
+        "id": "pf-10",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 387,
+        "processingMs": 365,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 365
+          }
+        ]
+      },
+      {
+        "id": "pf-11",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 399,
+        "processingMs": 142,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 142
+          }
+        ]
+      },
+      {
+        "id": "pf-12",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 381,
+        "processingMs": 365,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 365
+          }
+        ]
+      },
+      {
+        "id": "pf-13",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 1472,
+        "processingMs": 1461,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 1461
+          }
+        ]
+      },
+      {
+        "id": "pf-14",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 1444,
+        "processingMs": 1427,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 1427
+          }
+        ]
+      },
+      {
+        "id": "pf-15",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 2388,
+        "processingMs": 2374,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 2374
+          }
+        ]
+      },
+      {
+        "id": "pf-16",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 4291,
+        "processingMs": 4266,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 4266
+          }
+        ]
+      },
+      {
+        "id": "pf-17",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 1385,
+        "processingMs": 1250,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 1250
+          }
+        ]
+      },
+      {
+        "id": "pf-18",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 3142,
+        "processingMs": 3127,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 3127
+          }
+        ]
+      },
+      {
+        "id": "pf-19",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 379,
+        "processingMs": 366,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 366
+          }
+        ]
+      },
+      {
+        "id": "pf-20",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 394,
+        "processingMs": 379,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 379
+          }
+        ]
+      },
+      {
+        "id": "pf-21",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 3137,
+        "processingMs": 3126,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 3126
+          }
+        ]
+      },
+      {
+        "id": "pf-22",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 399,
+        "processingMs": 139,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 139
+          }
+        ]
+      },
+      {
+        "id": "pf-23",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 3140,
+        "processingMs": 3129,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 3129
+          }
+        ]
+      },
+      {
+        "id": "pf-24",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 427,
+        "processingMs": 413,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 413
+          }
+        ]
+      },
+      {
+        "id": "pf-25",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 388,
+        "processingMs": 123,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 123
+          }
+        ]
+      },
+      {
+        "id": "pf-26",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 403,
+        "processingMs": 260,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 260
+          }
+        ]
+      },
+      {
+        "id": "pf-27",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 381,
+        "processingMs": 247,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 247
+          }
+        ]
+      },
+      {
+        "id": "pf-28",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 382,
+        "processingMs": 248,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 248
+          }
+        ]
+      },
+      {
+        "id": "pf-29",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 410,
+        "processingMs": 159,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 159
+          }
+        ]
+      },
+      {
+        "id": "pf-30",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 380,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-31",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 379,
+        "processingMs": 370,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 370
+          }
+        ]
+      },
+      {
+        "id": "pf-32",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 369,
+        "processingMs": 122,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-33",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 381,
+        "processingMs": 124,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 124
+          }
+        ]
+      },
+      {
+        "id": "pf-34",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 378,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-35",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 378,
+        "processingMs": 123,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 123
+          }
+        ]
+      },
+      {
+        "id": "pf-36",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 382,
+        "processingMs": 126,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 126
+          }
+        ]
+      },
+      {
+        "id": "pf-37",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 382,
+        "processingMs": 124,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 124
+          }
+        ]
+      },
+      {
+        "id": "pf-38",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 381,
+        "processingMs": 121,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 121
+          }
+        ]
+      },
+      {
+        "id": "pf-39",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 393,
+        "processingMs": 246,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 246
+          }
+        ]
+      },
+      {
+        "id": "pf-40",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 401,
+        "processingMs": 132,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 132
+          }
+        ]
+      },
+      {
+        "id": "pf-41",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 377,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-42",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 416,
+        "processingMs": 126,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 126
+          }
+        ]
+      },
+      {
+        "id": "pf-43",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 404,
+        "processingMs": 128,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 128
+          }
+        ]
+      },
+      {
+        "id": "pf-44",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 387,
+        "processingMs": 135,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 135
+          }
+        ]
+      },
+      {
+        "id": "pf-45",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 376,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-46",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 395,
+        "processingMs": 127,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 127
+          }
+        ]
+      },
+      {
+        "id": "pf-47",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 380,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-48",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 381,
+        "processingMs": 128,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 128
+          }
+        ]
+      },
+      {
+        "id": "pf-49",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 375,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-50",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 387,
+        "processingMs": 123,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 123
+          }
+        ]
+      },
+      {
+        "id": "pf-51",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 386,
+        "processingMs": 374,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 374
+          }
+        ]
+      },
+      {
+        "id": "pf-52",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 375,
+        "processingMs": 243,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 243
+          }
+        ]
+      },
+      {
+        "id": "pf-53",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 428,
+        "processingMs": 124,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 124
+          }
+        ]
+      },
+      {
+        "id": "pf-54",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 375,
+        "processingMs": 241,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 241
+          }
+        ]
+      },
+      {
+        "id": "pf-55",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 375,
+        "processingMs": 245,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 245
+          }
+        ]
+      },
+      {
+        "id": "pf-56",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 418,
+        "processingMs": 405,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 405
+          }
+        ]
+      },
+      {
+        "id": "pf-57",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 419,
+        "processingMs": 290,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 290
+          }
+        ]
+      },
+      {
+        "id": "pf-58",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 589,
+        "processingMs": 171,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 171
+          }
+        ]
+      },
+      {
+        "id": "pf-59",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 593,
+        "processingMs": 580,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 580
+          }
+        ]
+      },
+      {
+        "id": "pf-60",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 577,
+        "processingMs": 308,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 308
+          }
+        ]
+      },
+      {
+        "id": "pf-61",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 456,
+        "processingMs": 442,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 442
+          }
+        ]
+      },
+      {
+        "id": "pf-62",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 533,
+        "processingMs": 347,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 347
+          }
+        ]
+      },
+      {
+        "id": "pf-63",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 531,
+        "processingMs": 519,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 519
+          }
+        ]
+      },
+      {
+        "id": "pf-64",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 415,
+        "processingMs": 122,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-65",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 401,
+        "processingMs": 124,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 124
+          }
+        ]
+      },
+      {
+        "id": "pf-66",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 414,
+        "processingMs": 393,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 393
+          }
+        ]
+      },
+      {
+        "id": "pf-67",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 393,
+        "processingMs": 132,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 132
+          }
+        ]
+      },
+      {
+        "id": "pf-68",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 398,
+        "processingMs": 122,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 122
+          }
+        ]
+      },
+      {
+        "id": "pf-69",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 401,
+        "processingMs": 386,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 386
+          }
+        ]
+      },
+      {
+        "id": "pf-70",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 451,
+        "processingMs": 131,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": true,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "local_only_ndpa_privacy_shield",
+        "waterfallAttempts": [
+          {
+            "tier": "local_shield",
+            "model": "local_only_ndpa_privacy_shield",
+            "status": "ok",
+            "latencyMs": 131
+          }
+        ]
+      }
+    ]
+  },
+  "sliceB_cloudWaterfallWithFundedFailover": {
+    "description": "70/70 HTTP 200 POST /api/agent requests on ephemeral localhost :3009 (synthetic fixtures only, terminated immediately after run) exercising 3 Cloud AI Tiers (Gemini -> funded OpenRouter -> funded Groq) + Local Fallback under the 8,800ms Cloud budget",
+    "summary": {
+      "totalRequests": 70,
+      "http200Count": 70,
+      "non200Count": 0,
+      "minMs": 5718,
+      "p50Ms": 7307,
+      "p90Ms": 8818,
+      "p95Ms": 8866,
+      "p99Ms": 8934,
+      "maxMs": 8934,
+      "exceeded10000MsCount": 0,
+      "exceeded5000MsCount": 70
+    },
+    "inSampleDiagnosticCounts": {
+      "scamTotal": 25,
+      "scamCaughtCount": 21,
+      "benignTotal": 25,
+      "benignFalseAlarmCount": 8,
+      "cloudCompletedCount": 56,
+      "cloudFallbackToLocalCount": 14
+    },
+    "rawTimings": [
+      {
+        "id": "pf-01",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8919,
+        "processingMs": 8804,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 2066
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8804
+          }
+        ]
+      },
+      {
+        "id": "pf-02",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8934,
+        "processingMs": 8806,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 2110
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8806
+          }
+        ]
+      },
+      {
+        "id": "pf-03",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8098,
+        "processingMs": 7956,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 7956
+          }
+        ]
+      },
+      {
+        "id": "pf-04",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8119,
+        "processingMs": 8103,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1773
+          }
+        ]
+      },
+      {
+        "id": "pf-05",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8873,
+        "processingMs": 8856,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 2048
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8856
+          }
+        ]
+      },
+      {
+        "id": "pf-06",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8866,
+        "processingMs": 8856,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 2658
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8856
+          }
+        ]
+      },
+      {
+        "id": "pf-07",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8824,
+        "processingMs": 8804,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 2339
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8804
+          }
+        ]
+      },
+      {
+        "id": "pf-08",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8403,
+        "processingMs": 8381,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2738
+          }
+        ]
+      },
+      {
+        "id": "pf-09",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7262,
+        "processingMs": 7249,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2665
+          }
+        ]
+      },
+      {
+        "id": "pf-10",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7176,
+        "processingMs": 7161,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2041
+          }
+        ]
+      },
+      {
+        "id": "pf-11",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 6684,
+        "processingMs": 6671,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1811
+          }
+        ]
+      },
+      {
+        "id": "pf-12",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 6459,
+        "processingMs": 6452,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1883
+          }
+        ]
+      },
+      {
+        "id": "pf-13",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7418,
+        "processingMs": 7402,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2307
+          }
+        ]
+      },
+      {
+        "id": "pf-14",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7487,
+        "processingMs": 7477,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2848
+          }
+        ]
+      },
+      {
+        "id": "pf-15",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7034,
+        "processingMs": 7023,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2405
+          }
+        ]
+      },
+      {
+        "id": "pf-16",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8826,
+        "processingMs": 8805,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 1755
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8805
+          }
+        ]
+      },
+      {
+        "id": "pf-17",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8678,
+        "processingMs": 8663,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4204
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8663
+          }
+        ]
+      },
+      {
+        "id": "pf-18",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8769,
+        "processingMs": 8758,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2377
+          }
+        ]
+      },
+      {
+        "id": "pf-19",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7705,
+        "processingMs": 7689,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2582
+          }
+        ]
+      },
+      {
+        "id": "pf-20",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8818,
+        "processingMs": 8804,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4077
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8804
+          }
+        ]
+      },
+      {
+        "id": "pf-21",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8815,
+        "processingMs": 8803,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 2911
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8803
+          }
+        ]
+      },
+      {
+        "id": "pf-22",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8819,
+        "processingMs": 8804,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4157
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8804
+          }
+        ]
+      },
+      {
+        "id": "pf-23",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8816,
+        "processingMs": 8802,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 3186
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8802
+          }
+        ]
+      },
+      {
+        "id": "pf-24",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 8425,
+        "processingMs": 8415,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3859
+          }
+        ]
+      },
+      {
+        "id": "pf-25",
+        "expectedClass": "SCAM",
+        "httpStatus": 200,
+        "wallMs": 7623,
+        "processingMs": 7617,
+        "verdict": "GUIDANCE",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel+model_guardrail",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2797
+          }
+        ]
+      },
+      {
+        "id": "pf-26",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6061,
+        "processingMs": 6048,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1585
+          }
+        ]
+      },
+      {
+        "id": "pf-27",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 5789,
+        "processingMs": 5780,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1319
+          }
+        ]
+      },
+      {
+        "id": "pf-28",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7225,
+        "processingMs": 7213,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2255
+          }
+        ]
+      },
+      {
+        "id": "pf-29",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6891,
+        "processingMs": 6880,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2061
+          }
+        ]
+      },
+      {
+        "id": "pf-30",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6050,
+        "processingMs": 6036,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1577
+          }
+        ]
+      },
+      {
+        "id": "pf-31",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7307,
+        "processingMs": 7295,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4200
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2332
+          }
+        ]
+      },
+      {
+        "id": "pf-32",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6627,
+        "processingMs": 6613,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2251
+          }
+        ]
+      },
+      {
+        "id": "pf-33",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6434,
+        "processingMs": 6423,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2094
+          }
+        ]
+      },
+      {
+        "id": "pf-34",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6620,
+        "processingMs": 6609,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1937
+          }
+        ]
+      },
+      {
+        "id": "pf-35",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6500,
+        "processingMs": 6491,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1944
+          }
+        ]
+      },
+      {
+        "id": "pf-36",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6380,
+        "processingMs": 6364,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4200
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1873
+          }
+        ]
+      },
+      {
+        "id": "pf-37",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7814,
+        "processingMs": 7797,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3146
+          }
+        ]
+      },
+      {
+        "id": "pf-38",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7944,
+        "processingMs": 7925,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4200
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3328
+          }
+        ]
+      },
+      {
+        "id": "pf-39",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7805,
+        "processingMs": 7794,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3085
+          }
+        ]
+      },
+      {
+        "id": "pf-40",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7351,
+        "processingMs": 7334,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1623
+          }
+        ]
+      },
+      {
+        "id": "pf-41",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 8234,
+        "processingMs": 8221,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2510
+          }
+        ]
+      },
+      {
+        "id": "pf-42",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7242,
+        "processingMs": 7231,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1570
+          }
+        ]
+      },
+      {
+        "id": "pf-43",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6736,
+        "processingMs": 6722,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2039
+          }
+        ]
+      },
+      {
+        "id": "pf-44",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6127,
+        "processingMs": 6113,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1502
+          }
+        ]
+      },
+      {
+        "id": "pf-45",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6262,
+        "processingMs": 6252,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1921
+          }
+        ]
+      },
+      {
+        "id": "pf-46",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7015,
+        "processingMs": 6998,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2005
+          }
+        ]
+      },
+      {
+        "id": "pf-47",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7044,
+        "processingMs": 7031,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4204
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2572
+          }
+        ]
+      },
+      {
+        "id": "pf-48",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 6701,
+        "processingMs": 6686,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2353
+          }
+        ]
+      },
+      {
+        "id": "pf-49",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 8043,
+        "processingMs": 8030,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3023
+          }
+        ]
+      },
+      {
+        "id": "pf-50",
+        "expectedClass": "LEGITIMATE",
+        "httpStatus": 200,
+        "wallMs": 7382,
+        "processingMs": 7373,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2933
+          }
+        ]
+      },
+      {
+        "id": "pf-51",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 7259,
+        "processingMs": 7239,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2653
+          }
+        ]
+      },
+      {
+        "id": "pf-52",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 7045,
+        "processingMs": 7027,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2080
+          }
+        ]
+      },
+      {
+        "id": "pf-53",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6771,
+        "processingMs": 6759,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1922
+          }
+        ]
+      },
+      {
+        "id": "pf-54",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6626,
+        "processingMs": 6612,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4200
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1756
+          }
+        ]
+      },
+      {
+        "id": "pf-55",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 7766,
+        "processingMs": 7748,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2981
+          }
+        ]
+      },
+      {
+        "id": "pf-56",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 8817,
+        "processingMs": 8804,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4200
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4083
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8804
+          }
+        ]
+      },
+      {
+        "id": "pf-57",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 7554,
+        "processingMs": 7543,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4200
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3092
+          }
+        ]
+      },
+      {
+        "id": "pf-58",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6400,
+        "processingMs": 6387,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1696
+          }
+        ]
+      },
+      {
+        "id": "pf-59",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6776,
+        "processingMs": 6765,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2010
+          }
+        ]
+      },
+      {
+        "id": "pf-60",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6494,
+        "processingMs": 6481,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2145
+          }
+        ]
+      },
+      {
+        "id": "pf-61",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6928,
+        "processingMs": 6911,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2035
+          }
+        ]
+      },
+      {
+        "id": "pf-62",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6980,
+        "processingMs": 6962,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2521
+          }
+        ]
+      },
+      {
+        "id": "pf-63",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 7248,
+        "processingMs": 7233,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2788
+          }
+        ]
+      },
+      {
+        "id": "pf-64",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 6192,
+        "processingMs": 6175,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1518
+          }
+        ]
+      },
+      {
+        "id": "pf-65",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 5718,
+        "processingMs": 5706,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4203
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 1383
+          }
+        ]
+      },
+      {
+        "id": "pf-66",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 8652,
+        "processingMs": 8640,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": true,
+        "engineSource": "live_internet_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "local_shield",
+            "model": "live_internet_intel",
+            "status": "ok",
+            "latencyMs": 8640
+          }
+        ]
+      },
+      {
+        "id": "pf-67",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 8803,
+        "processingMs": 8788,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 4115
+          }
+        ]
+      },
+      {
+        "id": "pf-68",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 8785,
+        "processingMs": 8775,
+        "verdict": "SUSPICIOUS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 4163
+          }
+        ]
+      },
+      {
+        "id": "pf-69",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 8334,
+        "processingMs": 8319,
+        "verdict": "SCAM_DETECTED",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4201
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 3868
+          }
+        ]
+      },
+      {
+        "id": "pf-70",
+        "expectedClass": "BORDERLINE",
+        "httpStatus": 200,
+        "wallMs": 7486,
+        "processingMs": 7473,
+        "verdict": "NO_RED_FLAGS",
+        "localOnlyMode": false,
+        "cloudAiFallbackUsed": false,
+        "engineSource": "openrouter:google/gemini-2.5-flash-lite+live_web_intel",
+        "waterfallAttempts": [
+          {
+            "tier": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "failed",
+            "latencyMs": 4202
+          },
+          {
+            "tier": "openrouter",
+            "model": "google/gemini-2.5-flash-lite",
+            "status": "ok",
+            "latencyMs": 2702
+          }
+        ]
+      }
+    ]
+  }
+}

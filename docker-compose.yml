@@ -1,0 +1,62 @@
+# KòbòGuard Production-Hardened Compose Stack (@AskYoshik "Docker in 5 Pages")
+# Run: docker compose up -d --build
+services:
+  koboguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Public values compiled into the page at build time (see Dockerfile / .env.example)
+      args:
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME: ${NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME:-}
+        NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS: ${NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS:-}
+        NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL: ${NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL:-}
+        NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT: ${NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT:-}
+    # Deploy a CI-built image by commit SHA (rollback = previous SHA); see docs/deploy.md.
+    # Locally `docker compose up -d --build` still builds and tags it :local.
+    image: ${KOBOGUARD_IMAGE:-koboguard-ai}:${KOBOGUARD_IMAGE_TAG:-local}
+    container_name: koboguard-ai
+    restart: unless-stopped
+    stop_grace_period: 10s
+    # Inject runtime secrets from gitignored .env.local (never baked into OCI layers)
+    env_file:
+      - path: .env.local
+        required: false
+    # Bind published port strictly to localhost so Linux UFW rules cannot be bypassed
+    ports:
+      - "127.0.0.1:3005:3005"
+    # Harden root filesystem: read-only OverlayFS + RAM tmpfs scratch + named volume for durable CTI state
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /run/secrets:size=16m,mode=0700
+    volumes:
+      - koboguard-cti-data:/var/lib/koboguard
+    # Drop all Linux kernel capabilities & block privilege escalation
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Cgroup CPU & memory caps prevent noisy leaks from triggering host OOM killer
+    # One OCR worker (~150MB) + Node + caches: 512m risked OOM under concurrent screenshot checks.
+    mem_limit: 1536m
+    cpus: 1.0
+    networks:
+      - koboguard-net
+    # Cap & rotate JSON container stdout/stderr logs so root disk inodes never fill
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+# Apply host kernel SSRF/IMDS egress rules before exposing: sudo sh scripts/egress-firewall.sh br-koboguard
+networks:
+  koboguard-net:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-koboguard
+
+volumes:
+  koboguard-cti-data:
+    driver: local
