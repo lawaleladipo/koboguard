@@ -53,11 +53,13 @@ echo "    UFW active (inbound locked to OpenSSH; app binds 127.0.0.1:3005 only).
 echo "==> [3/7] Ensuring Docker Engine, Compose v2, and cloudflared are installed..."
 if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
   install -m 0755 -d /etc/apt/keyrings
-  curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+  DISTRO_ID="$(. /etc/os-release && echo "${ID}")"
+  if [ "${DISTRO_ID}" != "debian" ]; then DISTRO_ID="ubuntu"; fi
+  curl -fsSL "https://download.docker.com/linux/${DISTRO_ID}/gpg" | gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
   chmod a+r /etc/apt/keyrings/docker.gpg
   ARCH="$(dpkg --print-architecture)"
   CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
-  echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu ${CODENAME} stable" \
+  echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/${DISTRO_ID} ${CODENAME} stable" \
     > /etc/apt/sources.list.d/docker.list
   apt-get update -qq
   apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null
@@ -129,16 +131,29 @@ if [ "${#MISSING_KEYS[@]}" -gt 0 ]; then
   exit 1
 fi
 
-echo "==> [5/7] Pulling and starting single KòbòGuard container..."
+echo "==> [5/7] Pulling (or building for native arch) and starting single KòbòGuard container..."
 cd "${APP_DIR}"
+export NEXT_PUBLIC_TURNSTILE_SITE_KEY="$(get_env_val NEXT_PUBLIC_TURNSTILE_SITE_KEY)"
+export NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME="$(get_env_val NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME)"
+export NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS="$(get_env_val NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS)"
+export NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL="$(get_env_val NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL)"
+export NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT="$(get_env_val NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT)"
+
 export KOBOGUARD_IMAGE="${KOBOGUARD_IMAGE:-$(get_env_val KOBOGUARD_IMAGE)}"
 export KOBOGUARD_IMAGE="${KOBOGUARD_IMAGE:-ghcr.io/lawaleladipo/koboguard}"
 export KOBOGUARD_IMAGE_TAG="${KOBOGUARD_IMAGE_TAG:-$(get_env_val KOBOGUARD_IMAGE_TAG)}"
 export KOBOGUARD_IMAGE_TAG="${KOBOGUARD_IMAGE_TAG:-main}"
 
-echo "    Image: ${KOBOGUARD_IMAGE}:${KOBOGUARD_IMAGE_TAG}"
-docker compose pull
-docker compose up -d
+HOST_ARCH="$(dpkg --print-architecture)"
+echo "    Target image: ${KOBOGUARD_IMAGE}:${KOBOGUARD_IMAGE_TAG} (linux/${HOST_ARCH})"
+if docker pull --platform "linux/${HOST_ARCH}" "${KOBOGUARD_IMAGE}:${KOBOGUARD_IMAGE_TAG}" 2>/dev/null; then
+  docker compose up -d
+else
+  echo "    No prebuilt linux/${HOST_ARCH} manifest in registry; building hardened image locally..."
+  export KOBOGUARD_IMAGE="koboguard-ai"
+  export KOBOGUARD_IMAGE_TAG="local"
+  DOCKER_BUILDKIT=1 docker compose up -d --build
+fi
 
 echo "==> [6/7] Applying & persisting DOCKER-USER SSRF/IMDS egress firewall on br-koboguard..."
 sh "${APP_DIR}/scripts/egress-firewall.sh" br-koboguard
