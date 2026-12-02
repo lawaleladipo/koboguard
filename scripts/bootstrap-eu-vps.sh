@@ -214,9 +214,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:3005
+Environment="SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --protocol http2 --edge-ip-version 4 --url http://127.0.0.1:3005
 Restart=always
-RestartSec=5
+RestartSec=65
 
 [Install]
 WantedBy=multi-user.target
