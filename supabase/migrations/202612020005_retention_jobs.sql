@@ -13,7 +13,7 @@ SELECT cron.schedule(
 );
 
 -- Keyed-hash indicator records: 30 days since last seen, except analyst-verified ones
--- ("until reviewed again" — demotion needs two analysts, see lib/ctiStore.ts).
+-- ("until reviewed again" - demotion needs two analysts, see lib/ctiStore.ts).
 SELECT cron.schedule(
   'koboguard-retention-cti-indicators',
   '20 3 * * *',

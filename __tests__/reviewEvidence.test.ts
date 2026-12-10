@@ -535,7 +535,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
   });
 
   it("exercises active Link X-Ray against a real local HTTP redirector, blocks AAAA-only private IPv6 rebinding, enforces static USSD allowlist, and ignores forged CF-Connecting-IP", async () => {
-    // 1. AAAA-only host resolving solely to private IPv6 (`fd12:3456:789a::1` & `fe80::1`) — no A record!
+    // 1. AAAA-only host resolving solely to private IPv6 (`fd12:3456:789a::1` & `fe80::1`), no A record!
     const spyV4Empty = vi.spyOn(dns, "resolve4").mockResolvedValueOnce([] as never);
     const spyV6Private = vi
       .spyOn(dns, "resolve6")
@@ -738,7 +738,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
     expect(triage.extracted_iocs.phone_numbers).toContain("08091234567");
     expect(triage.basic_check_only).toBe(true);
 
-    // Benign check in local-only mode: a basic check never reassures — it says it couldn't fully check
+    // Benign check in local-only mode: a basic check never reassures, it says it couldn't fully check
     // (lib/checkIncomplete.ts), and doesn't suggest retrying since cloud AI was deliberately not used.
     const benignBasic = await runKoboGuardAgent({
       message: "Acct: 004****119 Amt: NGN 25,000.00 CR Desc: POS SETTLEMENT Avail Bal: NGN 142,800.00",
@@ -985,7 +985,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
     expect(opayCards[0].isGuessedFromMobile).toBe(true);
     expect(opayCards[0].possibleAccountNumber).toBe("7018447376");
     expect(opayCards[0].verificationState).toBe("format_only_unverified");
-    expect(opayCards[0].badgeLabel).toBe("Format only — check digit not verified");
+    expect(opayCards[0].badgeLabel).toBe("Format check only. The check digit is not verified.");
     expect(opayCards[0].primaryInstruction).toBe(
       "Confirm the account name in your bank app before paying."
     );
@@ -997,7 +997,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
     const bare10 = inspectBankAccountsInText("0000014579");
     expect(bare10).toHaveLength(1);
     expect(bare10[0].verificationState).toBe("format_only_unverified");
-    expect(bare10[0].badgeLabel).toBe("Format only — check digit not verified");
+    expect(bare10[0].badgeLabel).toBe("Format check only. The check digit is not verified.");
 
     // 3. 10 digits WITH a named commercial bank -> check_digit_verified vs check_digit_failed
     const validFbn = inspectBankAccountsInText("pay to FirstBank 0000014579");
@@ -1075,7 +1075,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
         message: "Acct: 012****891 Amt: NGN 15,000.00 CR Avail Bal: NGN 120,000.00",
         localOnlyPrivacyMode: false,
       });
-      // All cloud tiers down: never "no red flags" — say we couldn't fully check, and to retry.
+      // All cloud tiers down: never "no red flags", say we couldn't fully check, and to retry.
       expect(fallbackRes.verdict).toBe("CHECK_INCOMPLETE");
       expect(fallbackRes.cloud_ai_fallback_used).toBe(true);
       expect(fallbackRes.headline).toContain("couldn't fully check");
@@ -1211,7 +1211,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       mode: "PHISHING_TRIAGE",
       verdict: "SUSPICIOUS",
       confidenceScore: 76,
-      headline: "SUSPICIOUS — Check recipient account name before paying",
+      headline: "SUSPICIOUS. Check recipient account name before paying",
       combinedEvidenceText: "pay to opay 07018447376",
       iocs: {
         urls: [],
@@ -1262,7 +1262,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       ],
     });
     expect(gmailRes.email_forensics?.[0]?.riskLevel).toMatch(/^(HIGH|CRITICAL)$/);
-    expect(gmailRes.verdict).toBe("SCAM_DETECTED"); // Reconciled — NEVER "SUSPICIOUS" when email tag is HIGH/CRITICAL!
+    expect(gmailRes.verdict).toBe("SCAM_DETECTED"); // Reconciled. NEVER "SUSPICIOUS" when email tag is HIGH/CRITICAL!
     expect(gmailRes.email_forensics?.[0]?.maskedFromAddress).toBe("ab***51@gmail.com");
 
     // Also test post-generation sensor when LLM tries to emit SUSPICIOUS + contradictory "no malicious links" + "digital signature" + personal name
@@ -1270,7 +1270,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       mode: "PHISHING_TRIAGE",
       verdict: "SUSPICIOUS",
       confidenceScore: 74,
-      headline: "SUSPICIOUS — Email from Abaniwonda Titilayo abaniwondatitilayo51@gmail.com",
+      headline: "SUSPICIOUS. Email from Abaniwonda Titilayo abaniwondatitilayo51@gmail.com",
       plainLanguageBullets: [
         "Shown sender Abaniwonda Titilayo abaniwondatitilayo51@gmail.com claims bank compliance.",
         "There is a mismatch between the sender's address and the digital signature.",
@@ -1376,7 +1376,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       cloud_ai_fallback_used: true,
     });
     expect(fallbackMd).toContain(
-      "Cloud AI was not used for this check — showing a local basic check instead."
+      "Cloud AI was not used for this check. Showing a local basic check instead."
     );
 
     // 7. Phone & Account Lookup Anti-Oracle Rate Limit (`10 / 10 min` per client) + Device Uniformity + Softened NIBSS Note
@@ -1499,7 +1499,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       const rawStreamRes = await agentStreamRoutePost(rawStreamReq);
       expect(rawStreamRes.status).toBe(403);
 
-      // 2c. POST /api/tts WITHOUT cloudAiConsentConfirmed (even when caseId was registered with allowCloudTts=true!)
+      // 2c. POST /api/tts accepts { caseId, language } ONLY and rejects extra fields such as text or cloudAiConsentConfirmed
       const consentedCaseId = "kg-r8consentcheck";
       const sampleRes = await runKoboGuardAgent({
         message: "pay to opay 07018447376",
@@ -1507,24 +1507,19 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       });
       registerCaseSpokenSummaries(consentedCaseId, sampleRes.localized, true);
 
-      const unconsentedTtsReq = new NextRequest("http://127.0.0.1:3005/api/tts", {
+      const extraFieldTtsReq = new NextRequest("http://127.0.0.1:3005/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           caseId: consentedCaseId,
           language: "English",
-          // Notice: cloudAiConsentConfirmed omitted!
+          cloudAiConsentConfirmed: true,
         }),
       });
-      const unconsentedTtsRes = await ttsRoutePost(unconsentedTtsReq);
-      const unconsentedTtsJson = (await unconsentedTtsRes.json()) as {
-        provider?: string;
-        audioBase64?: string | null;
-      };
-      expect(unconsentedTtsJson.provider).toBe("browser_speech_fallback");
-      expect(unconsentedTtsJson.audioBase64).toBeNull();
+      const extraFieldTtsRes = await ttsRoutePost(extraFieldTtsReq);
+      expect(extraFieldTtsRes.status).toBe(422);
 
-      // 2d. POST /api/tts WITH cloudAiConsentConfirmed:true on a caseId registered with allowCloudTts=false STILL blocks external TTS!
+      // 2d. POST /api/tts with { caseId, language } on a caseId registered with allowCloudTts=false returns browser_speech_fallback with zero external calls
       const nonCloudCaseId = "kg-noncloudtts";
       registerCaseSpokenSummaries(nonCloudCaseId, sampleRes.localized, false);
       const localCaseTtsReq = new NextRequest("http://127.0.0.1:3005/api/tts", {
@@ -1533,7 +1528,6 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
         body: JSON.stringify({
           caseId: nonCloudCaseId,
           language: "English",
-          cloudAiConsentConfirmed: true,
         }),
       });
       const localCaseTtsRes = await ttsRoutePost(localCaseTtsReq);
@@ -1915,8 +1909,9 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       expect(pageTsx).not.toMatch(/Build:\s*\{/);
       expect(pageTsx).toContain("about half (56%, 14 of 25) of scams");
       expect(pageTsx).toContain("in-sample test set");
+      expect(pageTsx).not.toContain("Cloud AI protection:");
+      expect(pageTsx).not.toContain("Review Cloud AI notice");
       for (const proc of ["Google", "OpenRouter", "Groq", "Cloudflare", "Upstash", "Supabase"]) {
-        expect(pageTsx).toContain(proc);
         expect(privacyTsx).toContain(proc);
         expect(dpiaMd).toContain(proc);
       }

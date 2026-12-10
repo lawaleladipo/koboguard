@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * KòbòGuard — End-to-End OpenRouter Quickstart & Fallback Verification (`@openrouter/sdk`)
+ * KòbòGuard. End-to-End OpenRouter Quickstart & Fallback Verification (`@openrouter/sdk`)
  *
  * Usage:
  *   npm run openrouter:test

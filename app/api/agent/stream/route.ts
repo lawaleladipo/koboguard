@@ -27,9 +27,9 @@ const clientSseCounts = new Map<string, number>();
 
 
 /**
- * POST /api/agent/stream — Server-Sent Events (`text/event-stream`) Real-Time Triage Pipeline
- * Implements System Design Part 2 (Page 2/5 — SSE one-way stream for AI replies) &
- * AI Engineering (Page 1/5 & 5/5 — stream progress immediately to minimize perceived TTFT).
+ * POST /api/agent/stream. Server-Sent Events (`text/event-stream`) Real-Time Triage Pipeline
+ * Implements System Design Part 2 (Page 2/5. SSE one-way stream for AI replies) &
+ * AI Engineering (Page 1/5 & 5/5, stream progress immediately to minimize perceived TTFT).
  */
 export async function POST(req: NextRequest) {
   const reqStartMs = Date.now();
@@ -175,7 +175,7 @@ export async function POST(req: NextRequest) {
       try {
         sendSse("stage", {
           step: "accepted",
-          detail: "Request accepted — running input & OWASP LLM01 guardrails...",
+          detail: "Request accepted, running input & OWASP LLM01 guardrails...",
           elapsedMs: 1,
         } satisfies StageStreamEvent);
 

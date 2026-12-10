@@ -1,13 +1,13 @@
 /**
  * Cloudflare Turnstile bot check for public, AI-spending endpoints (docs/LAUNCH_PLAN.md, item 9).
  *
- * Flow (keeps friction low on cheap phones — one challenge per ~30 minutes, not per scan):
+ * Flow (keeps friction low on cheap phones, one challenge per ~30 minutes, not per scan):
  *  1. A request without a valid pass cookie gets 403 `{ human_check_required: true }`.
  *  2. The page runs an invisible Turnstile challenge and retries once with `turnstileToken`.
  *  3. The token is verified server-side; on success a signed pass cookie (`kg_hp`, 30 min, bound to
  *     the client's rate-limit key) is set, so following scans skip the challenge.
  *
- * Enabled only when `TURNSTILE_SECRET_KEY` is set (production boot requires it — see
+ * Enabled only when `TURNSTILE_SECRET_KEY` is set (production boot requires it, see
  * lib/productionConfig.ts). If Cloudflare's verify endpoint is unreachable we let the request
  * through and log it: rate limits and daily quotas still apply, and a scam checker going dark
  * during a Cloudflare incident is the worse failure. An invalid token is always rejected.

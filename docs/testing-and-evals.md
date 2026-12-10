@@ -1,4 +1,4 @@
-# KòbòGuard AI — Testing, Golden Evals & Teaching Sensors
+# KòbòGuard AI. Testing, Golden Evals & Teaching Sensors
 
 ## 1. Sensor Layers ("Guides Before, Sensors After")
 
@@ -9,5 +9,5 @@
 
 ## 2. Turning Production Failures into Permanent Fixes
 
-1. Users flag misclassifications via `👍 Accurate` / `👎 Flag Issue` (`POST /api/feedback`), queuing `👎` cases in `observability.evalFeedback.regressionCandidates`.
+1. Users flag misclassifications via `Accurate` / `Flag Issue` (`POST /api/feedback`), queuing `` cases in `observability.evalFeedback.regressionCandidates`.
 2. Add every confirmed failure as a permanent test case in `GOLDEN_EVAL_CASES` (`lib/evalSuite.ts`) AND, where structural, as a code sensor in `lib/agentHarness.ts` or rule in `AGENTS.md`.

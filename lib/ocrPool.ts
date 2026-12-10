@@ -1,13 +1,13 @@
 /**
  * Shared, bounded OCR (docs/LAUNCH_PLAN.md, item 23).
  *
- * Before: every request created its own tesseract worker (~100–200MB each) and terminated it after,
- * with up to 25 concurrent streams allowed — 3–5 simultaneous screenshot checks could exhaust the
+ * Before: every request created its own tesseract worker (~100-200MB each) and terminated it after,
+ * with up to 25 concurrent streams allowed, 3-5 simultaneous screenshot checks could exhaust the
  * 512MB container. Each cold worker also re-read (or re-downloaded) the 5MB language data.
  *
  * Now: a small pool of long-lived workers (`KOBOGUARD_OCR_WORKERS`, default 1) serves all requests.
  * Extra work waits in a bounded queue (`KOBOGUARD_OCR_MAX_QUEUE`, default 12 frames); beyond that,
- * or after waiting too long, a frame is returned unread (text "") rather than piling up memory —
+ * or after waiting too long, a frame is returned unread (text "") rather than piling up memory , 
  * the check then says it couldn't fully read the screenshot instead of the process dying.
  * A worker that errors or times out is terminated and replaced.
  *

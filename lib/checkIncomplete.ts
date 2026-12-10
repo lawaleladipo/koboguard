@@ -1,15 +1,15 @@
 /**
- * `CHECK_INCOMPLETE` — the verdict for "we could not properly check this".
+ * `CHECK_INCOMPLETE`, the verdict for "we could not properly check this".
  *
  * Why this exists: when every cloud AI tier fails (outage, free-tier 429s, budget cap) or
  * the NDPA launch gates force local-only mode, only a handful of regex rules run. Those rules
- * catch links, `*21*` codes, refund pressure and balance mismatches — but NOT link-free scams
+ * catch links, `*21*` codes, refund pressure and balance mismatches, but NOT link-free scams
  * (fake CBN grants, loan apps, jobs, crypto "double your money", romance). Previously such a
  * message fell through to `NO_RED_FLAGS` ("No obvious red flags"), which a frightened user
  * reads as reassurance. That is the worst failure a scam checker can have.
  *
  * Rule: a basic/fallback check may raise a warning, but it must never reassure. If it finds
- * nothing, the answer is "we couldn't fully check — don't pay yet", not "no red flags".
+ * nothing, the answer is "we couldn't fully check, don't pay yet", not "no red flags".
  *
  * Shared by the server fallback (`lib/koboGuardCore.ts`) and the browser's offline check
  * (`app/page.tsx`) so both say exactly the same thing.
@@ -25,7 +25,7 @@ export interface CheckIncompleteCopy {
 }
 
 export type CheckIncompleteReason =
-  /** Cloud AI was tried and every tier failed — retrying later may work. */
+  /** Cloud AI was tried and every tier failed, retrying later may work. */
   | "cloud_unavailable"
   /** The phone could not reach KòbòGuard's server at all. */
   | "offline"
@@ -52,11 +52,11 @@ export function getCheckIncompleteCopy(
   const retry = RETRY_LINE[lang][reason];
   if (lang === "Pidgin") {
     return {
-      bannerTitle: "WE NO FIT CHECK AM WELL — NO PAY YET",
+      bannerTitle: "WE NO FIT CHECK AM WELL. NO PAY YET",
       headline:
         "We no fit check this message well. No send money, PIN or OTP until you confirm am another way.",
       bullets: [
-        "Na only small basic check we do. Plenty scam — fake grant, loan, job or investment — no go show for basic check.",
+        "Na only small basic check we do. Plenty scam, such as fake grant, loan, job or investment, no go show for basic check.",
         "Say we no see red flag no mean say the message correct.",
         ...(retry ? [retry] : []),
       ],
@@ -65,11 +65,11 @@ export function getCheckIncompleteCopy(
     };
   }
   return {
-    bannerTitle: "COULDN'T FULLY CHECK — DON'T PAY YET",
+    bannerTitle: "COULDN'T FULLY CHECK. DON'T PAY YET",
     headline:
       "We couldn't fully check this message. Don't send money, a PIN or an OTP until you confirm it another way.",
     bullets: [
-      "Only a few basic checks ran. Many scams — fake grants, loans, jobs or investments — don't show up in a basic check.",
+      "Only a few basic checks ran. Many scams, such as fake grants, loans, jobs or investments, don't show up in a basic check.",
       "Not finding a red flag here does not mean the message is genuine.",
       ...(retry ? [retry] : []),
     ],

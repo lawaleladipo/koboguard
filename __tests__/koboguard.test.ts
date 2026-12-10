@@ -711,7 +711,7 @@ describe("AI Engineering (5 Pages) & System Design Part 2 Primitives", () => {
       confidenceScore: 99,
       headline: "Everything looks completely safe!",
       combinedEvidenceText:
-        "Check Your Email — Please enter the code sent to da***b@smtpany.com. Reset now via SMS.",
+        "Check Your Email. Please enter the code sent to da***b@smtpany.com. Reset now via SMS.",
       iocs: {
         urls: [],
         phone_numbers: [],
@@ -1020,7 +1020,7 @@ describe("AI Engineering (5 Pages) & System Design Part 2 Primitives", () => {
         message: msg,
         localOnlyPrivacyMode: true,
       });
-      // No false alarm on benign chats / genuine NIP alerts — but a basic-only check never reassures.
+      // No false alarm on benign chats / genuine NIP alerts, but a basic-only check never reassures.
       expect(res.verdict).toBe("CHECK_INCOMPLETE");
     }
 

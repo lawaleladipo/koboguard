@@ -6,7 +6,7 @@
 # Repository settings needed for the image job (Settings → Secrets and variables → Actions → Variables):
 #   NEXT_PUBLIC_TURNSTILE_SITE_KEY, NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME,
 #   NEXT_PUBLIC_KOBOGUARD_CONTROLLER_ADDRESS, NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL,
-#   NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT   (public values compiled into the page — not secrets)
+#   NEXT_PUBLIC_KOBOGUARD_DPO_CONTACT   (public values compiled into the page - not secrets)
 name: ci
 
 on:

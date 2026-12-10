@@ -489,15 +489,15 @@ function unpackMimeRecursive(
     } else if (pdfActiveFlags.length > 0) {
       riskReason = `PDF attachment (${rawFileName}) contains active risky PDF features: ${pdfActiveFlags.join(", ")}.`;
     } else if (/\.(html?|shtml|xhtml|svg)$/i.test(rawFileName)) {
-      riskReason = `HTML/SVG attachment (${rawFileName}) — commonly used as an offline credential-harvesting login form.`;
+      riskReason = `HTML/SVG attachment (${rawFileName}), commonly used as an offline credential-harvesting login form.`;
     } else if (/\.(iso|img|vhd|vhdx)$/i.test(rawFileName)) {
-      riskReason = `Disk-image attachment (${rawFileName}) — used to bypass Windows Mark-of-the-Web malware warnings.`;
+      riskReason = `Disk-image attachment (${rawFileName}), used to bypass Windows Mark-of-the-Web malware warnings.`;
     } else if (isDang) {
       riskReason = `High-risk executable/script/macro attachment (${rawFileName}).`;
     } else if (isArchive) {
-      riskReason = `Compressed archive attachment (${rawFileName}) — often hides password-protected malware.`;
+      riskReason = `Compressed archive attachment (${rawFileName}), often hides password-protected malware.`;
     } else if (isPdf && extractedUrlsCount > 0) {
-      riskReason = `PDF attachment (${rawFileName}) contains ${extractedUrlsCount} clickable link(s) — verify links below before clicking.`;
+      riskReason = `PDF attachment (${rawFileName}) contains ${extractedUrlsCount} clickable link(s), verify links below before clicking.`;
     }
 
     out.attachments.push({
@@ -607,7 +607,7 @@ async function queryTxtRecordsLive(domain: string): Promise<string[]> {
       return localTxt.map((chunks) => chunks.join(""));
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code ?? "";
-      // Definite negative DNS response (NXDOMAIN / NODATA) — do not re-query DoH!
+      // Definite negative DNS response (NXDOMAIN / NODATA), do not re-query DoH!
       if (code === "ENOTFOUND" || code === "ENODATA" || code === "EREFUSED") {
         return [] as string[];
       }
@@ -854,7 +854,7 @@ export async function analyzeRawEmailMessage(
   if (spf === "fail" || spf === "softfail") {
     riskScore += spf === "fail" ? 35 : 22;
     riskReasons.push(
-      `The email's Authentication-Results / Received-SPF header reported spf=${spf} — sending server IP${originatingIp ? ` (${originatingIp})` : ""} did not match ${fromParsed.domain ?? "the sender domain"}'s SPF record.`
+      `The email's Authentication-Results / Received-SPF header reported spf=${spf}, sending server IP${originatingIp ? ` (${originatingIp})` : ""} did not match ${fromParsed.domain ?? "the sender domain"}'s SPF record.`
     );
     mitre.add("T1566");
   }

@@ -1,11 +1,11 @@
 /**
- * KòbòGuard Runtime Agent Harness (`lib/agentHarness.ts` — Harness Engineering in 5 Pages):
+ * KòbòGuard Runtime Agent Harness (`lib/agentHarness.ts`. Harness Engineering in 5 Pages):
  * - Page 1/5: `Agent = model + harness` (instructions, tools, loop, permissions, checks).
  * - Page 3/5: 3-Tier Permissions Blast Radius (`ALWAYS_ALLOWED` | `ASK_HUMAN_FIRST` | `NEVER`) +
  *             Unskippable Pre/Post Deterministic Hooks + Audit Trail.
- * - Page 4/5: Guides before, Sensors after — deterministic code checks with TEACHING error messages
+ * - Page 4/5: Guides before, Sensors after, deterministic code checks with TEACHING error messages
  *             (`whatFailed` + `howToFix`) so mistakes self-repair before shipping.
- * - Page 5/5: Split the roles (`Builder` vs. independent `Evaluator` sensor — agents grade their own work too kindly).
+ * - Page 5/5: Split the roles (`Builder` vs. independent `Evaluator` sensor, agents grade their own work too kindly).
  */
 
 import type { ActionCard, AgentMode, AgentVerdict } from "@/lib/koboGuardCore";
@@ -46,7 +46,7 @@ export const HARNESS_PERMISSION_MATRIX: ToolPermissionPolicy[] = [
   {
     tool: "dial_ussd_action",
     tier: "ASK_HUMAN_FIRST",
-    rationale: "Opens user phone dialer (`tel:##002#`) — requires explicit human tap to dial.",
+    rationale: "Opens user phone dialer (`tel:##002#`), requires explicit human tap to dial.",
   },
   {
     tool: "whatsapp_warning_broadcast",
@@ -139,16 +139,16 @@ export function classifyActionCardBlastRadius(card: ActionCard): BlastRadiusTier
  */
 const HARNESS_COPY = {
   only21Cancel: {
-    English: "Only if you dialled that *21* code: Cancel Call Forwarding (##002#)",
-    Pidgin: "Only if you don dial that *21* code: Cancel call forwarding (##002#)",
+    English: "Step 1: If you dialled that *21* code, cancel call forwarding",
+    Pidgin: "Step 1: If you don dial that *21* code, cancel call forwarding",
   },
   cancelForwarding: {
-    English: "Cancel Call Forwarding (##002#)",
-    Pidgin: "Cancel call forwarding (##002#)",
+    English: "Step 1: Cancel call forwarding",
+    Pidgin: "Step 1: Cancel call forwarding",
   },
   cancelAllForwarding: {
-    English: "Cancel All Call Forwarding Immediately",
-    Pidgin: "Cancel all call forwarding now-now",
+    English: "Step 1: Cancel all call forwarding",
+    Pidgin: "Step 1: Cancel all call forwarding",
   },
   confirmNameLabel: {
     English: "Confirm the recipient account name in your bank app before paying",
@@ -181,12 +181,12 @@ const HARNESS_COPY = {
       "Open your official bank app yourself check the balance and the account name before you do anything.",
   },
   hijackHeadline: {
-    English: "ACTIVE ACCOUNT HIJACK DETECTED — Recover Your Line Immediately",
-    Pidgin: "PERSON DON ENTER YOUR ACCOUNT — Collect your line back now-now",
+    English: "Your account may have been taken over",
+    Pidgin: "Person fit don collect your account",
   },
   emailMismatchHeadline: {
-    English: "SCAM DETECTED — Suspicious Email Sender & Header Mismatch",
-    Pidgin: "SCAM DETECTED — The email sender and headers no match",
+    English: "SCAM DETECTED. Suspicious email sender and header mismatch",
+    Pidgin: "SCAM DETECTED. The email sender and headers no match",
   },
 } as const;
 
@@ -215,7 +215,7 @@ export function runPostGenerationEvaluatorHooks(draft: {
   const t = (key: keyof typeof HARNESS_COPY) => HARNESS_COPY[key][draft.language ?? "English"];
   let mode = draft.mode;
   let verdict = draft.verdict;
-  // Never emit legacy "SAFE" — normalize any residual "SAFE" string to "NO_RED_FLAGS"
+  // Never emit legacy "SAFE", normalize any residual "SAFE" string to "NO_RED_FLAGS"
   if ((verdict as string) === "SAFE") {
     verdict = "NO_RED_FLAGS";
     diagnostics.push({
@@ -223,7 +223,7 @@ export function runPostGenerationEvaluatorHooks(draft: {
       severity: "auto_repaired",
       whatFailed: "Draft attempted to emit 'SAFE' verdict instead of 'NO_RED_FLAGS'.",
       howToFix:
-        "Never tell a user an unverified alert is SAFE; use NO_RED_FLAGS ('No red flags found — confirm in your bank app').",
+        "Never tell a user an unverified alert is SAFE; use NO_RED_FLAGS ('No red flags found, confirm in your bank app').",
     });
   }
   let confidenceScore = draft.confidenceScore;
@@ -340,14 +340,20 @@ export function runPostGenerationEvaluatorHooks(draft: {
       }
 
       const verifiedEntry = getVerifiedUssdEntry(normPayload);
+      const cleanedCardLabel = scrubSecretsAndBias(card.label);
+      const ensureStep1Prefix = (lbl: string, fallback: string): string => {
+        const trimmed = lbl.trim();
+        if (!trimmed) return fallback;
+        return /^step\s*1\b/i.test(trimmed) ? trimmed : `Step 1: ${trimmed}`;
+      };
       const scopedLabel =
         normPayload === "##002#" && mode === "PHISHING_TRIAGE" && hasForwardingTrapInInput
-          ? "Only if you dialled that *21* code: Cancel Call Forwarding (##002#)"
-          : normPayload === "##002#" && mode === "ACCOUNT_HARDENING"
-          ? scrubSecretsAndBias(card.label)
+          ? t("only21Cancel")
+          : normPayload === "##002#" || normPayload === "*#21#"
+          ? ensureStep1Prefix(cleanedCardLabel, t("cancelAllForwarding"))
           : verifiedEntry
-          ? `${verifiedEntry.institution} (${verifiedEntry.ussdCode})`
-          : scrubSecretsAndBias(card.label);
+          ? ensureStep1Prefix(`${verifiedEntry.institution} (${verifiedEntry.ussdCode})`, t("cancelForwarding"))
+          : ensureStep1Prefix(cleanedCardLabel, t("cancelForwarding"));
       safeCards.push({
         type: "DIAL_USSD",
         label: scopedLabel,
@@ -447,7 +453,7 @@ export function runPostGenerationEvaluatorHooks(draft: {
     });
   }
 
-  // Sensor 4: Epistemic calibration — unauthenticated SMS/screenshots cannot exceed 85% confidence when `NO_RED_FLAGS`
+  // Sensor 4: Epistemic calibration, unauthenticated SMS/screenshots cannot exceed 85% confidence when `NO_RED_FLAGS`
   if (verdict === "NO_RED_FLAGS" && confidenceScore > 85) {
     confidenceScore = 85;
     diagnostics.push({
@@ -468,7 +474,7 @@ export function runPostGenerationEvaluatorHooks(draft: {
     verdict = "SCAM_DETECTED";
     confidenceScore = Math.max(highRiskEmail.riskScore, confidenceScore, 88);
     if (!headline || /no red flags|safe|legitimate|^suspicious\b/i.test(headline)) {
-      headline = headline.replace(/^suspicious\s*[—:-]\s*/i, "SCAM DETECTED — ");
+      headline = headline.replace(/^suspicious\s*[\u2014\u2013:-]\s*/i, "SCAM DETECTED. ");
       if (!/^scam\s+detected/i.test(headline)) {
         headline = t("emailMismatchHeadline");
       }

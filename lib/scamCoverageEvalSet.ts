@@ -7,7 +7,7 @@
  *
  * Two uses:
  *  1. Safety invariant (always runs in unit tests): with every cloud AI tier unavailable, none of
- *     these may ever come back as NO_RED_FLAGS — at worst CHECK_INCOMPLETE ("don't pay yet").
+ *     these may ever come back as NO_RED_FLAGS, at worst CHECK_INCOMPLETE ("don't pay yet").
  *  2. Coverage measurement against the live AI waterfall: `npm run eval:coverage`
  *     (scripts/run-scam-coverage.mjs) reports per scam type whether it was flagged.
  */
@@ -164,7 +164,7 @@ export const SCAM_COVERAGE_CASES: ScamCoverageCase[] = [
   },
   {
     id: "cov-prize-delivery-pcm",
-    scamType: "'You've won' — pay delivery",
+    scamType: "'You've won', pay delivery",
     lang: "Pidgin",
     input:
       "Congrats! You don win brand new generator and N500k for our anniversary promo. Pay N7,500 delivery fee to 0123456789 make dem bring am come your house today.",

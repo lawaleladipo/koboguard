@@ -1,5 +1,5 @@
 -- ============================================================================
--- KòbòGuard — Combined Idempotent Supabase Migration Bundle (0001 -> 0006)
+-- KòbòGuard - Combined Idempotent Supabase Migration Bundle (0001 -> 0006)
 -- Prerequisite: Enable `pg_cron` in Supabase (Database -> Extensions -> pg_cron)
 -- Safe to run in one shot in the Supabase SQL Editor.
 -- ============================================================================

@@ -8,7 +8,7 @@
  * Now:
  *  - Every request stores a reply contact and is written durably to Supabase
  *    (`public.privacy_requests`, 30-day response due date). If that write fails, the person is
- *    told so — no receipt for a request we don't have.
+ *    told so, no receipt for a request we don't have.
  *  - Erasure with a case ID runs immediately (that case's spoken summary + local telemetry). It
  *    only touches the case's own data, so it's safe to automate.
  *  - Indicator disputes are stored as the keyed HMAC digest (same as `cti_indicators`), so an
@@ -103,7 +103,7 @@ export function validatePrivacyRequest(
       contact,
       caseId,
       disputedIndicator,
-      // Free text is masked (numbers, emails) — the contact field is the only place we keep a reply address.
+      // Free text is masked (numbers, emails), the contact field is the only place we keep a reply address.
       summary: redactPiiBeforeExternalLlm(scrubSecretsAndBias(summaryRaw)).redactedText,
     },
   };
@@ -165,7 +165,7 @@ export async function storePrivacyRequest(
     }
   }
 
-  // No Supabase (local development only — production boot requires it): durable local file.
+  // No Supabase (local development only, production boot requires it): durable local file.
   try {
     const dir = process.env.KOBOGUARD_DATA_DIR?.trim() || "/tmp";
     fs.mkdirSync(dir, { recursive: true });

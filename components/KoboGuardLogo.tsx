@@ -2,10 +2,10 @@ import React from "react";
 
 /**
  * Shared KòbòGuard Brand System (`components/KoboGuardLogo.tsx`)
- * - Deep Naira Green (`#0B6E4F`) for trust & structure (`#21B585` dark-mode luminous stroke)
- * - Kobo-Coin Gold (`#E3A82B`) for money & grave-accent motif (`#F0B83A` dark-mode highlight)
- * - Dark Ink (`#0F2A1F`) for typography & pupil (`#F6F4EC` warm coin ivory on dark surfaces)
- * - Zero checkmarks by design: conveys scrutiny ("NO_RED_FLAGS — Confirm in your bank app").
+ * - Deep Naira Green (`#0B6E4F`) for trust and structure (`#21B585` dark-mode luminous stroke)
+ * - Kobo-Coin Gold (`#E3A82B`) for money and grave-accent motif (`#F0B83A` dark-mode highlight)
+ * - Dark Ink (`#0F2A1F`) for typography and pupil (`#F6F4EC` warm coin ivory on dark surfaces)
+ * - Zero checkmarks by design: encourages users to confirm funds in their bank app.
  */
 
 export function KoboOMarkIcon({
@@ -86,12 +86,12 @@ export function KoboOMarkIcon({
 export function KoboSkepticalEyeHero({
   size = 88,
   darkMode = false,
-  xrayEnhanced = true,
+  frameEnhanced = true,
   className = "",
 }: {
   size?: number;
   darkMode?: boolean;
-  xrayEnhanced?: boolean;
+  frameEnhanced?: boolean;
   className?: string;
 }) {
   const scleraFill = darkMode ? "#0F2A1F" : "#FFFFFF";
@@ -104,11 +104,10 @@ export function KoboSkepticalEyeHero({
       height={size}
       viewBox="0 0 512 512"
       fill="none"
-      role="img"
-      aria-label="KòbòGuard skeptical inspection eye with kobo-coin iris and scan line"
+      aria-hidden="true"
       className={`shrink-0 ${className}`}
     >
-      {xrayEnhanced && (
+      {frameEnhanced && (
         <path
           d="M56 146V110C56 101.2 63.2 94 72 94H108M404 94H440C448.8 94 456 101.2 456 110V146M456 410V446C456 454.8 448.8 462 440 462H404M108 462H72C63.2 462 56 454.8 56 446V410"
           stroke={contourColor}
@@ -133,8 +132,8 @@ export function KoboSkepticalEyeHero({
         strokeWidth="24"
         strokeLinejoin="round"
       />
-      <circle cx="256" cy="282" r={xrayEnhanced ? 80 : 78} fill="#E3A82B" />
-      {xrayEnhanced && (
+      <circle cx="256" cy="282" r={frameEnhanced ? 80 : 78} fill="#E3A82B" />
+      {frameEnhanced && (
         <circle
           cx="256"
           cy="282"
@@ -146,8 +145,8 @@ export function KoboSkepticalEyeHero({
           strokeDasharray="0.5 19.3"
         />
       )}
-      <circle cx="256" cy="282" r={xrayEnhanced ? 32 : 30} fill="#0F2A1F" />
-      {xrayEnhanced && <circle cx="244" cy="269" r="8" fill="#F6F4EC" />}
+      <circle cx="256" cy="282" r={frameEnhanced ? 32 : 30} fill="#0F2A1F" />
+      {frameEnhanced && <circle cx="244" cy="269" r="8" fill="#F6F4EC" />}
       <line
         x1="76"
         y1="282"
@@ -170,8 +169,8 @@ export function KoboWordmark({
   className?: string;
 }) {
   return (
-    <span className={`font-extrabold tracking-tight leading-tight ${className}`}>
-      <span style={{ color: darkMode ? "#F6F4EC" : "#0F2A1F" }}>Kòbò</span>
+    <span className={`kg-display leading-tight ${className}`}>
+      <span style={{ color: darkMode ? "#F5F3EA" : "#111D2F" }}>Kòbò</span>
       <span style={{ color: darkMode ? "#21B585" : "#0B6E4F" }}>Guard</span>
     </span>
   );

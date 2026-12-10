@@ -1,5 +1,5 @@
 /**
- * Phase 3 privacy tests (docs/LAUNCH_PLAN.md, items 14–21).
+ * Phase 3 privacy tests (docs/LAUNCH_PLAN.md, items 14-21).
  */
 import fs from "node:fs";
 import os from "node:os";

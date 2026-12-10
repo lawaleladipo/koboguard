@@ -1,6 +1,6 @@
 /**
  * Unit tests must not depend on the network. Live-intel code resolves the (made-up) scam domains in
- * fixtures with real DNS; each lookup waits out a 650–850ms timeout, which made several tests slow
+ * fixtures with real DNS; each lookup waits out a 650-850ms timeout, which made several tests slow
  * and flaky (they passed alone, then timed out under full-suite load).
  *
  * Before every test, DNS lookups fail fast. Tests that need specific DNS answers (SSRF / rebinding

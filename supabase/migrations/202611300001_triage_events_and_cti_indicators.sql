@@ -1,9 +1,9 @@
 -- ============================================================================
--- KòbòGuard AI — Multi-Instance CTI & Triage Persistence Migration
+-- KòbòGuard AI - Multi-Instance CTI & Triage Persistence Migration
 -- Target: Supabase PostgreSQL 17 (`eu-west-1` Ireland)
 -- Security Design:
 --   1. `cti_indicators` stores ONLY 64-character keyed HMAC-SHA256 hex digests
---      (`indicator_digest`) — NEVER plaintext phone or bank account numbers.
+--      (`indicator_digest`) - NEVER plaintext phone or bank account numbers.
 --   2. `public.upsert_cti_indicator` uses `SECURITY INVOKER` (caller-privilege mode),
 --      so it executes strictly with the caller's own privileges.
 --   3. `ENABLE ROW LEVEL SECURITY` is enabled on both tables with NO permissive
@@ -68,7 +68,7 @@ CREATE INDEX IF NOT EXISTS idx_cti_indicators_digest
 CREATE INDEX IF NOT EXISTS idx_cti_indicators_last_seen_desc
   ON public.cti_indicators (last_seen_at DESC);
 
--- 3. Atomic Upsert RPC (`public.upsert_cti_indicator` — `SECURITY INVOKER`)
+-- 3. Atomic Upsert RPC (`public.upsert_cti_indicator` - `SECURITY INVOKER`)
 CREATE OR REPLACE FUNCTION public.upsert_cti_indicator(
   p_type TEXT,
   p_digest TEXT,

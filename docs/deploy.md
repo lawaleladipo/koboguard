@@ -16,7 +16,7 @@ Scaling past one instance means first moving the remaining per-process state lis
 
 ## One-time setup (2 GB EU Ubuntu 24.04 LTS VPS)
 
-1. **Provision a 2 GB `x86_64` EU VPS**: e.g. **Hetzner Cloud `CX22`** (Falkenstein `fsn1` / Nuremberg `nbg1`, Ubuntu 24.04 LTS), **DigitalOcean Basic 2 GB Droplet** (Frankfurt `fra1` / London `lon1`), or **AWS Lightsail 2 GB** (`eu-west-1` Ireland — co-located with Supabase & Upstash).
+1. **Provision a 2 GB `x86_64` EU VPS**: e.g. **Hetzner Cloud `CX22`** (Falkenstein `fsn1` / Nuremberg `nbg1`, Ubuntu 24.04 LTS), **DigitalOcean Basic 2 GB Droplet** (Frankfurt `fra1` / London `lon1`), or **AWS Lightsail 2 GB** (`eu-west-1` Ireland, co-located with Supabase & Upstash).
 2. **Clone & copy `.env.local` onto the VM**:
    - Production refuses to boot (`lib/productionConfig.ts`) without a trusted client-IP source, Upstash, Supabase, Turnstile keys, and the privacy-notice controller details (`NEXT_PUBLIC_KOBOGUARD_CONTROLLER_NAME` + `NEXT_PUBLIC_KOBOGUARD_PRIVACY_EMAIL`).
    - Set `KOBOGUARD_ALERT_WEBHOOK_URL` (Slack/Discord) and `KOBOGUARD_READY_TOKEN` (`openssl rand -hex 24`).
@@ -28,8 +28,8 @@ Scaling past one instance means first moving the remaining per-process state lis
    - **Pre-domain Quick Tunnel note**: Add the generated `<slug>.trycloudflare.com` hostname to your Cloudflare Turnstile widget's allowed domains list.
    - **Custom domain cutover (`koboguard.ng`)**: Once the domain zone is active in Cloudflare, bind the hostname route to Named Tunnel `koboguard-vm-origin`, set `CLOUDFLARE_TUNNEL_USE_NAMED="true"` in `/opt/koboguard/.env.local`, and re-run `sudo bash /opt/koboguard/scripts/bootstrap-eu-vps.sh`.
 4. **Supabase** (Pro plan recommended for daily backups/PITR): enable `pg_cron`, then apply every file in `supabase/migrations/` in order.
-5. **GitHub**: add the `NEXT_PUBLIC_*` values as repository *Variables* (they are compiled into the page — CI passes them as Docker build args).
-6. **Uptime monitor** (any external service): `GET https://<domain-or-quick-tunnel>/api/ready` every 1–5 min, alert on non-200. For details: `Authorization: Bearer $KOBOGUARD_READY_TOKEN`.
+5. **GitHub**: add the `NEXT_PUBLIC_*` values as repository *Variables* (they are compiled into the page. CI passes them as Docker build args).
+6. **Uptime monitor** (any external service): `GET https://<domain-or-quick-tunnel>/api/ready` every 1-5 min, alert on non-200. For details: `Authorization: Bearer $KOBOGUARD_READY_TOKEN`.
 
 ## Deploy and roll back
 
@@ -64,9 +64,9 @@ running, build elsewhere: `KOBOGUARD_DIST_DIR=.next-verify npx next build`.
 
 ## Beta routines
 
-- Weekly: `npm run feedback:triage` — untriaged "Report mistake" reports; turn real misses into
+- Weekly: `npm run feedback:triage`, untriaged "Report mistake" reports; turn real misses into
   eval cases, then set `triage_status` in Supabase.
-- Before/after model or prompt changes: `npm run eval:coverage` against a running server — per
+- Before/after model or prompt changes: `npm run eval:coverage` against a running server, per
   scam type, was it flagged? (Uses your AI keys, ~18 scans.)
-- Monthly: re-check the emergency directory and move `USSD_DIRECTORY_NEXT_REVIEW_DUE` forward —
+- Monthly: re-check the emergency directory and move `USSD_DIRECTORY_NEXT_REVIEW_DUE` forward , 
   CI fails once the date passes, and the app warns users the numbers may be out of date.

@@ -14,7 +14,7 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/ready — readiness for uptime monitoring (docs/LAUNCH_PLAN.md, item 27).
+ * GET /api/ready, readiness for uptime monitoring (docs/LAUNCH_PLAN.md, item 27).
  *
  * `/api/health` only says the process is up. This checks what production actually depends on:
  * Upstash (rate limits, quotas, budgets) and Supabase (telemetry, consent, privacy requests), each

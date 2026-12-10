@@ -215,7 +215,7 @@ export function parseAgentRequest(body: Record<string, unknown>): { ok: true; va
 }
 
 export const GENERIC_SCAN_ERROR =
-  "Something went wrong while checking this. Don't send money or codes yet — please try again in a moment.";
+  "Something went wrong while checking this. Don't send money or codes yet, please try again in a moment.";
 
 /** Logs the real error server-side and returns a short reference the user can quote to support. */
 export function logInternalError(route: string, err: unknown): string {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isDrainingShutdown } from "@/lib/observability";
 
 /**
- * GET /api/health — Minimal Public Liveness/Readiness Probe
+ * GET /api/health. Minimal Public Liveness/Readiness Probe
  * Returns status ONLY (`{ status: "ok" | "draining" }`) without exposing provider keys,
  * circuit-breaker state, or internal telemetry.
  */

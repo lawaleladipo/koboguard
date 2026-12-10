@@ -13,7 +13,7 @@ import { feedbackGlobalRateLimiter, feedbackRateLimiter } from "@/lib/systemDesi
 
 
 /**
- * GET / POST /api/privacy-request — NDPA 2023 Data Subject Rights & Merchant Dispute Endpoint
+ * GET / POST /api/privacy-request. NDPA 2023 Data Subject Rights & Merchant Dispute Endpoint
  * - `GET`: Returns public NDPA launch-readiness gate status (whether DPCO sign-off and
  *   `privacy@` / `dispute@` mailboxes are verified).
  * - `POST`: Logs a bounded, PII-scrubbed objection, erasure, or indicator-dispute request with
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "We couldn't save your request just now. Please try again in a few minutes — nothing was recorded.",
+          "We couldn't save your request just now. Please try again in a few minutes, nothing was recorded.",
       },
       { status: 503 }
     );

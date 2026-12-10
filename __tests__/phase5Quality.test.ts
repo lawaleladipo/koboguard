@@ -1,11 +1,14 @@
 /**
- * Phase 5 quality tests (docs/LAUNCH_PLAN.md, items 28–33).
+ * Phase 5 quality tests (docs/LAUNCH_PLAN.md, items 28-33).
  */
+import fs from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runPostGenerationEvaluatorHooks } from "@/lib/agentHarness";
 import {
   USSD_DIRECTORY_NEXT_REVIEW_DUE,
   USSD_DIRECTORY_NEXT_REVIEW_HUMAN,
+  getContextualFollowUpChoices,
   isDirectoryReviewOverdue,
 } from "@/lib/everydaySafety";
 import { runKoboGuardAgent } from "@/lib/koboGuardCore";
@@ -80,7 +83,7 @@ describe("scam-type coverage: a fallback never reassures", () => {
 });
 
 describe("emergency directory review date", () => {
-  it(`fails CI once the review date (${USSD_DIRECTORY_NEXT_REVIEW_HUMAN}) passes — re-check every entry, then move it forward`, () => {
+  it(`fails CI once the review date (${USSD_DIRECTORY_NEXT_REVIEW_HUMAN}) passes, re-check every entry, then move it forward`, () => {
     expect(isDirectoryReviewOverdue()).toBe(false);
   });
 
@@ -118,5 +121,114 @@ describe("/api/feedback", () => {
     const sent = String((vi.mocked(fetch).mock.calls[0] as unknown as [string, RequestInit])[1].body);
     expect(sent).not.toContain("0803 123 4567"); // comment masked before storage
     vi.doUnmock("@/lib/distributedStore");
+  });
+});
+
+describe("public footer, session install banner, and build-ID service worker", () => {
+  it("removes CTI Dashboard from public footer, adds Save to home screen, gates banner by session, and names SW cache by build ID", () => {
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    const pwaTsx = fs.readFileSync(path.join(process.cwd(), "components/PwaInstaller.tsx"), "utf-8");
+    const swJs = fs.readFileSync(path.join(process.cwd(), "public/sw.js"), "utf-8");
+
+    expect(pageTsx).not.toContain("CTI Dashboard");
+    expect(pageTsx).toContain("Save to home screen");
+    expect(pageTsx).toContain("Tap Share, then Add to Home Screen.");
+    expect(pageTsx).toContain("Saved offline:");
+
+    expect(pwaTsx).toContain("sessionStorage");
+    expect(pwaTsx).toContain("koboguard_pwa_banner_shown_session");
+    expect(pwaTsx).not.toMatch(/className="[^"]*\bfixed\b/);
+
+    expect(swJs).toMatch(/const BUILD_ID = "[0-9a-f]{12}";/);
+    expect(swJs).toContain("const CACHE_NAME = `koboguard-build-${BUILD_ID}`;");
+    expect(swJs).toContain("caches.delete(key)");
+    expect(swJs).toContain("KOBOGUARD_SW_SAVED");
+  });
+});
+
+describe("result screen copy, bare account check, spam guidance, and follow-up buttons", () => {
+  it("returns GUIDANCE with no freeze actions and format-only badge on a bare 10-digit account number", async () => {
+    const res = await runKoboGuardAgent({ message: "0123456789", targetLanguage: "English" });
+    expect(res.verdict).toBe("GUIDANCE");
+    expect(res.bank_warning_active).toBe(false);
+    expect(res.action_cards.some((c) => c.type === "DIAL_USSD")).toBe(false);
+    expect(JSON.stringify(res.action_cards)).not.toMatch(/freeze|block/i);
+    expect(res.nuban_checks?.[0]?.badgeLabel).toBe(
+      "Format check only. The check digit is not verified."
+    );
+  });
+
+  it("uses the exact takeover headline, Step 1 dialler label, spam advice, and matching follow-up answers", async () => {
+    const takeover = await runKoboGuardAgent({
+      message:
+        "My account may have been taken over on WhatsApp or Telegram. Show me the recovery steps right now.",
+      targetLanguage: "English",
+    });
+    expect(takeover.headline).toBe("Your account may have been taken over");
+    const ussdCard = takeover.action_cards.find((c) => c.type === "DIAL_USSD");
+    expect(ussdCard?.payload).toBe("##002#");
+    expect(ussdCard?.label).toMatch(/^Step 1:/);
+
+    const choices = getContextualFollowUpChoices({
+      question: "Which account is affected?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+    });
+    expect(choices.every((c) => !/^(?:yes|no)\b/i.test(c.label))).toBe(true);
+    expect(choices.some((c) => c.label === "My WhatsApp account")).toBe(true);
+
+    const spam = await runKoboGuardAgent({
+      message: "Flash sale promo! Get 50% bonus spins today. Reply STOP to 2442 to unsubscribe.",
+      localOnlyPrivacyMode: true,
+      targetLanguage: "English",
+    });
+    expect(spam.what_to_do_next).toBe("Do not click or reply. Report it, then delete it.");
+
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    expect(pageTsx).not.toContain("What we found");
+    expect(pageTsx).not.toContain("Step 1: {nc.primaryInstruction}");
+  });
+});
+
+describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com font bundle", () => {
+  it("bundles Archivo Black, Manrope, and DM Mono locally and uses multi-breakpoint responsive grids without mobile-only max-w-lg lock-in", () => {
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    const globalsCss = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf-8");
+    const swJs = fs.readFileSync(path.join(process.cwd(), "public/sw.js"), "utf-8");
+
+    const expectedFontFiles = [
+      "archivo-black-400-latin.woff2",
+      "archivo-black-400-latin-ext.woff2",
+      "manrope-400-800-latin.woff2",
+      "manrope-400-800-latin-ext.woff2",
+      "dm-mono-400-latin.woff2",
+      "dm-mono-400-latin-ext.woff2",
+      "dm-mono-500-latin.woff2",
+      "dm-mono-500-latin-ext.woff2",
+    ];
+    for (const file of expectedFontFiles) {
+      const fullPath = path.join(process.cwd(), "public/fonts", file);
+      expect(fs.existsSync(fullPath), `Missing font file ${file}`).toBe(true);
+      expect(fs.statSync(fullPath).size).toBeGreaterThan(2000);
+      expect(globalsCss).toContain(`/fonts/${file}`);
+      expect(swJs).toContain(`/fonts/${file}`);
+    }
+
+    expect(globalsCss).toContain("Archivo Black");
+    expect(globalsCss).toContain("Manrope");
+    expect(globalsCss).toContain("DM Mono");
+    expect(globalsCss).toContain("overflow-x: clip");
+    expect(globalsCss).toContain("scrollbar-gutter: stable");
+
+    expect(pageTsx).toContain("max-w-[1360px]");
+    expect(pageTsx).toContain("sm:grid-cols-3");
+    expect(pageTsx).toContain("lg:grid-cols-12");
+    expect(pageTsx).not.toContain("max-w-lg mx-auto");
+    expect(pageTsx).toContain("Check now");
+    expect(pageTsx).not.toContain("Add a message, link or screenshot first");
+    expect(pageTsx).not.toContain("Preflight Input");
+    expect(pageTsx).not.toContain("Payment Verification Rule");
+    expect(pageTsx).not.toContain("3 Paths");
+    expect(pageTsx).not.toContain("05 Scenarios");
   });
 });

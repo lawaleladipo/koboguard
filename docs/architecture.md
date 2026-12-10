@@ -1,9 +1,9 @@
-# KòbòGuard AI — System & AI Pipeline Architecture
+# KòbòGuard AI. System & AI Pipeline Architecture
 
 ## 1. Request Lifecycle (`POST /api/agent/stream` SSE)
 
 1. **Input & OWASP LLM01 Guardrails (`lib/securityGuardrails.ts`):** Detects prompt-injection overrides (`AML.T0051`), refuses offensive phishing generation and off-topic general chat, and validates hostnames/IPs against RFC1918 and cloud-metadata (`169.254.169.254`) SSRF.
-2. **Multi-Image OCR + Live Internet Forensics (`lib/liveWebIntel.ts`):** Runs `tesseract.js` over up to 6 screenshots, expands shortened links (`Link X-Ray`), queries DNS-over-HTTPS (`A`/`MX`) to spot headless mail-only catch-all domains (`@smtpany.com`), checks Verisign/PIR RDAP domain registration age, and cross-checks live `OpenPhish`.
+2. **Multi-Image OCR + Live Internet Forensics (`lib/liveWebIntel.ts`):** Runs `tesseract.js` over up to 6 screenshots, expands shortened links (`Link check`), queries DNS-over-HTTPS (`A`/`MX`) to spot headless mail-only catch-all domains (`@smtpany.com`), checks Verisign/PIR RDAP domain registration age, and cross-checks live `OpenPhish`.
 3. **Hybrid RAG + RRF Reranker (`lib/hybridRag.ts`):** Combines **BM25 exact technical-code matching** (`*21*`, `##002#`, `.apk`) with **TF-IDF + character-trigram + concept-synonym cosine similarity**, fuses top candidates via **Reciprocal Rank Fusion**, and injects the Top-3 cited playbooks at the prompt edges to prevent *"Lost in the Middle"*.
 4. **Complexity-Tier Model Router (`lib/koboGuardCore.ts`):**
    - `FIXED_WORKFLOW`: Instant deterministic 60-second 2FA hardening checklist (zero wasted LLM tokens).

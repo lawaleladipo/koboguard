@@ -16,7 +16,7 @@ import {
 } from "@/lib/systemDesign";
 
 /**
- * POST /api/reputation-report — Shared Multi-Instance, Case-Verified Community Indicator Sighting
+ * POST /api/reputation-report. Shared Multi-Instance, Case-Verified Community Indicator Sighting
  * - Verifies server-issued `caseId` across instances via Upstash Redis (`koboguard:case:<caseId>`).
  * - Persists keyed HMAC-SHA256 digests to BOTH Upstash Redis (`koboguard:rep:v1:<hmac>`) and
  *   Supabase PostgreSQL (`public.upsert_cti_indicator` RPC).

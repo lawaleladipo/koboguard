@@ -1,6 +1,8 @@
-// Bump `USSD_DIRECTORY_SW_VERSION` whenever any USSD code in `lib/everydaySafety.ts` changes
-// so installed PWAs purge stale caches and refresh the offline bank freeze directory automatically!
-const CACHE_NAME = "koboguard-ussd-2026-12-02-v13";
+// Service worker cache is named by deterministic build ID (`scripts/stamp-sw-build-id.mjs`).
+// Old caches are purged on `activate`, and the saved timestamp is stored for the offline freeze guide.
+const BUILD_ID = "3e6203d352e9";
+const CACHE_NAME = `koboguard-build-${BUILD_ID}`;
+const OFFLINE_META_URL = "/__koboguard_offline_meta";
 const APP_SHELL = [
   "/",
   "/privacy",
@@ -14,7 +16,35 @@ const APP_SHELL = [
   "/brand/koboguard-c-o-mark.svg",
   "/brand/koboguard-b-skeptical-eye.svg",
   "/brand/koboguard-mark.svg",
+  "/fonts/archivo-black-400-latin.woff2",
+  "/fonts/archivo-black-400-latin-ext.woff2",
+  "/fonts/manrope-400-800-latin.woff2",
+  "/fonts/manrope-400-800-latin-ext.woff2",
+  "/fonts/dm-mono-400-latin.woff2",
+  "/fonts/dm-mono-400-latin-ext.woff2",
+  "/fonts/dm-mono-500-latin.woff2",
+  "/fonts/dm-mono-500-latin-ext.woff2",
 ];
+
+async function writeOfflineSavedMeta(cache) {
+  const savedAt = new Date().toISOString();
+  const payload = JSON.stringify({ buildId: BUILD_ID, cacheName: CACHE_NAME, savedAt });
+  await cache.put(
+    OFFLINE_META_URL,
+    new Response(payload, {
+      status: 200,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    })
+  );
+  try {
+    const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clients) {
+      client.postMessage({ type: "KOBOGUARD_SW_SAVED", buildId: BUILD_ID, savedAt });
+    }
+  } catch {
+    // Ignore client broadcast errors
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -33,6 +63,7 @@ self.addEventListener("install", (event) => {
       } catch {
         // Ignore network error during install
       }
+      await writeOfflineSavedMeta(cache);
     })()
   );
   self.skipWaiting();
@@ -40,11 +71,12 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-    )
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+      await self.clients.claim();
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -53,6 +85,20 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname === OFFLINE_META_URL) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const meta = await cache.match(OFFLINE_META_URL);
+        if (meta) return meta;
+        return new Response(JSON.stringify({ buildId: BUILD_ID, savedAt: null }), {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+        });
+      })
+    );
+    return;
+  }
 
   // Never cache `/api/*` or `/cti*` routes
   if (url.pathname.startsWith("/api/") || url.pathname === "/cti" || url.pathname.startsWith("/cti/")) {
@@ -81,7 +127,12 @@ self.addEventListener("fetch", (event) => {
       .then((response) => {
         if (response.ok) {
           const cloned = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned));
+          caches.open(CACHE_NAME).then(async (cache) => {
+            await cache.put(request, cloned);
+            if (url.pathname === "/") {
+              await writeOfflineSavedMeta(cache);
+            }
+          });
         }
         return response;
       })
@@ -92,7 +143,7 @@ self.addEventListener("fetch", (event) => {
           const homeShell = await caches.match("/");
           if (homeShell) return homeShell;
         }
-        return new Response("Offline — open KòbòGuard home screen for emergency freeze codes.", {
+        return new Response("Offline. Open the KòbòGuard home screen for emergency freeze contacts.", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         });

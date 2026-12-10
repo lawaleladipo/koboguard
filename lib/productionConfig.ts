@@ -38,7 +38,7 @@ export function findProductionConfigProblems(env: EnvLike = process.env): string
   }
   if (!env.TURNSTILE_SECRET_KEY?.trim() || !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim()) {
     problems.push(
-      "TURNSTILE_SECRET_KEY / NEXT_PUBLIC_TURNSTILE_SITE_KEY missing: scans would have no bot check, so scripts could drain the AI budget (NEXT_PUBLIC_ is read at build time — rebuild after setting it)."
+      "TURNSTILE_SECRET_KEY / NEXT_PUBLIC_TURNSTILE_SITE_KEY missing: scans would have no bot check, so scripts could drain the AI budget (NEXT_PUBLIC_ is read at build time, rebuild after setting it)."
     );
   }
   if (
@@ -70,7 +70,7 @@ export function assertProductionLaunchConfig(env: EnvLike = process.env): void {
       level: "warn",
       event: "unsafe_local_production_config",
       problems,
-      note: "KOBOGUARD_ALLOW_UNSAFE_LOCAL_PRODUCTION=true — acceptable on a laptop, never on a public deployment.",
+      note: "KOBOGUARD_ALLOW_UNSAFE_LOCAL_PRODUCTION=true, acceptable on a laptop, never on a public deployment.",
     });
     return;
   }

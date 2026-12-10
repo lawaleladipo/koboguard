@@ -87,7 +87,7 @@ export async function consumeDailyScanQuota(clientKey: string): Promise<DailyQuo
 
 export const DAILY_QUOTA_MESSAGE = {
   English:
-    "You've reached today's limit for checks. If you're worried about a message right now, don't send money or codes — call your bank on the number on the back of your card.",
+    "You've reached today's limit for checks. If you're worried about a message right now, don't send money or codes, call your bank on the number on the back of your card.",
   Pidgin:
-    "You don reach today limit for check. If one message dey worry you now, no send money or code — call your bank with the number wey dey back of your card.",
+    "You don reach today limit for check. If one message dey worry you now, no send money or code, call your bank with the number wey dey back of your card.",
 } as const;

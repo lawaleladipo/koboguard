@@ -12,7 +12,7 @@ import { evaluateInputGuardrails } from "@/lib/securityGuardrails";
 import { PermanentClientError, apiRateLimiter } from "@/lib/systemDesign";
 
 /**
- * /api/openrouter — Authenticated Diagnostics Route ONLY (Removed from Public API List!)
+ * /api/openrouter. Authenticated Diagnostics Route ONLY (Removed from Public API List!)
  * Requires valid analyst authentication (`verifyCtiRequestAuth`) on BOTH `GET` and `POST`
  * so anonymous callers can NEVER use KòbòGuard's `OPENROUTER_API_KEY` as a free LLM relay.
  */

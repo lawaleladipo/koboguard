@@ -12,7 +12,7 @@
  * KòbòGuard's Full-Retention-Window IP Cap (`MAX_TOKENS_PER_IP_PER_TARGET_RETENTION = 2`):
  *   - Note why a per-24h cap is insufficient: if an IP could mint 2 tokens on UTC Day 1 and 2 new
  *     tokens on UTC Day 2, a single IP clearing cookies across two days would produce 4 distinct
- *     tokens across 2 UTC days — meeting the `>= 3` tokens & `>= 2` days warning threshold!
+ *     tokens across 2 UTC days, meeting the `>= 3` tokens & `>= 2` days warning threshold!
  *   - Therefore, KòbòGuard caps distinct submitter tokens per `(indicator, clientIpBucket)` at `2`
  *     across the ENTIRE 30-day indicator retention window (`RETENTION_CAP_TTL_SECONDS = 30 * 86_400`,
  *     stored in Upstash Redis `koboguard:ipcap:v1:<hmac>` + in-memory mirror without any daily reset).
@@ -161,7 +161,7 @@ function applyBucketCap(
 
 /**
  * Synchronous in-memory 30-day retention-window cap resolver (used in unit tests & local fallback).
- * Does NOT reset on UTC midnight — persists across the full 30-day indicator retention window.
+ * Does NOT reset on UTC midnight, persists across the full 30-day indicator retention window.
  */
 export function resolveWebSubmitterKey(params: {
   clientIpKey: string;

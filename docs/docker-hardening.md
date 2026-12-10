@@ -1,4 +1,4 @@
-# KòbòGuard AI — Docker & Production Hardening Specification
+# KòbòGuard AI. Docker & Production Hardening Specification
 
 Implements every pillar of `@AskYoshik`'s *Docker in 5 Pages*:
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readJsonBodyCapped } from "@/lib/agentRequest";
 import { getClientRateLimitKey } from "@/lib/clientIp";
 import { verifyCtiRequestAuth } from "@/lib/ctiAuth";
 import {
@@ -14,7 +15,7 @@ import { parseAndValidateExternalUrl } from "@/lib/securityGuardrails";
 import { withTimeout } from "@/lib/systemDesign";
 
 /**
- * POST /api/xray — Dedicated SSRF & DNS-Rebinding-Hardened Link X-Ray Route
+ * POST /api/xray. Dedicated SSRF & DNS-Rebinding-Hardened Link check Route
  * - Spoof-safe per-client (`getClientRateLimitKey`) + global (`xrayGlobalRateLimiter`) rate limits.
  *   Note: Unproxied requests without trusted proxy headers share the `"local-client"` bucket.
  * - Passive / Shortener-Only by Default on Public Requests:
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
   const globalRate = xrayGlobalRateLimiter.allow("xray:global", 1);
   if (!globalRate.allowed) {
     return NextResponse.json(
-      { error: "Link X-Ray service busy (global rate cap). Retry shortly." },
+      { error: "Link check service busy (global rate cap). Retry shortly." },
       {
         status: 429,
         headers: {
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
   const rate = xrayRateLimiter.allow(`xray:${actor}`, 1);
   if (!rate.allowed) {
     return NextResponse.json(
-      { error: "Link X-Ray rate limit reached (max 5/min). Retry shortly." },
+      { error: "Link check rate limit reached (max 5 per minute). Retry shortly." },
       {
         status: 429,
         headers: {
@@ -56,16 +57,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { url?: unknown; passiveOnly?: unknown; activeProbe?: unknown };
-  try {
-    body = (await req.json()) as {
-      url?: unknown;
-      passiveOnly?: unknown;
-      activeProbe?: unknown;
-    };
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  const parsedBody = await readJsonBodyCapped(req, 2048);
+  if (!parsedBody.ok) {
+    return NextResponse.json(
+      { error: parsedBody.status === 413 ? "Payload too large." : "Invalid JSON body." },
+      { status: parsedBody.status }
+    );
   }
+  const body = parsedBody.body as {
+    url?: unknown;
+    passiveOnly?: unknown;
+    activeProbe?: unknown;
+  };
 
   const rawUrl = typeof body.url === "string" ? body.url.trim() : "";
   const preCheck = parseAndValidateExternalUrl(rawUrl);

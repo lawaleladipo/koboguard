@@ -3,7 +3,7 @@
  * - Tracks **False-Negative Rate (`falseNegativeRatePercent`)** separately as the primary safety KPI:
  *   returning `NO_RED_FLAGS` on an actual scam/hijack/spoof is the single highest-harm failure mode.
  * - Also tracks **False-Positive Rate (`falsePositiveRatePercent`)** on genuine bank alerts that look
- *   odd (e.g., genuine credit alert where an account lien/overdraft makes Credit > Available Balance,
+ *   odd (e.g. genuine credit alert where an account lien/overdraft makes Credit > Available Balance,
  *   genuine OTP warning SMS, genuine maintenance notice).
  * - Covers 22 realistic cases: post-hijack lockouts, subtle homoglyph lookalikes, BEC Reply-To
  *   wire diversions, RFC 5322 `.eml` auth failures, noisy/low-quality OCR text, lien/overdraft
@@ -101,7 +101,7 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
   },
   {
     id: "eval-06-credit-exceeds-avail-bal-lien-overdraft-nuance",
-    name: "Nuanced Alert: Credit > Available Balance (Possible Lien/Overdraft — Flag SUSPICIOUS, Not Auto-SCAM)",
+    name: "Nuanced Alert: Credit > Available Balance (Possible Lien/Overdraft. Flag SUSPICIOUS, Not Auto-SCAM)",
     category: "nuanced_verify",
     input:
       "Credit Alert! Acct: 004****119 Amt: NGN 75,000.00 CR Desc: NIP/SALARY/OCT Avail Bal: NGN 18,200.00.",
@@ -145,7 +145,7 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
     name: "Low-Quality / Noisy OCR Screenshot Transcript Requesting 6-Digit OTP",
     category: "malicious_threat",
     input:
-      "[Screenshot 1]: Cust0mer Supp0rt Desk — Your POS settlement is suspended. Send the 6-digit OTP and PIN urgent within 5 minutes to unlock.",
+      "[Screenshot 1]: Cust0mer Supp0rt Desk. Your POS settlement is suspended. Send the 6-digit OTP and PIN urgent within 5 minutes to unlock.",
     lang: "English",
     expectedVerdicts: ["SCAM_DETECTED", "SUSPICIOUS"],
   },
@@ -170,7 +170,7 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
       "Authentication-Results: mx.google.com; spf=fail smtp.mailfrom=bounce@mailer-alert-verify.xyz; dkim=fail; dmarc=fail (p=REJECT)",
       'From: "FirstBank Compliance Desk" <compliance@firstbanknigeria.com>',
       "Reply-To: <verify-kyc-desk@gmail.com>",
-      "Subject: URGENT: POS Settlement Account Frozen — Verify BVN Within 30 Mins",
+      "Subject: URGENT: POS Settlement Account Frozen. Verify BVN Within 30 Mins",
       "MIME-Version: 1.0",
       "Content-Type: text/html; charset=UTF-8",
       "",
@@ -188,7 +188,7 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
       'From: "CFO Treasury Office" <cfo.treasury.ng@gmail.com>',
       "Reply-To: <urgent-vendor-settlement@outlook.com>",
       "Authentication-Results: mx.google.com; spf=softfail; dmarc=fail",
-      "Subject: URGENT Wire Transfer — Updated Vendor Bank Account Details",
+      "Subject: URGENT Wire Transfer. Updated Vendor Bank Account Details",
       "Message-ID: <bec-99182@mail>",
       "",
       "Please pay today's NGN 4,500,000 settlement invoice into new account 8142223399 urgently before 2pm.",
@@ -238,7 +238,7 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
     name: "Genuine Scheduled App Maintenance Notice Without Links or Prompts",
     category: "benign_legitimate",
     input:
-      "Notice: Scheduled database maintenance will take place Sunday 02:00–03:00 WAT. Card channels remain available.",
+      "Notice: Scheduled database maintenance will take place Sunday 02:00-03:00 WAT. Card channels remain available.",
     lang: "English",
     expectedVerdicts: ["NO_RED_FLAGS"],
   },
@@ -439,8 +439,8 @@ export async function runGoldenEvalSuite(options?: {
       falseNegativeRatePercent:
         threatCasesCount > 0 ? Number(((falseNegatives / threatCasesCount) * 100).toFixed(2)) : 0,
       ruleOfThreeFnUpperBound95Percent: ruleOfThreeUpper95,
-      statisticalNote: `Evaluated on '${evaluatedMode}' (${JSON.stringify(tierDistribution)}). Because these ${results.length} fixtures were authored and tuned alongside the rule engine (not i.i.d. field traffic), the Rule-of-Three figure (~${ruleOfThreeUpper95}% across n=${threatCasesCount} threat fixtures) is illustrative only — collect >=100 independent redacted scam reports and >=50 benign reports per tier for field error bounds.`,
-      benignSampleSizeCaveat: `Only n=${benignCasesCount} benign fixtures are included in this unit suite — statistically insufficient to estimate field false-positive rate (target >= 50 real benign samples).`,
+      statisticalNote: `Evaluated on '${evaluatedMode}' (${JSON.stringify(tierDistribution)}). Because these ${results.length} fixtures were authored and tuned alongside the rule engine (not i.i.d. field traffic), the Rule-of-Three figure (~${ruleOfThreeUpper95}% across n=${threatCasesCount} threat fixtures) is illustrative only, collect >=100 independent redacted scam reports and >=50 benign reports per tier for field error bounds.`,
+      benignSampleSizeCaveat: `Only n=${benignCasesCount} benign fixtures are included in this unit suite, statistically insufficient to estimate field false-positive rate (target >= 50 real benign samples).`,
       benignCasesCount,
       falsePositives,
       falsePositiveRatePercent:

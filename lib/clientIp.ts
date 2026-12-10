@@ -4,7 +4,7 @@
  *   to bypass per-IP TokenBucket rate limits.
  * - `CF-Connecting-IP` is trusted ONLY when BOTH `KOBOGUARD_TRUST_CF_HEADER=true` AND
  *   `KOBOGUARD_CF_ORIGIN_LOCKED=true` (explicitly attesting that the origin accepts TCP traffic
- *   solely from Cloudflare's published IP ranges or Cloudflare Tunnel — otherwise a direct client
+ *   solely from Cloudflare's published IP ranges or Cloudflare Tunnel, otherwise a direct client
  *   forging `CF-Connecting-IP` is ignored and placed in `"local-client"`).
  * - When `KOBOGUARD_TRUSTED_PROXY_HOPS` is set to `N >= 1`, selects `parts[parts.length - N]`.
  * - Direct requests without a verified proxy share the `"local-client"` bucket backed by global limits.

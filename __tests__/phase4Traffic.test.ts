@@ -1,5 +1,5 @@
 /**
- * Phase 4 "survive real traffic" tests (docs/LAUNCH_PLAN.md, items 22–27).
+ * Phase 4 "survive real traffic" tests (docs/LAUNCH_PLAN.md, items 22-27).
  */
 import fs from "node:fs";
 import os from "node:os";

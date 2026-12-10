@@ -57,12 +57,12 @@ const chatCloudAiConsent = new Map<number, boolean>();
 let lastPolledUpdateId = 0;
 
 export const TELEGRAM_NDPA_DISCLOSURE_MARKDOWN = [
-  "🔒 *Before Using KòbòGuard Cloud AI on Telegram (NDPA Privacy Notice)*",
+  "*Before Using KòbòGuard Cloud AI on Telegram (NDPA Privacy Notice)*",
   "",
-  "• *Cloud AI mode:* KòbòGuard checks messages, links, `.eml` files, screenshots, and voice notes using Cloud AI (*Local mode is disabled*).",
-  "• *What leaves Telegram when you confirm:* the text of what you forward, with phone/account/card numbers, BVN/NIN and PINs/OTPs hidden, goes to *Google* (Gemini), *Groq* or *OpenRouter* (`data_collection: deny`). Screenshots are read on our own server — only the text goes to AI. Voice notes are not checked for now. Hosting/storage: *Cloudflare*, *Upstash* (EU), *Supabase* (EU).",
-  "• *Retention:* results up to 15 minutes; raw numbers and links from scam messages up to *24 hours*; a scrambled code of them *30 days*. Full notice and data requests: the KòbòGuard privacy page.",
-  "• *Confirm below:* Tap *✅ Confirm Cloud AI* once to start checking messages in this chat.",
+  "- *Cloud AI mode:* KòbòGuard checks messages, links, `.eml` files, screenshots, and voice notes using Cloud AI (*Local mode is disabled*).",
+  "- *What leaves Telegram when you confirm:* the text of what you forward, with phone/account/card numbers, BVN/NIN and PINs/OTPs hidden, goes to *Google* (Gemini), *Groq* or *OpenRouter* (`data_collection: deny`). Screenshots are read on our own server and only the text goes to AI. Voice notes are not checked for now. Hosting and storage: *Cloudflare*, *Upstash* (EU), *Supabase* (EU).",
+  "- *Retention:* results up to 15 minutes; raw numbers and links from scam messages up to *24 hours*; a scrambled code of them *30 days*. Full notice and data requests: the KòbòGuard privacy page.",
+  "- *Confirm below:* Tap *Confirm Cloud AI* once to start checking messages in this chat.",
 ].join("\n");
 
 export function getTelegramChatCloudConsent(chatId: number): boolean {
@@ -147,15 +147,15 @@ async function sendTelegramMessage(
     inline_keyboard:
       customKeyboardRows ?? [
         [
-          { text: "🇬🇧 English", callback_data: "lang:English" },
-          { text: "🇳🇬 Pidgin", callback_data: "lang:Pidgin" },
+          { text: "English", callback_data: "lang:English" },
+          { text: "Pidgin", callback_data: "lang:Pidgin" },
         ],
         [
-          { text: "🚨 Someone Has My Account", callback_data: "mode:rescue" },
-          { text: "🛡️ Secure My Account", callback_data: "mode:harden" },
+          { text: "Someone has my account", callback_data: "mode:rescue" },
+          { text: "I want to secure my account", callback_data: "mode:harden" },
         ],
         ...(!cloudAllowed
-          ? [[{ text: "✅ Confirm Cloud AI (NDPA Notice)", callback_data: "ndpa:prompt" }]]
+          ? [[{ text: "Confirm Cloud AI (NDPA Notice)", callback_data: "ndpa:prompt" }]]
           : []),
       ],
   };
@@ -201,7 +201,7 @@ async function sendTelegramSpokenAlert(
     const formData = new FormData();
     formData.append("chat_id", String(chatId));
     formData.append("title", `KòbòGuard ${language} Safety Alert`);
-    formData.append("caption", `🔊 KòbòGuard Voice Alert (${language})`);
+    formData.append("caption", `KòbòGuard Voice Alert (${language})`);
     formData.append(
       "audio",
       new Blob([wavBuffer], { type: "audio/wav" }),
@@ -257,14 +257,14 @@ export async function handleTelegramUpdate(
       await sendTelegramMessage(
         token,
         chatId,
-        `✅ *KòbòGuard language set to ${chosen}.*\nForward any suspicious SMS, link, email, screenshot, or voice note to check it with Cloud AI.`
+        `*KòbòGuard language set to ${chosen}.*\nForward any suspicious SMS, link, email, screenshot, or voice note to check it with Cloud AI.`
       );
       return { handled: true };
     }
 
     if (data === "ndpa:prompt") {
       await sendTelegramMessage(token, chatId, TELEGRAM_NDPA_DISCLOSURE_MARKDOWN, [
-        [{ text: "✅ Confirm Cloud AI (Accept NDPA Notice)", callback_data: "ndpa:allow" }],
+        [{ text: "Confirm Cloud AI (Accept NDPA Notice)", callback_data: "ndpa:allow" }],
       ]);
       return { handled: true };
     }
@@ -275,7 +275,7 @@ export async function handleTelegramUpdate(
       await sendTelegramMessage(
         token,
         chatId,
-        "✅ *Cloud AI enabled for this chat.*\nForward any suspicious SMS, link, `.eml` file, screenshot, or voice note to check it."
+        "*Cloud AI enabled for this chat.*\nForward any suspicious SMS, link, `.eml` file, screenshot, or voice note to check it."
       );
       return { handled: true };
     }
@@ -321,7 +321,7 @@ export async function handleTelegramUpdate(
     await sendTelegramMessage(
       token,
       chatId,
-      "⏳ Rate limit reached (max 6 checks/minute). Please wait a few seconds before forwarding another item."
+      "Rate limit reached (max 6 checks per minute). Please wait a few seconds before forwarding another item."
     );
     return { handled: false };
   }
@@ -331,7 +331,7 @@ export async function handleTelegramUpdate(
     await sendTelegramMessage(
       token,
       chatId,
-      `⏳ ${DAILY_QUOTA_MESSAGE[chatLanguagePrefs.get(chatId) ?? "English"]}`
+      DAILY_QUOTA_MESSAGE[chatLanguagePrefs.get(chatId) ?? "English"]
     );
     return { handled: false };
   }
@@ -344,16 +344,16 @@ export async function handleTelegramUpdate(
       token,
       chatId,
       [
-        "🛡️ *Welcome to KòbòGuard — Check Before You Act*",
+        "*Welcome to KòbòGuard. Check before you act.*",
         "",
-        "Forward any suspicious *SMS, email (.eml / headers), transfer alert, link, screenshot, or voice note* in *English or Pidgin*.",
+        "Forward any suspicious *SMS, email (.eml or headers), transfer alert, link, screenshot, or voice note* in *English or Pidgin*.",
         "",
-        `• *Cloud AI Status:* *${
+        `- *Cloud AI Status:* *${
           getTelegramChatCloudConsent(chatId)
             ? "Enabled"
             : "Pending one-time NDPA confirmation"
         }*`,
-        "• Tap *🚨 Someone Has My Account* below for immediate `##002#` call-forwarding recovery steps.",
+        "- Tap *Someone has my account* below for immediate `##002#` call-forwarding recovery steps.",
       ].join("\n")
     );
     return { handled: true };
@@ -361,7 +361,7 @@ export async function handleTelegramUpdate(
 
   if (!getTelegramChatCloudConsent(chatId)) {
     await sendTelegramMessage(token, chatId, TELEGRAM_NDPA_DISCLOSURE_MARKDOWN, [
-      [{ text: "✅ Confirm Cloud AI (Accept NDPA Notice)", callback_data: "ndpa:allow" }],
+      [{ text: "Confirm Cloud AI (Accept NDPA Notice)", callback_data: "ndpa:allow" }],
     ]);
     return { handled: true };
   }

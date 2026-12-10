@@ -11,7 +11,7 @@
  *     3. Distinct-Submitter Deduplication & Salted Hash Sighting Ledger: Raw unverified IOCs
  *        auto-purge after 24h (NDPA data minimization), while aggregate sighting counts persist
  *        solely as HMAC-SHA256 salted hashes (`hmac(salt, type:value)`) counting distinct
- *        salted submitters — never raw account numbers or phone numbers, and never emitting
+ *        salted submitters, never raw account numbers or phone numbers, and never emitting
  *        defamatory raw report counts ("reported N times").
  */
 
@@ -546,7 +546,7 @@ export function saveIdempotentResult(
  *   defamation and NDPA profiling harm.
  * - Never flags owned-brand allowlisted domains (`firstbanknigeria.com`, `gtbank.com`, etc.).
  * - Requires EITHER two-analyst verification OR >= 5 distinct submitters across MULTIPLE channels
- *   (`web` AND `telegram` — so two or even fifty Telegram accounts alone cannot label a merchant!).
+ *   (`web` AND `telegram`, so two or even fifty Telegram accounts alone cannot label a merchant!).
  * - Includes `dispute@koboguard.ng` dispute contact on unverified community advisories.
  */
 export function lookupIndicatorReputation(
@@ -597,7 +597,7 @@ export function lookupIndicatorReputation(
       allowlistedBrand: false,
       classification: "reported_as_suspicious",
       safeAdvisoryText:
-        "Previously reported as suspicious across multiple channels (unverified community signal — confirm via official bank channels; merchants may dispute mistaken flags at dispute@koboguard.ng).",
+        "Previously reported as suspicious across multiple channels (unverified community signal, confirm via official bank channels; merchants may dispute mistaken flags at dispute@koboguard.ng).",
     };
   }
 
@@ -1130,7 +1130,7 @@ export async function autofillCtiFromInternet(apiKeyOverride?: string): Promise<
   const sampleDomains = pickedUrls.slice(0, 5).map((u) => defangValue(new URL(u).hostname));
   const sampleCves = advisories
     .slice(0, 4)
-    .map((a) => `${a.cveID} (${a.vendorProject} ${a.product} — added ${a.dateAdded})`);
+    .map((a) => `${a.cveID} (${a.vendorProject} ${a.product}, added ${a.dateAdded})`);
 
   let bullets: string[] = [
     `Active Phishing Infrastructure (OpenPhish Live): ${pickedUrls.length} verified credential-harvesting domains ingested (including ${

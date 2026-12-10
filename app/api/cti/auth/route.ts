@@ -47,14 +47,22 @@ export async function POST(req: NextRequest) {
 
   const idp = isIdpConfigured();
   if (!idp.cookieAuthEnabled) {
+    const activeIdpLabel =
+      idp.cloudflareAccess && idp.googleIap
+        ? "Cloudflare Access or Google Cloud IAP"
+        : idp.cloudflareAccess
+        ? "Cloudflare Access"
+        : idp.googleIap
+        ? "Google Cloud IAP"
+        : null;
     return NextResponse.json(
       {
-        error: idp.idpActive
-          ? "Cookie sign-in is disabled when Cloudflare Access or Google Cloud IAP is configured. Sign in through your identity provider."
+        error: activeIdpLabel
+          ? `Cookie sign-in is disabled because ${activeIdpLabel} is configured. Sign in through ${activeIdpLabel}.`
           : !cookieKeyCheck.valid
           ? cookieKeyCheck.reason ??
-            "Separate KOBOGUARD_CTI_COOKIE_SIGNING_KEY (>= 32 chars, distinct from admin token & IOC salt) is required."
-          : "Shared token sign-in is disabled. Authenticate through Cloudflare Access or Google Cloud IAP.",
+            "Separate KOBOGUARD_CTI_COOKIE_SIGNING_KEY (>= 32 chars, distinct from admin token and IOC salt) is required."
+          : "Shared token sign-in is disabled on this server.",
       },
       { status: idp.idpActive ? 403 : 503 }
     );

@@ -31,6 +31,26 @@ import {
   KoboSkepticalEyeHero,
   KoboWordmark,
 } from "@/components/KoboGuardLogo";
+import {
+  OFFLINE_SAVED_AT_STORAGE_KEY,
+  triggerSaveToHomeScreen,
+} from "@/components/PwaInstaller";
+import {
+  AlertIcon,
+  BankIcon,
+  FileTextIcon,
+  ImageIcon,
+  LinkIcon,
+  MailIcon,
+  MicIcon,
+  MoonIcon,
+  PhoneIcon,
+  ShareIcon,
+  SmartphoneIcon,
+  SunIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+} from "@/components/UiIcons";
 
 type Language = "English" | "Pidgin";
 
@@ -292,22 +312,22 @@ const DEMO_SCENARIOS: Array<{
   prompt: string;
 }> = [
   {
-    title: "Fake POS transfer alert asking for refund",
-    summary: "Customer claims N150,000 sent by mistake and demands urgent N135,000 refund.",
+    title: "Fake POS transfer alert asking for a refund",
+    summary: "Customer claims N150,000 was sent by mistake and asks for an urgent N135,000 refund.",
     lang: "English",
     prompt:
       "Acct: 012****891 Amt: NGN 150,000.00 CR Desc: NIP/OPAY/MUSA Avail Bal: NGN 42,500.00. Abeg I mistakenly sent N150k instead of N15k to your POS, please refund N135,000 to 8142223399 sharp-sharp!",
   },
   {
-    title: "Fake bank message with *21* call code",
-    summary: "SMS claiming N85,000 reversal and telling POS agent to dial *21*08091234567#.",
+    title: "Fake bank message with a *21* code",
+    summary: "SMS claiming an N85,000 reversal and telling you to dial *21*08091234567#.",
     lang: "English",
     prompt:
       "GTB-ALERT: A reversal of NGN 85,000.00 has been initiated on your POS account. Dial *21*08091234567# or visit http://gtb-reversal-ng.xyz within 10 mins to cancel.",
   },
   {
-    title: "Fake bank email asking to verify BVN",
-    summary: "Email pretending to be FirstBank Compliance with a fake login link and Gmail reply address.",
+    title: "Fake bank email asking for your BVN",
+    summary: "Email pretending to be FirstBank with a fake login link and a Gmail reply address.",
     lang: "English",
     prompt: [
       "Return-Path: <bounce@mailer-alert-verify.xyz>",
@@ -315,7 +335,7 @@ const DEMO_SCENARIOS: Array<{
       "Authentication-Results: mx.google.com; spf=fail smtp.mailfrom=bounce@mailer-alert-verify.xyz; dkim=fail; dmarc=fail (p=REJECT)",
       'From: "FirstBank Compliance Desk" <compliance@firstbanknigeria.com>',
       "Reply-To: <urgent-settlement-desk@gmail.com>",
-      "Subject: URGENT: POS Settlement Frozen — Verify BVN & Pay Clearance Fee",
+      "Subject: URGENT: POS Settlement Frozen. Verify BVN and Pay Clearance Fee",
       "MIME-Version: 1.0",
       "Content-Type: text/html; charset=UTF-8",
       "",
@@ -327,13 +347,13 @@ const DEMO_SCENARIOS: Array<{
     summary: "Telegram shows an unrecognised login email and WhatsApp shows 'Account in review'.",
     lang: "English",
     prompt:
-      "Telegram is showing an email I do not recognise (da***b@smtpany.com — Email will be reset in 6 days / Reset now via SMS) after my account was hacked, and my WhatsApp says 'Account in review'.",
+      "Telegram is showing an email I do not recognise (da***b@smtpany.com, Email will be reset in 6 days / Reset now via SMS) after my account was hacked, and my WhatsApp says 'Account in review'.",
   },
   // No "genuine alert" demo on purpose: forged POS alerts are usually plain text too, so showing a
   // text-only alert that "clears" teaches users the wrong lesson. Only a bank app balance confirms a credit.
   {
-    title: "Fake CBN grant asking for a fee",
-    summary: "No link at all — just a 'grant' you must pay a processing fee to receive.",
+    title: "Fake CBN grant that asks for a fee",
+    summary: "No link at all, just a fake grant that asks you to pay a processing fee.",
     lang: "English",
     prompt:
       "CONGRATULATIONS! Your BVN has been selected for the CBN Palliative Support Grant of N250,000. Pay N5,000 processing fee to 0123456789 (Access Bank, CBN Grant Desk) today to receive your funds within 24 hours.",
@@ -343,25 +363,25 @@ const DEMO_SCENARIOS: Array<{
 // Pidgin for every fixed English string the offline on-device check can produce, so the language
 // toggle still works without a connection (docs/LAUNCH_PLAN.md item 29). Unlisted text stays as-is.
 const OFFLINE_PIDGIN: Record<string, string> = {
-  "SCAM DETECTED (Offline Check) — Do NOT dial that *21* call-forwarding code":
-    "SCAM DETECTED (Offline check) — No dial that *21* call-forwarding code",
-  "SCAM DETECTED (Offline Check) — Claimed transfer exceeds available balance with refund pressure":
-    "SCAM DETECTED (Offline check) — The money wey dem say dem send pass the balance, and dem dey push you to refund",
-  "SCAM DETECTED (Offline Check) — Phishing link asking for sensitive bank details":
-    "SCAM DETECTED (Offline check) — Scam link wey dey ask for your bank details",
+  "Scam detected (offline check). Do not dial that *21* call-forwarding code":
+    "Scam detected (offline check). No dial that *21* call-forwarding code",
+  "Scam detected (offline check). Claimed transfer exceeds available balance with refund pressure":
+    "Scam detected (offline check). The money wey dem say dem send pass the balance, and dem dey push you to refund",
+  "Scam detected (offline check). Phishing link asking for sensitive bank details":
+    "Scam detected (offline check). Scam link wey dey ask for your bank details",
   "Do NOT dial the *21* code. If you already dialled it, tap ##002# below on that SIM to clear call forwarding.":
     "No dial the *21* code. If you don dial am already, tap ##002# for down on that same SIM to cancel call forwarding.",
   "Do NOT release goods, refund money, or click the link. Check your official banking app balance directly.":
     "No release goods, no refund money, no click the link. Check your balance yourself for your official bank app.",
-  "Cancel Call Forwarding (##002#)": "Cancel call forwarding (##002#)",
+  "Step 1: Cancel call forwarding": "Step 1: Cancel call forwarding",
   "Codes starting with *21*, *67*, *61*, or *62* divert your incoming calls and voice codes to another number.":
     "Codes wey start with *21*, *67*, *61* or *62* dey divert your calls and voice codes go another person number.",
   "The claimed credit is larger than the available balance shown, paired with pressure to refund money quickly.":
     "The credit wey dem claim big pass the balance wey show, and dem dey rush you make you refund quick-quick.",
   "Real banks do not ask you to verify your BVN, NIN, PIN, or OTP through an SMS or chat link.":
     "Real bank no dey ask you to confirm BVN, NIN, PIN or OTP through SMS or chat link.",
-  "Offline basic check only — Treat with caution until you verify in your official app":
-    "Offline small check only — Make you careful until you confirm am for your official app",
+  "Offline basic check only. Treat with caution until you verify in your official app":
+    "Offline small check only. Make you careful until you confirm am for your official app",
   "Attached screenshots, emails, or voice notes could not be inspected while offline.":
     "We no fit check the screenshot, email or voice note wey you attach because network no dey.",
   "This message contains payment, account, or link cues that require verification in your official banking app.":
@@ -424,8 +444,8 @@ function buildOfflineHijackResponse(): AgentResponse {
     return {
       headline:
         lang === "Pidgin"
-          ? "Person fit don collect your account — Follow dis steps now"
-          : "Your account may have been taken over — Follow these steps now",
+          ? "Person fit don collect your account"
+          : "Your account may have been taken over",
       tactic_tag: "Account Recovery",
       plain_language_bullets: [
         lang === "Pidgin"
@@ -463,7 +483,7 @@ function buildOfflineHijackResponse(): AgentResponse {
     verdict: "ACTIVE_HIJACK",
     confidence_score: 98,
     local_only_mode: true,
-    basic_check_only: true,
+    basic_check_only: false,
     tactic_tag: en.tactic_tag,
     impersonated_brand: null,
     headline: en.headline,
@@ -591,14 +611,105 @@ function buildOfflineSecureAccountResponse(): AgentResponse {
 
 /**
  * On-Device Offline Basic Verdict Fallback (`buildClientOfflineBasicVerdict`):
- * Runs right in the browser whenever `fetch` fails (`Failed to fetch` — mobile data dropped or
- * server unreachable) so the user NEVER hits a dead-end error without a scoped local verdict.
+ * Runs right in the browser whenever `fetch` fails (`Failed to fetch` when mobile data drops or
+ * the server is unreachable) so the user never hits a dead-end error without a scoped local verdict.
  */
 function buildClientOfflineBasicVerdict(
   query: string,
   lang: Language,
   hasAttachments: boolean
 ): AgentResponse {
+  const trimmedQuery = query.trim();
+  if (!hasAttachments && /^\d{10}$/.test(trimmedQuery)) {
+    const bareEn: LocalizedView = {
+      headline: "Format check only. The check digit is not verified.",
+      tactic_tag: "Format check only. The check digit is not verified.",
+      plain_language_bullets: [
+        "Ten digits alone only confirm the length of the number, not who owns the account.",
+        "Type the bank name alongside the number if you want the CBN check digit tested.",
+      ],
+      what_to_do_next:
+        "Enter the 10-digit number in your official bank app and confirm the registered account name before you send money.",
+      tts_spoken_summary:
+        "Format check only. The check digit is not verified. Enter the number in your official bank app and confirm the account name before you send money.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Confirm the account name in your bank app",
+          payload:
+            "Open your official bank app, enter the 10-digit number, and confirm the registered name matches the person you intend to pay.",
+        },
+      ],
+      follow_up_question: "Did someone ask you to pay into this account?",
+    };
+    const barePcm: LocalizedView = {
+      headline: "Format check only. The check digit is not verified.",
+      tactic_tag: "Format check only. The check digit is not verified.",
+      plain_language_bullets: [
+        "Ten digits alone only show say the number reach ten digits, e no show who get the account.",
+        "Put the bank name join the number if you want make we test the CBN check digit.",
+      ],
+      what_to_do_next:
+        "Type the 10-digit number inside your official bank app and confirm the account name before you send money.",
+      tts_spoken_summary:
+        "Format check only. The check digit is not verified. Type the number inside your official bank app confirm the name before you pay.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Confirm the account name inside your bank app",
+          payload:
+            "Open your official bank app, type the 10-digit number, and confirm say the name match the person you wan pay.",
+        },
+      ],
+      follow_up_question: "Person ask you make you pay inside this account?",
+    };
+    const activeBare = lang === "Pidgin" ? barePcm : bareEn;
+    return {
+      case_id: `offline-bare-${Date.now().toString(36)}`,
+      mode: "PHISHING_TRIAGE",
+      verdict: "GUIDANCE",
+      confidence_score: 90,
+      local_only_mode: true,
+      basic_check_only: false,
+      bank_warning_active: false,
+      offline_network_fallback: true,
+      tactic_tag: activeBare.tactic_tag,
+      impersonated_brand: null,
+      headline: activeBare.headline,
+      plain_language_bullets: activeBare.plain_language_bullets,
+      what_to_do_next: activeBare.what_to_do_next,
+      tts_spoken_summary: activeBare.tts_spoken_summary,
+      action_cards: activeBare.action_cards,
+      follow_up_question: activeBare.follow_up_question,
+      extracted_iocs: {
+        urls: [],
+        phone_numbers: [],
+        ussd_forwarding_targets: [],
+        bank_accounts: [trimmedQuery],
+        apk_or_handles: [],
+      },
+      localized: { English: bareEn, Pidgin: barePcm },
+      nuban_checks: [
+        {
+          typedValue: trimmedQuery,
+          possibleAccountNumber: trimmedQuery,
+          isGuessedFromMobile: false,
+          inferredBankFromText: null,
+          inferredBankNote: "Bank not specified. The check digit cannot be verified from 10 digits alone.",
+          verificationState: "format_only_unverified",
+          badgeLabel: "Format check only. The check digit is not verified.",
+          primaryInstruction: "Confirm the account name in your bank app before paying.",
+          numberCheckNote: "10 digits entered. Confirm the live registered recipient name inside your banking app.",
+          walletQuestionPrompt: null,
+          communityWarningActive: false,
+          communityNote: "Offline: server ledger could not be checked while disconnected.",
+        },
+      ],
+      evidence_basis: ["Offline format check on bare 10-digit account number."],
+      engine_source: "On-Device Offline Fallback",
+    };
+  }
+
   const low = query.toLowerCase();
   if (
     /(hacked|locked\s*out|logged\s*out|account\s+in\s+review|not\s+my\s+email|stole\s+my\s+whatsapp|stole\s+my\s+telegram)/i.test(
@@ -633,17 +744,17 @@ function buildClientOfflineBasicVerdict(
   if (has21Ussd || (hasBalanceMismatch && hasRefundOrPhish) || (hasLink && hasRefundOrPhish)) {
     verdict = "SCAM_DETECTED";
     headline = has21Ussd
-      ? "SCAM DETECTED (Offline Check) — Do NOT dial that *21* call-forwarding code"
+      ? "Scam detected (offline check). Do not dial that *21* call-forwarding code"
       : hasBalanceMismatch
-      ? "SCAM DETECTED (Offline Check) — Claimed transfer exceeds available balance with refund pressure"
-      : "SCAM DETECTED (Offline Check) — Phishing link asking for sensitive bank details";
+      ? "Scam detected (offline check). Claimed transfer exceeds available balance with refund pressure"
+      : "Scam detected (offline check). Phishing link asking for sensitive bank details";
     whatToDo = has21Ussd
       ? "Do NOT dial the *21* code. If you already dialled it, tap ##002# below on that SIM to clear call forwarding."
       : "Do NOT release goods, refund money, or click the link. Check your official banking app balance directly.";
     if (has21Ussd) {
       cards.push({
         type: "DIAL_USSD",
-        label: "Cancel Call Forwarding (##002#)",
+        label: "Step 1: Cancel call forwarding",
         payload: "##002#",
       });
       bullets.push("Codes starting with *21*, *67*, *61*, or *62* divert your incoming calls and voice codes to another number.");
@@ -657,7 +768,7 @@ function buildClientOfflineBasicVerdict(
   } else if (hasAttachments || hasLink || hasRefundOrPhish || hasBalanceMismatch) {
     verdict = "SUSPICIOUS";
     headline =
-      "Offline basic check only — Treat with caution until you verify in your official app";
+      "Offline basic check only. Treat with caution until you verify in your official app";
     bullets.push(
       hasAttachments
         ? "Attached screenshots, emails, or voice notes could not be inspected while offline."
@@ -686,7 +797,7 @@ function buildClientOfflineBasicVerdict(
       inferredBankFromText: bankName,
       inferredBankNote: `Bank inferred from your text: ${bankName} (not verified with the bank).`,
       verificationState: "format_only_unverified",
-      badgeLabel: "Format only — check digit not verified",
+      badgeLabel: "Format check only. The check digit is not verified.",
       primaryInstruction: "Confirm the account name in your bank app before paying.",
       numberCheckNote: `You typed an 11-digit phone number (${m11[1]}). KòbòGuard cannot verify offline whether ${guessed10} belongs to the same person.`,
       walletQuestionPrompt: `Is ${guessed10} (without the leading 0) the exact account number you were given in the ${bankName} app? Wallets can assign account numbers independently of phone numbers.`,
@@ -699,9 +810,9 @@ function buildClientOfflineBasicVerdict(
       possibleAccountNumber: m10[1],
       isGuessedFromMobile: false,
       inferredBankFromText: null,
-      inferredBankNote: "Offline check — bank check digit and ledger could not be verified on the server.",
+      inferredBankNote: "Offline check. Bank check digit and ledger could not be verified on the server.",
       verificationState: "format_only_unverified",
-      badgeLabel: "Format only — check digit not verified",
+      badgeLabel: "Format check only. The check digit is not verified.",
       primaryInstruction: "Confirm the account name in your bank app before paying.",
       numberCheckNote: "10 digits entered. Confirm the live registered recipient name inside your banking app.",
       walletQuestionPrompt: null,
@@ -765,7 +876,7 @@ function buildClientOfflineBasicVerdict(
     },
     localized: offlineLocalized,
     nuban_checks: nubanChecks.length > 0 ? nubanChecks : undefined,
-    evidence_basis: ["Server unreachable — evaluated locally in browser via on-device basic rules."],
+    evidence_basis: ["Server unreachable. Evaluated locally in browser via on-device basic rules."],
     engine_source: "On-Device Offline Fallback",
   };
 }
@@ -778,7 +889,8 @@ export default function KoboGuardPage() {
   }, [language]);
   const [cyberMode, setCyberMode] = useState(false);
   const [showKillSwitch, setShowKillSwitch] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [offlineSavedDateHuman, setOfflineSavedDateHuman] = useState<string | null>(null);
+  const [homeScreenHint, setHomeScreenHint] = useState<string | null>(null);
 
   const [inputText, setInputText] = useState("");
   const [followUpText, setFollowUpText] = useState("");
@@ -839,15 +951,31 @@ export default function KoboGuardPage() {
       if (localStorage.getItem(CLOUD_CONSENT_STORAGE_KEY) === `granted:${PRIVACY_NOTICE_VERSION}`) {
         setCloudConsentGranted(true);
       }
+      const savedIso = localStorage.getItem(OFFLINE_SAVED_AT_STORAGE_KEY);
+      if (savedIso) {
+        const d = new Date(savedIso);
+        if (!Number.isNaN(d.getTime())) {
+          setOfflineSavedDateHuman(
+            d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+          );
+        }
+      }
     } catch {
       // ignore storage errors
     }
 
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 24);
+    const onSwSaved = (evt: Event) => {
+      const savedAt = (evt as CustomEvent<{ savedAt?: string }>).detail?.savedAt;
+      if (!savedAt) return;
+      const d = new Date(savedAt);
+      if (!Number.isNaN(d.getTime())) {
+        setOfflineSavedDateHuman(
+          d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+        );
+      }
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("koboguard:sw-saved", onSwSaved);
+    return () => window.removeEventListener("koboguard:sw-saved", onSwSaved);
   }, []);
 
   useEffect(() => {
@@ -926,14 +1054,28 @@ export default function KoboGuardPage() {
     );
   };
 
+  const hasStoredCloudConsent = (): boolean => {
+    if (cloudConsentGranted) return true;
+    try {
+      if (localStorage.getItem(CLOUD_CONSENT_STORAGE_KEY) === `granted:${PRIVACY_NOTICE_VERSION}`) {
+        setCloudConsentGranted(true);
+        return true;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return false;
+  };
+
   const requestUploadWithConsentCheck = (
     kind: "image" | "audio" | "files",
     incomingFiles?: FileList | File[] | null
   ) => {
+    const consented = hasStoredCloudConsent();
     if (incomingFiles) {
       const arr = Array.from(incomingFiles);
       const hasBinaryMedia = arr.some(isBinaryCloudMedia);
-      if (!cloudConsentGranted && hasBinaryMedia) {
+      if (!consented && hasBinaryMedia) {
         setPendingUploadAction({ kind: "files", files: arr });
         return;
       }
@@ -941,7 +1083,7 @@ export default function KoboGuardPage() {
       return;
     }
 
-    if (!cloudConsentGranted) {
+    if (!consented) {
       setPendingUploadAction({ kind });
       return;
     }
@@ -1099,17 +1241,13 @@ export default function KoboGuardPage() {
     if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
       setResult(null);
       setError(null);
-      setEmptyPromptNotice(
-        language === "Pidgin"
-          ? "Paste di message, bank alert, email, link, or 10-digit account number wey you wan check — or upload screenshot / voice note."
-          : "Paste the message, transfer alert, email, link, or account number you want to check — or upload a screenshot or voice note."
-      );
       textareaRef.current?.focus();
       return;
     }
     setEmptyPromptNotice(null);
 
-    if (!cloudConsentGranted && !offlineFallbackKind) {
+    const consented = hasStoredCloudConsent();
+    if (!consented && !offlineFallbackKind) {
       setPendingUploadAction({
         kind: "check",
         overridePrompt,
@@ -1119,7 +1257,7 @@ export default function KoboGuardPage() {
       return;
     }
 
-    await executeAnalysisNow(overridePrompt, overrideLang, offlineFallbackKind, cloudConsentGranted);
+    await executeAnalysisNow(overridePrompt, overrideLang, offlineFallbackKind, consented);
   };
 
   const executeAnalysisNow = async (
@@ -1133,7 +1271,7 @@ export default function KoboGuardPage() {
     if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
       setResult(null);
       setEmptyPromptNotice(
-        "Paste the message, transfer alert, email, link, or account number you want to check — or upload a screenshot or voice note."
+        "Paste the message, transfer alert, email, link, or account number you want to check, or upload a screenshot or voice note."
       );
       textareaRef.current?.focus();
       return;
@@ -1229,7 +1367,7 @@ export default function KoboGuardPage() {
             const evtType = eventMatch[1].trim();
             const parsedJson = JSON.parse(dataMatch[1]);
             if (evtType === "stage") {
-              // Plain-language phrase by step id (lib/progressMessages.ts) — never the engineer-facing detail.
+              // Plain-language phrase by step id (lib/progressMessages.ts), never the engineer-facing detail.
               setLoadingStage(progressMessage(parsedJson.step, chosenLang));
             } else if (evtType === "preliminary") {
               if (
@@ -1272,7 +1410,7 @@ export default function KoboGuardPage() {
       ) {
         setResult(null);
         setEmptyPromptNotice(
-          "Paste the message, transfer alert, email, link, or account number you want to check — or upload a screenshot or voice note."
+          "Paste the message, transfer alert, email, link, or account number you want to check, or upload a screenshot or voice note."
         );
         textareaRef.current?.focus();
         return;
@@ -1338,7 +1476,7 @@ export default function KoboGuardPage() {
       }
       setError(
         err instanceof Error
-          ? `${err.message} — If you have no data, you can still use 'Bank freeze guide' or 'Someone has my account' offline.`
+          ? `${err.message}. If you have no data, you can still use 'Bank freeze guide' or 'Someone has my account' offline.`
           : "No internet connection. You can still use 'Bank freeze guide' and 'Someone has my account' offline."
       );
     } finally {
@@ -1364,7 +1502,7 @@ export default function KoboGuardPage() {
     window.speechSynthesis.speak(utter);
   };
 
-  // Case-bound TTS playback (`{ caseId, language }` — never arbitrary text; starts ONLY on final verdict)
+  // Case-bound TTS playback (`{ caseId, language }`, never arbitrary text; starts ONLY on final verdict)
   const handlePlayTts = async () => {
     if (!result || loading) return;
     const spoken = activeView?.tts_spoken_summary?.trim();
@@ -1390,7 +1528,6 @@ export default function KoboGuardPage() {
         body: JSON.stringify({
           caseId: result.case_id,
           language,
-          cloudAiConsentConfirmed: cloudConsentGranted,
         }),
       });
       const data = await res.json();
@@ -1516,7 +1653,7 @@ export default function KoboGuardPage() {
     } catch {
       setReportedIndicatorNotes((prev) => ({
         ...prev,
-        [key]: "Network error — could not send report right now.",
+        [key]: "Network error. Could not send report right now.",
       }));
     }
   };
@@ -1595,31 +1732,35 @@ export default function KoboGuardPage() {
   };
 
   const getPlainVerdictTitle = (res: AgentResponse) => {
-    const basicPrefix = res.basic_check_only ? "BASIC CHECK ONLY • " : "";
+    const basicPrefix = res.basic_check_only ? "BASIC CHECK ONLY. " : "";
     switch (res.verdict) {
       case "SCAM_DETECTED":
         return `${basicPrefix}${
           language === "Pidgin"
-            ? "HIGH SCAM RISK — DO NOT PAY OR CLICK"
-            : "SCAM DETECTED — DO NOT PAY OR CLICK"
+            ? "HIGH SCAM RISK. DO NOT PAY OR CLICK"
+            : "SCAM DETECTED. DO NOT PAY OR CLICK"
         }`;
       case "ACTIVE_HIJACK":
         return `${basicPrefix}ACCOUNT RECOVERY STEPS`;
       case "SUSPICIOUS":
         return `${basicPrefix}${
           language === "Pidgin"
-            ? "BE CAREFUL — RED FLAGS FOUND"
-            : "SUSPICIOUS — CHECK IN YOUR BANK APP"
+            ? "BE CAREFUL. RED FLAGS FOUND"
+            : "SUSPICIOUS. CHECK IN YOUR BANK APP"
         }`;
       case "NO_RED_FLAGS":
         return `${basicPrefix}${
           language === "Pidgin"
-            ? "NO OBVIOUS SCAM SIGN — CONFIRM FOR YOUR BANK APP"
-            : "NO RED FLAGS FOUND — CONFIRM IN YOUR BANK APP"
+            ? "NO OBVIOUS SCAM SIGN. CONFIRM FOR YOUR BANK APP"
+            : "NO RED FLAGS FOUND. CONFIRM IN YOUR BANK APP"
         }`;
       case "CHECK_INCOMPLETE":
         // No "BASIC CHECK ONLY" prefix: the title itself already says the check was incomplete.
         return getCheckIncompleteCopy(language, "basic_only").bannerTitle;
+      case "GUIDANCE":
+        return res.mode === "PHISHING_TRIAGE"
+          ? "FORMAT CHECK ONLY. THE CHECK DIGIT IS NOT VERIFIED"
+          : "ACCOUNT PROTECTION STEPS";
       default:
         return "ACCOUNT PROTECTION STEPS";
     }
@@ -1631,18 +1772,23 @@ export default function KoboGuardPage() {
     result?.mode === "ACCOUNT_HIJACK_RESCUE" || result?.mode === "ACCOUNT_HARDENING";
   const hasReadyInput = Boolean(inputText.trim() || mediaFiles.length > 0);
 
-  const surfaceBg = cyberMode ? "bg-[#0B1120] text-slate-100" : "bg-[#F8FAFC] text-slate-900";
+  const surfaceBg = cyberMode ? "bg-[#0B1320] text-[#F5F3EA]" : "bg-[#F5F3EA] text-[#111D2F]";
   const cardBg = cyberMode
-    ? "bg-slate-900 border-slate-700 text-slate-100"
-    : "bg-white border-slate-300 text-slate-900";
+    ? "bg-[#111D2F] border-[#33445E] text-[#F5F3EA]"
+    : "bg-[#FFFEF8] border-[#111D2F] text-[#111D2F]";
   const subtleBg = cyberMode
-    ? "bg-slate-800 border-slate-700 text-slate-100"
-    : "bg-slate-100 border-slate-300 text-slate-900";
-  const mutedText = cyberMode ? "text-slate-300" : "text-slate-700";
+    ? "bg-[#18263C] border-[#33445E] text-[#F5F3EA]"
+    : "bg-[#E6ECE5] border-[#CBD3C9] text-[#111D2F]";
+  const mutedText = cyberMode ? "text-[#CBD5E1]" : "text-[#425063]";
+  const borderStrong = cyberMode ? "border-[#33445E]" : "border-[#111D2F]";
+  const divideStrong = cyberMode ? "divide-[#33445E]" : "divide-[#111D2F]";
+  const boardShadow = cyberMode
+    ? "shadow-[4px_4px_0px_0px_#050911] sm:shadow-[6px_6px_0px_0px_#050911]"
+    : "shadow-[4px_4px_0px_0px_#111D2F] sm:shadow-[6px_6px_0px_0px_#111D2F]";
 
   return (
     <div
-      className={`min-h-screen flex flex-col items-center transition-colors ${surfaceBg}`}
+      className={`min-h-dvh flex flex-col items-center ${surfaceBg}`}
       onPaste={handlePasteEvent}
     >
       <input
@@ -1684,56 +1830,57 @@ export default function KoboGuardPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="cloud-consent-title"
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-6"
         >
-          <div className={`w-full max-w-md rounded-2xl border p-4 space-y-2.5 shadow-xl max-h-[94vh] overflow-y-auto ${cardBg}`}>
-            <h2 id="cloud-consent-title" className="text-sm font-extrabold">
+          <div className={`w-full max-w-md sm:max-w-lg rounded-sm border-2 p-4 sm:p-6 space-y-3 max-h-[94dvh] overflow-y-auto ${cardBg} ${boardShadow}`}>
+            <h2 id="cloud-consent-title" className="kg-display text-base sm:text-lg">
               {language === "Pidgin"
                 ? "Before Your First Cloud AI Check (Privacy Notice)"
                 : "Before Your First Cloud AI Check (NDPA Privacy Notice)"}
             </h2>
-            <ul className={`text-xs leading-snug space-y-1.5 list-disc pl-4 ${mutedText}`}>
+            <ul className={`text-xs sm:text-sm leading-snug space-y-1.5 list-disc pl-4 ${mutedText}`}>
               <li>
                 <strong>What we check:</strong> what you send us, to tell you if it looks like a scam.
-                Before text goes to AI we hide phone, account and card numbers, BVN/NIN, PINs/OTPs and
+                Before text goes to AI we hide phone, account and card numbers, BVN, NIN, PINs, OTPs and
                 the personal part of email addresses.
               </li>
               <li>
-                <strong>Screenshots &amp; voice notes:</strong> screenshots are read on our own server
-                and only the text goes to AI — not the picture. Voice notes are not checked for now.
+                <strong>Screenshots and voice notes:</strong> screenshots are read on our own server
+                and only the text goes to AI, not the picture. Voice notes are not checked for now.
               </li>
               <li>
-                <strong>Who receives it (outside Nigeria — EU &amp; US):</strong> AI services{" "}
-                <strong>Google</strong> (Gemini), <strong>Groq</strong> and <strong>OpenRouter</strong>{" "}
-                get the masked text. <strong>Cloudflare</strong>, <strong>Upstash</strong> and{" "}
-                <strong>Supabase</strong> (EU) host and store limited records. Website and email
-                domain names are looked up with DNS and domain registries.
+                <strong>Where it goes:</strong> external AI and security services in the EU and US
+                process the masked text and domain lookups. Full vendor details are on{" "}
+                <Link href="/privacy" className="underline font-bold">
+                  the privacy page
+                </Link>
+                .
               </li>
               <li>
-                <strong>How long:</strong> results are kept up to 15 minutes; raw numbers and links
-                from scam messages up to 24 hours; a scrambled code of them 30 days.
+                <strong>How long:</strong> results are kept up to 15 minutes, raw numbers and links
+                from scam messages up to 24 hours, and a scrambled code of them for 30 days.
               </li>
               <li>
-                <strong>Your choice:</strong> tap <strong>Cancel</strong> to not send anything. You can
-                ask us to see or delete your data, or withdraw consent, on{" "}
+                <strong>Your choice:</strong> tap <strong>Cancel</strong> if you do not want to send
+                anything. You can ask to see or delete your data, or withdraw consent, on{" "}
                 <Link href="/privacy" className="underline font-bold">
                   the privacy page
                 </Link>
                 .
               </li>
             </ul>
-            <div className="space-y-1.5 pt-0.5">
+            <div className="flex flex-col sm:flex-row-reverse sm:items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => handleCloudConsentDecision("allow_cloud")}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
+                className="w-full sm:flex-1 min-h-[44px] px-4 py-2.5 rounded-sm bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs sm:text-sm font-extrabold cursor-pointer"
               >
                 Continue with Cloud AI
               </button>
               <button
                 type="button"
                 onClick={() => handleCloudConsentDecision("cancel")}
-                className={`w-full min-h-[44px] px-4 py-1.5 rounded-xl text-xs font-bold underline cursor-pointer ${mutedText}`}
+                className={`w-full sm:w-auto min-h-[44px] px-4 py-1.5 rounded-sm text-xs sm:text-sm font-bold underline cursor-pointer ${mutedText}`}
               >
                 Cancel
               </button>
@@ -1742,40 +1889,37 @@ export default function KoboGuardPage() {
         </div>
       )}
 
-      {/* Sticky Top Header (Collapses cleanly to 1 compact row on scroll!) */}
+      {/* Constant Single-Row Sticky Header (StatusIsUp Editorial Bar, Zero Scroll-Driven Resize) */}
       <header
-        className={`w-full max-w-lg sticky top-0 z-20 backdrop-blur border-b px-4 transition-all ${
-          isScrolled ? "py-1.5 space-y-1.5" : "py-2.5 space-y-2"
-        } ${cyberMode ? "bg-[#0B1120]/95 border-slate-800" : "bg-white/95 border-slate-300"}`}
+        className={`w-full sticky top-0 z-20 backdrop-blur border-b ${
+          cyberMode ? "bg-[#0B1320]/95 border-[#33445E]" : "bg-[#F5F3EA]/95 border-[#CBD3C9]"
+        }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div aria-hidden="true" className="w-full h-[3px] grid grid-cols-12">
+          <span className="col-span-5 bg-[#14B65B]" />
+          <span className="col-span-3 bg-[#E3A82B]" />
+          <span className="col-span-4 bg-[#111D2F]" />
+        </div>
+        <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={resetSession}
-            className="min-h-[44px] flex items-center gap-2.5 text-left cursor-pointer min-w-0"
+            className="min-h-[44px] flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer shrink-0"
           >
-            <KoboOMarkIcon size={36} darkMode={cyberMode} />
-            <div className="min-w-0">
-              <KoboWordmark darkMode={cyberMode} className="text-base block" />
-              {!isScrolled && (
-                <p className={`text-xs leading-snug ${mutedText}`}>
-                  {language === "Pidgin"
-                    ? "Check message or link before you act"
-                    : "Check a message or link before you act"}
-                </p>
-              )}
-            </div>
+            <KoboOMarkIcon size={32} darkMode={cyberMode} />
+            <KoboWordmark darkMode={cyberMode} className="text-base sm:text-lg block whitespace-nowrap" />
           </button>
 
-          <div className="flex items-center gap-1.5">
-            {/* Quieter neutral outline outside takeover/bank-warning mode; turns red during takeover or bank-risk warnings! */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowKillSwitch((v) => !v)}
-              className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold leading-tight text-center cursor-pointer border ${
+              className={`min-h-[44px] px-2.5 sm:px-4 py-2 rounded-sm text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider leading-tight text-center cursor-pointer border-2 whitespace-nowrap ${
                 isTakeoverMode || isBankWarningMode || showKillSwitch
                   ? "bg-[#B91C1C] border-[#B91C1C] text-white"
-                  : subtleBg
+                  : cyberMode
+                  ? "bg-[#111D2F] border-[#33445E] text-[#F5F3EA] hover:border-[#14B65B]"
+                  : "bg-[#111D2F] border-[#111D2F] text-[#FFFEF8] hover:bg-[#1C2D46]"
               }`}
             >
               Bank freeze guide
@@ -1784,23 +1928,58 @@ export default function KoboGuardPage() {
               type="button"
               onClick={() => setCyberMode((v) => !v)}
               aria-label={cyberMode ? "Switch to light mode" : "Switch to dark mode"}
-              className={`min-h-[44px] min-w-[44px] px-2.5 py-2 rounded-xl border text-sm font-bold flex items-center justify-center cursor-pointer ${subtleBg}`}
+              className={`min-h-[44px] min-w-[44px] px-2.5 py-2 rounded-sm border-2 text-sm font-bold flex items-center justify-center cursor-pointer ${
+                cyberMode
+                  ? "bg-[#111D2F] border-[#33445E] text-[#F5F3EA]"
+                  : "bg-[#FFFEF8] border-[#111D2F] text-[#111D2F]"
+              }`}
             >
-              <span aria-hidden="true">{cyberMode ? "☀️" : "🌙"}</span>
+              {cyberMode ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
+        </div>
+      </header>
+
+      {/* Responsive Main Stage (Mobile single column, Tablet 2-3 col grids, Desktop 12-col split workspace) */}
+      <main className="w-full max-w-[1360px] mx-auto flex-1 px-4 sm:px-8 lg:px-12 py-4 sm:py-7 lg:py-9 space-y-5 sm:space-y-7">
+        {/* Language Tabs (Scrolls naturally with the page) */}
+        <div className="flex sm:justify-end">
+          <nav
+            aria-label="Choose language"
+            className={`w-full sm:w-72 grid grid-cols-2 gap-1 p-1 rounded-sm border-2 ${
+              cyberMode ? "bg-[#111D2F] border-[#33445E]" : "bg-[#FFFEF8] border-[#111D2F]"
+            }`}
+          >
+            {(["English", "Pidgin"] as Language[]).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => handleLanguageChange(lang)}
+                className={`min-h-[44px] px-2 py-2 text-xs font-extrabold uppercase tracking-wider rounded-sm transition-[transform,opacity] cursor-pointer ${
+                  language === lang
+                    ? "bg-[#0B6E4F] text-white"
+                    : cyberMode
+                    ? "text-[#CBD5E1] hover:text-white"
+                    : "text-[#111D2F] hover:bg-[#E6ECE5]"
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </nav>
         </div>
 
         {/* Offline-Ready Bank & SIM Freeze Reference Guide (14 Verified Official Domain Entries) */}
         {showKillSwitch && (
-          <div className={`rounded-2xl border p-3.5 space-y-2.5 max-h-96 overflow-y-auto ${cardBg}`}>
+          <div className={`rounded-sm border-2 p-4 sm:p-6 space-y-3.5 max-h-96 sm:max-h-[70dvh] overflow-y-auto ${cardBg} ${boardShadow}`}>
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-extrabold text-[#B91C1C]">
                   Bank &amp; SIM Freeze Reference Guide (Works Offline)
                 </p>
                 <p className={`text-xs font-semibold ${mutedText}`}>
-                  Last reviewed: {USSD_DIRECTORY_LAST_REVIEWED_HUMAN} • Next monthly review due:{" "}
+                  Saved offline: {offlineSavedDateHuman ?? USSD_DIRECTORY_LAST_REVIEWED_HUMAN} • Last
+                  reviewed: {USSD_DIRECTORY_LAST_REVIEWED_HUMAN} • Next review due:{" "}
                   {USSD_DIRECTORY_NEXT_REVIEW_HUMAN}
                 </p>
                 {isDirectoryReviewOverdue() && (
@@ -1831,9 +2010,9 @@ export default function KoboGuardPage() {
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               {OFFICIAL_EMERGENCY_KILL_SWITCHES.map((item) => {
-                const isStandardGsm = item.confirmedByPerson !== null;
+                const isStandardMmi = item.confirmedByPerson !== null;
                 return (
                   <div
                     key={item.institution}
@@ -1845,7 +2024,7 @@ export default function KoboGuardPage() {
                         {item.badgeLabel && (
                           <span
                             className={`px-2 py-0.5 rounded text-xs font-bold ${
-                              isStandardGsm
+                              isStandardMmi
                                 ? "bg-emerald-100 text-emerald-950 border border-emerald-400"
                                 : item.category === "Telecom"
                                 ? "bg-sky-100 text-sky-950 border border-sky-400"
@@ -1879,7 +2058,7 @@ export default function KoboGuardPage() {
 
                       <p className={`text-xs leading-snug ${mutedText}`}>{item.instructions}</p>
 
-                      {isStandardGsm && item.verifiedUssdDisplay && (
+                      {isStandardMmi && item.verifiedUssdDisplay && (
                         <p className={`text-xs ${mutedText}`}>
                           <strong>{item.verifiedUssdLabel ?? "Dial"}:</strong>{" "}
                           <span className="font-mono font-bold">{item.verifiedUssdDisplay}</span>
@@ -1893,7 +2072,7 @@ export default function KoboGuardPage() {
                         </p>
                       )}
 
-                      {!isStandardGsm && item.verifiedUssdDisplay && (
+                      {!isStandardMmi && item.verifiedUssdDisplay && (
                         <p className={`text-xs ${mutedText}`}>
                           <strong>{item.verifiedUssdLabel ?? "Verified USSD freeze"}:</strong>{" "}
                           <span className="font-semibold">{item.verifiedUssdDisplay}</span>
@@ -1919,12 +2098,10 @@ export default function KoboGuardPage() {
                       return (
                         <a
                           href={`tel:${primary.tel}`}
-                          className="min-h-[44px] inline-flex items-center px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-extrabold"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-xs font-extrabold"
                         >
-                          <span aria-hidden="true" className="mr-1.5">
-                            📞
-                          </span>
-                          Call {item.institution.split(" (")[0]} — {primary.display}
+                          <PhoneIcon />
+                          <span>Call {item.institution.split(" (")[0]}, {primary.display}</span>
                         </a>
                       );
                     })()}
@@ -1935,13 +2112,13 @@ export default function KoboGuardPage() {
                           <React.Fragment key={uOpt.code}>
                             <a
                               href={buildSafeTelHref(uOpt.code)}
-                              className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-xl bg-[#B91C1C] text-white font-mono text-xs font-extrabold"
+                              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#B91C1C] text-white font-mono text-xs font-extrabold"
                             >
-                              <span aria-hidden="true" className="mr-1.5">
-                                📞
+                              <PhoneIcon />
+                              <span>
+                                Dial {uOpt.code}
+                                {uOpt.note ? ` (${uOpt.note})` : ""}
                               </span>
-                              Dial {uOpt.code}
-                              {uOpt.note ? ` (${uOpt.note})` : ""}
                             </a>
                             <button
                               type="button"
@@ -1949,7 +2126,7 @@ export default function KoboGuardPage() {
                               className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
                             >
                               {copiedUssdCode === uOpt.code
-                                ? `✓ Copied ${uOpt.code}`
+                                ? `Copied ${uOpt.code}`
                                 : `Copy ${uOpt.code}`}
                             </button>
                           </React.Fragment>
@@ -1962,56 +2139,23 @@ export default function KoboGuardPage() {
             </div>
           </div>
         )}
-
-        {/* 2-Button Language Selector (Hides on scroll so sticky header stays 1 row!) */}
-        {!isScrolled && (
-          <nav
-            aria-label="Choose language"
-            className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl border ${subtleBg}`}
-          >
-            {(["English", "Pidgin"] as Language[]).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => handleLanguageChange(lang)}
-                className={`min-h-[44px] px-2 py-2 text-xs font-extrabold rounded-lg transition cursor-pointer ${
-                  language === lang
-                    ? "bg-[#0B6E4F] text-white shadow-sm"
-                    : cyberMode
-                    ? "text-slate-200 hover:text-white"
-                    : "text-slate-800 hover:text-slate-950"
-                }`}
-              >
-                {lang}
-              </button>
-            ))}
-          </nav>
-        )}
-      </header>
-
-      {/* Main Mobile Stage */}
-      <main className="w-full max-w-lg flex-1 px-4 py-4 space-y-4">
-        {/* Direction B Hero Illustration: Skeptical X-Ray Kobo Eye */}
+        {/* Top Payment Safety Card (StatusIsUp Framed Callout Board) */}
         {!result && !loading && (
           <section
-            aria-label="KòbòGuard scrutiny banner"
-            className={`rounded-2xl border px-3.5 py-3 flex items-center gap-3.5 shadow-sm ${
-              cyberMode
-                ? "bg-[#091913] border-[#1E5A46] text-[#F6F4EC]"
-                : "bg-white border-slate-200 text-[#0F2A1F]"
-            }`}
+            aria-label="Bank app check notice"
+            className={`rounded-sm border-2 px-4 py-3.5 sm:px-6 sm:py-5 flex items-center gap-4 sm:gap-5 ${cardBg} ${boardShadow}`}
           >
-            <KoboSkepticalEyeHero size={68} darkMode={cyberMode} xrayEnhanced />
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-extrabold tracking-tight leading-snug">
+            <KoboSkepticalEyeHero size={68} darkMode={cyberMode} frameEnhanced />
+            <div className="min-w-0 space-y-1">
+              <p className="kg-display text-base sm:text-xl lg:text-2xl">
                 {language === "Pidgin"
-                  ? "Shine your eye — wetin be dis alert or link?"
-                  : "Scrutinise every alert, link & email before you act"}
+                  ? "Check the alert for your bank app"
+                  : "Check the alert in your bank app"}
               </p>
-              <p className={`text-xs leading-snug ${mutedText}`}>
+              <p className={`text-xs sm:text-sm font-medium leading-relaxed max-w-3xl ${mutedText}`}>
                 {language === "Pidgin"
-                  ? "No blind 'Safe' tick — we X-Ray red flags so you confirm real credit inside your bank app."
-                  : "No blind 'Safe' ticks — KòbòGuard X-Rays red flags so you confirm real funds in your bank app."}
+                  ? "Credit alert for your phone no be proof say money enter. Open your bank app and confirm the money before you release goods."
+                  : "A credit alert on your phone is not proof of payment. Open your bank app and confirm the money before you release goods."}
               </p>
             </div>
           </section>
@@ -2019,243 +2163,278 @@ export default function KoboGuardPage() {
 
         {/* Three Clear Choices Above the Fold */}
         {!result && !loading && (
-          <section aria-label="What do you need help with?" className="space-y-2">
-            <h1 className="text-sm font-extrabold">
-              {language === "Pidgin" ? "Wetin happen? Pick one:" : "What happened? Choose one:"}
+          <section aria-label="What do you need help with?" className="space-y-3">
+            <h1 className="kg-display text-lg sm:text-2xl">
+              {language === "Pidgin" ? "Wetin happen?" : "What happened?"}
             </h1>
 
-            <div className="grid grid-cols-1 gap-2">
+            <div
+              className={`grid grid-cols-1 sm:grid-cols-3 border-2 rounded-sm overflow-hidden divide-y-2 sm:divide-y-0 sm:divide-x-2 ${borderStrong} ${divideStrong} ${boardShadow}`}
+            >
               <button
                 type="button"
                 onClick={() => textareaRef.current?.focus()}
-                className="w-full min-h-[52px] text-left px-4 py-3 rounded-2xl border-2 border-[#0B6E4F] bg-[#0B6E4F]/10 flex items-center justify-between gap-3 cursor-pointer"
+                className={`w-full h-full min-h-[60px] sm:min-h-[88px] text-left p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer transition-[transform,opacity] ${
+                  cyberMode
+                    ? "bg-[#111D2F] hover:bg-[#18263C] text-[#F5F3EA]"
+                    : "bg-[#FFFEF8] hover:bg-[#E6ECE5]/70 text-[#111D2F]"
+                }`}
               >
-                <span className="text-sm font-extrabold">I got a suspicious message or link</span>
-                <span aria-hidden="true" className="text-sm font-extrabold text-[#08553D]">
-                  ↓
+                <span className="text-sm sm:text-base font-extrabold leading-snug block">
+                  I got a suspicious message or link
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void openEmergencyHijackRescue()}
-                className="w-full min-h-[52px] text-left px-4 py-3 rounded-2xl bg-[#B91C1C] hover:bg-red-800 text-white flex items-center justify-between gap-3 shadow-sm cursor-pointer"
+                className="w-full h-full min-h-[60px] sm:min-h-[88px] text-left p-4 sm:p-5 bg-[#B91C1C] hover:bg-red-800 text-white flex items-center justify-between gap-3 cursor-pointer transition-[transform,opacity]"
               >
-                <div>
-                  <span className="text-sm font-extrabold block">Someone has my account</span>
-                  <span className="text-xs opacity-95 block">
-                    {language === "Pidgin"
-                      ? "My WhatsApp, Telegram, or bank account was taken over"
-                      : "My account was taken over (works offline)"}
+                <div className="space-y-0.5">
+                  <span className="text-sm sm:text-base font-extrabold leading-snug block">
+                    Someone has my account
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider opacity-95 block">
+                    {language === "Pidgin" ? "E dey work offline" : "Works offline"}
                   </span>
                 </div>
-                <span aria-hidden="true" className="text-base font-extrabold shrink-0">
-                  →
-                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void openCalmSecurityGuide()}
-                className={`w-full min-h-[52px] text-left px-4 py-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer ${cardBg}`}
+                className={`w-full h-full min-h-[60px] sm:min-h-[88px] text-left p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer transition-[transform,opacity] ${
+                  cyberMode
+                    ? "bg-[#111D2F] hover:bg-[#18263C] text-[#F5F3EA]"
+                    : "bg-[#FFFEF8] hover:bg-[#E6ECE5]/70 text-[#111D2F]"
+                }`}
               >
-                <span className="text-sm font-extrabold">I want to secure my account</span>
-                <span aria-hidden="true" className="text-base font-extrabold shrink-0">
-                  →
+                <span className="text-sm sm:text-base font-extrabold leading-snug block">
+                  I want to secure my account
                 </span>
               </button>
             </div>
           </section>
         )}
 
-        {/* Message / Link / Screenshot Check Card */}
+        {/* Responsive Home Workspace: Stacked on mobile/tablet, 12-col split (Input + Examples) on desktop */}
         {!result && !loading && (
-          <section
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              requestUploadWithConsentCheck("files", e.dataTransfer.files);
-            }}
-            className={`border rounded-2xl p-4 shadow-sm space-y-3.5 transition ${cardBg} ${
-              isDragging ? "ring-2 ring-[#0B6E4F] border-[#0B6E4F]" : ""
-            }`}
-          >
-            <label htmlFor="koboguard-check-input" className="block text-xs font-extrabold">
-              {language === "Pidgin"
-                ? "Paste or upload message, alert, email, or link"
-                : "Paste or upload a message, alert, email, or link"}
-            </label>
-
-            <textarea
-              id="koboguard-check-input"
-              ref={textareaRef}
-              rows={3}
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder={
-                language === "Pidgin"
-                  ? "Paste bank alert SMS, account number (e.g. OPay 0123456789), WhatsApp message, or link..."
-                  : "Paste an SMS, bank alert, account number and bank (e.g. OPay 0123456789), email, or link..."
-              }
-              className={`w-full rounded-xl border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B6E4F] transition ${
-                cyberMode
-                  ? "bg-slate-950 border-slate-700 text-slate-100 placeholder:text-slate-400"
-                  : "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-600 focus:bg-white"
-              }`}
-            />
-
-            {/* Attached Files Strip */}
-            {mediaFiles.length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className={cyberMode ? "text-emerald-300" : "text-[#08553D]"}>
-                    {mediaFiles.length} of {MAX_ATTACHMENTS} file(s) attached
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setMediaFiles([])}
-                    className="min-h-[44px] px-2 text-[#B91C1C] underline cursor-pointer"
-                  >
-                    Clear all
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-                  {mediaFiles.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className={`relative shrink-0 rounded-xl border overflow-hidden ${subtleBg}`}
-                    >
-                      {item.previewUrl ? (
-                        <img
-                          src={item.previewUrl}
-                          alt={`Uploaded image ${idx + 1}: ${item.name}`}
-                          className="h-20 w-16 object-cover"
-                        />
-                      ) : (
-                        <div className="h-20 w-24 p-2 flex flex-col justify-center items-center text-center">
-                          <span aria-hidden="true" className="text-lg">
-                            {item.mimeType.startsWith("audio/") ? "🎙️" : "📧"}
-                          </span>
-                          <span className="text-xs font-bold truncate w-full">
-                            {item.name}
-                          </span>
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        aria-label={`Remove ${item.name}`}
-                        onClick={() => removeMediaItem(item.id)}
-                        className="absolute top-0 right-0 h-11 w-11 flex items-start justify-end p-1 cursor-pointer"
-                      >
-                        <span className="h-6 w-6 rounded-full bg-black/80 text-white text-xs font-extrabold flex items-center justify-center">
-                          ✕
-                        </span>
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Plain-Language Upload & Check Buttons */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => requestUploadWithConsentCheck("image")}
-                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
-              >
-                <span aria-hidden="true">📸</span>
-                <span>Upload screenshot</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => emlInputRef.current?.click()}
-                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
-              >
-                <span aria-hidden="true">📧</span>
-                <span>Check an email</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => requestUploadWithConsentCheck("audio")}
-                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
-              >
-                <span aria-hidden="true">🎙️</span>
-                <span>Upload voice note</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCheckLinkButton()}
-                className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
-              >
-                <span aria-hidden="true">🔗</span>
-                <span>Check a link</span>
-              </button>
-            </div>
-
-            {/* Honest Point-of-Upload Notice */}
-            <div className={`rounded-xl border p-3 text-xs leading-relaxed space-y-1 ${subtleBg}`}>
-              <p>
-                <strong>Cloud AI protection:</strong> Text (with 10/11-digit numbers, card numbers,
-                and PINs/OTPs masked) and any screenshot or voice note are checked via{" "}
-                <strong>Google LLC</strong>, <strong>Groq</strong>, or <strong>OpenRouter</strong>{" "}
-                (<code>data_collection: &quot;deny&quot;</code>), while <strong>Cloudflare</strong>,{" "}
-                <strong>Upstash</strong> (EU), and <strong>Supabase</strong> (EU) handle edge
-                delivery, rate limits, and keyed-hash telemetry.
-              </p>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link
-                  href="/privacy"
-                  className="min-h-[44px] inline-flex items-center font-extrabold underline"
-                >
-                  Privacy &amp; data rules →
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setPendingUploadAction({ kind: "check" })}
-                  className="min-h-[44px] inline-flex items-center font-extrabold underline cursor-pointer"
-                >
-                  Review Cloud AI notice
-                </button>
-              </div>
-            </div>
-
-            {/* Calm Empty-Input Prompt (No verdict card, no SIM-swap warning, no reporting controls!) */}
-            {emptyPromptNotice && (
-              <div
-                role="status"
-                className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold leading-snug ${subtleBg}`}
-              >
-                {emptyPromptNotice}
-              </div>
-            )}
-
-            {/* Primary Check Button */}
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void runAnalysis()}
-              className={`w-full min-h-[52px] py-3.5 px-4 rounded-xl text-sm font-extrabold transition cursor-pointer ${
-                hasReadyInput
-                  ? "bg-[#0B6E4F] hover:bg-[#08553D] text-white shadow-sm active:scale-95"
-                  : cyberMode
-                  ? "bg-slate-800 text-slate-200 border border-slate-600"
-                  : "bg-slate-200 text-slate-900 border border-slate-400"
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Message / Link / Screenshot Check Board */}
+            <section
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                requestUploadWithConsentCheck("files", e.dataTransfer.files);
+              }}
+              className={`lg:col-span-7 border-2 rounded-sm p-4 sm:p-6 space-y-4 transition-[transform,opacity] ${cardBg} ${boardShadow} ${
+                isDragging ? "ring-2 ring-[#0B6E4F] border-[#0B6E4F]" : ""
               }`}
             >
-              {!hasReadyInput
-                ? "Add a message, link or screenshot first"
-                : language === "Pidgin"
-                ? "Check this"
-                : `Check this${mediaFiles.length > 1 ? ` (${mediaFiles.length} files)` : ""}`}
-            </button>
-          </section>
+              <label htmlFor="koboguard-check-input" className="kg-display text-base sm:text-xl block">
+                {language === "Pidgin"
+                  ? "Paste or upload wetin dem send you"
+                  : "Paste or upload what you received"}
+              </label>
+
+              <textarea
+                id="koboguard-check-input"
+                ref={textareaRef}
+                rows={4}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder={
+                  language === "Pidgin"
+                    ? "Paste SMS, alert, email or link. To check account, type the bank and number, for example OPay 0123456789"
+                    : "Paste an SMS, alert, email or link. To check an account, type the bank and number, for example OPay 0123456789"
+                }
+                className={`w-full sm:min-h-[148px] rounded-sm border-2 p-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0B6E4F] transition-[transform,opacity] ${
+                  cyberMode
+                    ? "bg-[#0B1320] border-[#33445E] text-[#F5F3EA] placeholder:text-slate-400"
+                    : "bg-[#F5F3EA]/60 border-[#111D2F] text-[#111D2F] placeholder:text-[#425063] focus:bg-white"
+                }`}
+              />
+
+              {/* Attached Files Strip */}
+              {mediaFiles.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className={cyberMode ? "text-emerald-300" : "text-[#08553D]"}>
+                      {mediaFiles.length} of {MAX_ATTACHMENTS} file(s) attached
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMediaFiles([])}
+                      className="min-h-[44px] px-2 text-[#B91C1C] underline cursor-pointer"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                    {mediaFiles.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        className={`relative shrink-0 rounded-sm border overflow-hidden ${subtleBg}`}
+                      >
+                        {item.previewUrl ? (
+                          <img
+                            src={item.previewUrl}
+                            alt={`Uploaded image ${idx + 1}: ${item.name}`}
+                            className="h-20 w-16 object-cover"
+                          />
+                        ) : (
+                          <div className="h-20 w-24 p-2 flex flex-col justify-center items-center text-center gap-1">
+                            {item.mimeType.startsWith("audio/") ? <MicIcon size={18} /> : <MailIcon size={18} />}
+                            <span className="text-xs font-bold truncate w-full">
+                              {item.name}
+                            </span>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => removeMediaItem(item.id)}
+                          className="absolute top-0 right-0 h-11 w-11 flex items-start justify-end p-1 cursor-pointer"
+                        >
+                          <span className="h-6 w-6 rounded-full bg-black/80 text-white text-xs font-extrabold flex items-center justify-center">
+                            ✕
+                          </span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Plain-Language Upload & Check Buttons (2x2 on mobile, 4-across on tablet & web) */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => requestUploadWithConsentCheck("image")}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+                >
+                  <ImageIcon />
+                  <span>Upload screenshot</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => emlInputRef.current?.click()}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+                >
+                  <MailIcon />
+                  <span>Check an email</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => requestUploadWithConsentCheck("audio")}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+                >
+                  <MicIcon />
+                  <span>Upload voice note</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCheckLinkButton()}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+                >
+                  <LinkIcon />
+                  <span>Check a link</span>
+                </button>
+              </div>
+
+              {/* Calm Empty-Input Prompt */}
+              {emptyPromptNotice && (
+                <div
+                  role="status"
+                  className={`rounded-sm border px-3.5 py-2.5 text-xs font-semibold leading-snug ${subtleBg}`}
+                >
+                  {emptyPromptNotice}
+                </div>
+              )}
+
+              {/* Primary Call-To-Action Button */}
+              <button
+                type="button"
+                disabled={loading}
+                aria-disabled={!hasReadyInput || loading}
+                onClick={() => {
+                  if (loading) return;
+                  if (!hasReadyInput) {
+                    textareaRef.current?.focus();
+                    return;
+                  }
+                  void runAnalysis();
+                }}
+                className={`w-full min-h-[52px] py-3.5 px-4 rounded-sm text-sm font-extrabold uppercase tracking-wider transition-[transform,opacity] cursor-pointer bg-[#0B6E4F] hover:bg-[#08553D] text-white border-2 ${
+                  cyberMode
+                    ? "border-[#14B65B] shadow-[3px_3px_0px_0px_#050A12]"
+                    : "border-[#111D2F] shadow-[3px_3px_0px_0px_#111D2F]"
+                } active:scale-[0.99]`}
+              >
+                {language === "Pidgin"
+                  ? `Check am now${mediaFiles.length > 1 ? ` (${mediaFiles.length} files)` : ""}`
+                  : `Check now${mediaFiles.length > 1 ? ` (${mediaFiles.length} files)` : ""}`}
+              </button>
+            </section>
+
+            {/* Try an Example Board */}
+            <section className={`lg:col-span-5 border-2 rounded-sm overflow-hidden ${cardBg} ${boardShadow}`}>
+              <div
+                className={`px-4 py-3 border-b-2 ${borderStrong} ${
+                  cyberMode ? "bg-[#18263C]" : "bg-[#E6ECE5]/70"
+                }`}
+              >
+                <h2 className="kg-display text-sm sm:text-base">Try an example</h2>
+              </div>
+              <div
+                className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 divide-y ${
+                  cyberMode ? "divide-[#33445E]" : "divide-[#CBD3C9]"
+                }`}
+              >
+                {DEMO_SCENARIOS.map((demo) => (
+                  <button
+                    key={demo.title}
+                    type="button"
+                    onClick={() => {
+                      if (demo.lang) setLanguage(demo.lang);
+                      setInputText(demo.prompt);
+                      void runAnalysis(demo.prompt, demo.lang);
+                    }}
+                    className={`w-full h-full min-h-[56px] text-left p-3.5 sm:p-4 flex items-start justify-between gap-3 transition-[transform,opacity] cursor-pointer ${
+                      cyberMode ? "hover:bg-[#18263C]" : "hover:bg-[#E6ECE5]/55"
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-xs sm:text-sm font-extrabold leading-snug">{demo.title}</p>
+                      <p className={`text-xs line-clamp-2 leading-relaxed ${mutedText}`}>
+                        {demo.summary}
+                      </p>
+                      {demo.expectedBadge && (
+                        <span className="mt-1 inline-block px-2 py-0.5 rounded-sm bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-extrabold">
+                          ✓ {demo.expectedBadge}
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`shrink-0 px-2 py-0.5 rounded-sm font-mono text-[11px] uppercase tracking-wider font-medium ${
+                        cyberMode
+                          ? "bg-slate-700 text-slate-200 border border-slate-600"
+                          : "bg-slate-200 text-slate-800 border border-slate-300"
+                      }`}
+                    >
+                      Example
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
         )}
 
         {/* Cloudflare Turnstile mounts here only when the server asks for a bot check (invisible unless interaction is needed) */}
@@ -2266,12 +2445,12 @@ export default function KoboGuardPage() {
           <section
             role="status"
             aria-live="polite"
-            className={`border rounded-2xl p-5 space-y-3 shadow-sm ${cardBg}`}
+            className={`max-w-3xl mx-auto w-full border-2 rounded-sm p-5 sm:p-6 space-y-3 ${cardBg} ${boardShadow}`}
           >
-            <p className="text-sm font-extrabold flex items-center gap-2.5">
+            <p className="text-sm sm:text-base font-extrabold flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-3 w-3 rounded-full bg-[#0B6E4F] animate-ping"
+                className="inline-block h-3 w-3 rounded-full bg-[#14B65B] animate-ping"
               />
               <span>{loadingStage || "Checking..."}</span>
             </p>
@@ -2279,8 +2458,8 @@ export default function KoboGuardPage() {
               (preliminaryVerdict.verdict === "SCAM_DETECTED" ||
                 preliminaryVerdict.verdict === "ACTIVE_HIJACK" ||
                 preliminaryVerdict.verdict === "SUSPICIOUS") && (
-                <div className="p-3.5 rounded-xl border border-amber-500 bg-amber-50 text-slate-900 text-xs space-y-1">
-                  <p className="font-extrabold uppercase tracking-wide text-[#92400E]">
+                <div className="p-3.5 rounded-sm border-2 border-amber-500 bg-amber-50 text-slate-900 text-xs space-y-1">
+                  <p className="kg-kicker text-[#92400E]">
                     Early warning (finishing full check...):
                   </p>
                   <p className="font-bold">{preliminaryVerdict.headline}</p>
@@ -2292,59 +2471,23 @@ export default function KoboGuardPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl bg-red-50 border border-red-400 p-3.5 text-xs font-bold text-red-900"
+            className="max-w-3xl mx-auto w-full rounded-sm bg-red-50 border-2 border-red-500 p-3.5 text-xs font-bold text-red-900 flex items-start gap-2"
           >
-            <span aria-hidden="true">⚠️ </span>
-            {error}
+            <AlertIcon className="mt-0.5" />
+            <span>{error}</span>
           </div>
-        )}
-
-        {/* Try an Example Section (Neutral Badge, Plain Subtitles + Genuine NO_RED_FLAGS Sample!) */}
-        {!result && !loading && (
-          <section className="space-y-2">
-            <h2 className={`text-xs font-extrabold uppercase tracking-wider ${mutedText}`}>
-              Try an example
-            </h2>
-            <div className="space-y-2">
-              {DEMO_SCENARIOS.map((demo) => (
-                <button
-                  key={demo.title}
-                  type="button"
-                  onClick={() => {
-                    if (demo.lang) setLanguage(demo.lang);
-                    setInputText(demo.prompt);
-                    void runAnalysis(demo.prompt, demo.lang);
-                  }}
-                  className={`w-full min-h-[52px] text-left border rounded-xl p-3 flex items-center justify-between gap-3 transition cursor-pointer hover:border-[#0B6E4F] ${cardBg}`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold">{demo.title}</p>
-                    <p className={`text-xs line-clamp-2 ${mutedText}`}>{demo.summary}</p>
-                    {demo.expectedBadge && (
-                      <span className="mt-1 inline-block px-2 py-0.5 rounded-md bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-extrabold">
-                        ✓ {demo.expectedBadge}
-                      </span>
-                    )}
-                  </div>
-                  <span className="shrink-0 px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-bold">
-                    Example
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
         )}
 
         {/* ================= RESULT SCREEN: URGENT ACTION ABOVE THE FOLD! ================= */}
         {result && activeView && !loading && (
-          <div className="space-y-3.5">
+          <div className="space-y-4 sm:space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={resetSession}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                className={`min-h-[44px] px-4 py-2 rounded-sm border-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer ${cardBg}`}
               >
-                ← Check another
+                Check another
               </button>
               <div className="flex flex-wrap items-center gap-2">
                 {(() => {
@@ -2367,23 +2510,24 @@ export default function KoboGuardPage() {
                     <button
                       type="button"
                       onClick={() => setShowShareConfirmBox((v) => !v)}
-                      className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-sm border-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 ${
                         showShareConfirmBox
                           ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
                           : subtleBg
                       }`}
                     >
-                      <span aria-hidden="true">📲 </span>
-                      Share group safety tip
+                      <ShareIcon />
+                      <span>Share group safety tip</span>
                     </button>
                   ) : null;
                 })()}
                 <button
                   type="button"
                   onClick={downloadIncidentSummary}
-                  className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-sm border-2 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 ${subtleBg}`}
                 >
-                  <span aria-hidden="true">📄 </span>Save summary (.txt)
+                  <FileTextIcon />
+                  <span>Save summary (.txt)</span>
                 </button>
               </div>
             </div>
@@ -2433,7 +2577,7 @@ export default function KoboGuardPage() {
                         onClick={() => void sharePatternTip(unbrandedText)}
                         className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
                       >
-                        ✓ I confirmed — Share tip
+                        I confirmed, share tip
                       </button>
                       <button
                         type="button"
@@ -2454,21 +2598,336 @@ export default function KoboGuardPage() {
               </div>
             )}
 
-            {/* Main Result Card — Headline + Immediate Action Steps ABOVE THE FOLD */}
-            <article className={`border rounded-2xl overflow-hidden shadow-sm ${cardBg}`}>
-              <div className={`px-4 py-3.5 ${getVerdictBannerStyle(result.verdict)}`}>
-                <p className="text-xs font-black uppercase tracking-wide">
-                  {getPlainVerdictTitle(result)}
-                </p>
-              </div>
+            {/* Responsive Result Grid: Stacked on mobile/tablet, 12-col split on desktop */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+              {/* Main Result Card: Headline and Immediate Action Steps Above the Fold */}
+              <article
+                className={`${
+                  (result.nuban_checks?.length ?? 0) > 0 ||
+                  (result.link_xrays?.length ?? 0) > 0 ||
+                  (result.email_forensics?.length ?? 0) > 0
+                    ? "lg:col-span-7"
+                    : "lg:col-span-8"
+                } border-2 rounded-sm overflow-hidden ${cardBg} ${boardShadow}`}
+              >
+                <div className={`px-4 sm:px-6 py-3.5 ${getVerdictBannerStyle(result.verdict)}`}>
+                  <p className="font-mono text-xs font-medium uppercase tracking-[0.075em]">
+                    {getPlainVerdictTitle(result)}
+                  </p>
+                </div>
 
-              <div className="p-4 space-y-4">
-                <h1 className="text-base font-extrabold leading-snug">{activeView.headline}</h1>
+                <div className="p-4 sm:p-6 space-y-4">
+                  <h1 className="kg-display text-lg sm:text-2xl">{activeView.headline}</h1>
+
+                {/* Urgent ##002# Dialler Button Directly Under the Headline (Step 1) */}
+                {result.mode !== "ACCOUNT_HARDENING" &&
+                  (() => {
+                    const topUssdIdx = activeView.action_cards.findIndex(
+                      (c) =>
+                        c.type === "DIAL_USSD" &&
+                        ALLOWED_SAFE_USSD_PAYLOADS.has(c.payload.replace(/\s+/g, ""))
+                    );
+                    if (topUssdIdx === -1) return null;
+                    const card = activeView.action_cards[topUssdIdx];
+                    const cleanCode = card.payload.replace(/\s+/g, "");
+                    const is002 = cleanCode === "##002#";
+                    const step1Label = /^step\s*1\b/i.test(card.label.trim())
+                      ? card.label.trim()
+                      : `Step 1: ${card.label.trim()}`;
+                    return (
+                      <div className={`border-2 rounded-sm p-3.5 space-y-2.5 ${subtleBg}`}>
+                        <a
+                          href={buildSafeTelHref(cleanCode)}
+                          className="min-h-[52px] flex items-center justify-between w-full p-3.5 rounded-sm font-extrabold border-2 border-[#111D2F] active:scale-[0.99] transition-[transform,opacity] bg-[#B91C1C] hover:bg-red-800 text-white"
+                        >
+                          <span className="text-sm pr-2">{step1Label}</span>
+                          <span className="px-3 py-1.5 rounded-sm bg-black/30 font-mono text-sm shrink-0 inline-flex items-center gap-1.5">
+                            <PhoneIcon />
+                            <span>{cleanCode}</span>
+                          </span>
+                        </a>
+
+                        {is002 && (
+                          <p className="text-xs font-bold text-amber-950 bg-amber-100 border-2 border-amber-500 rounded-sm px-3 py-2 flex items-start gap-1.5">
+                            <SmartphoneIcon className="mt-0.5" />
+                            <span>{DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}</span>
+                          </p>
+                        )}
+
+                        {is002 && (
+                          <p className={`text-xs font-semibold leading-snug ${mutedText}`}>
+                            {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => copyUssdCode(cleanCode)}
+                            className={`min-h-[44px] px-3.5 py-2 rounded-sm border-2 text-xs font-extrabold cursor-pointer ${cardBg}`}
+                          >
+                            {copiedUssdCode === cleanCode
+                              ? `Copied ${cleanCode}`
+                              : `Copy ${cleanCode}`}
+                          </button>
+                          <p className={`text-xs flex-1 min-w-[170px] ${mutedText}`}>
+                            Or open your Phone dialler, paste{" "}
+                            <code className="font-mono font-bold">{cleanCode}</code>, and press Call.
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                {/* 1. WHAT TO DO: SINGLE ACTION STEP LIST */}
+                <div className="space-y-2.5">
+                  <h2 className={`kg-kicker ${mutedText}`}>
+                    What to do
+                  </h2>
+
+                  {/* Show concise summary line ONLY on non-step-by-step message checks */}
+                  {!isStepByStepMode && activeView.what_to_do_next && (
+                    <div
+                      className={`p-3 rounded-sm border-l-4 text-sm font-bold ${
+                        result.verdict === "NO_RED_FLAGS" || result.verdict === "GUIDANCE"
+                          ? `${subtleBg} border-[#111D2F]`
+                          : result.verdict === "CHECK_INCOMPLETE"
+                          ? "bg-amber-50 border-[#92400E] text-slate-900"
+                          : "bg-red-50 border-[#B91C1C] text-slate-900"
+                      }`}
+                    >
+                      {activeView.what_to_do_next}
+                    </div>
+                  )}
+
+                  {/* Interactive Action Steps (Uniform Square Checkboxes on ACCOUNT_HARDENING; Remaining Steps Below Top Dialler) */}
+                  {(() => {
+                    const topUssdIdx =
+                      result.mode !== "ACCOUNT_HARDENING"
+                        ? activeView.action_cards.findIndex(
+                            (c) =>
+                              c.type === "DIAL_USSD" &&
+                              ALLOWED_SAFE_USSD_PAYLOADS.has(c.payload.replace(/\s+/g, ""))
+                          )
+                        : -1;
+                    return activeView.action_cards.map((card, idx) => {
+                      if (idx === topUssdIdx) return null;
+
+                      if (card.type === "DIAL_USSD") {
+                        const cleanCode = card.payload.replace(/\s+/g, "");
+                        if (!ALLOWED_SAFE_USSD_PAYLOADS.has(cleanCode)) return null;
+                        const is002 = cleanCode === "##002#";
+                        const step1Label = /^step\s*1\b/i.test(card.label.trim())
+                          ? card.label.trim()
+                          : `Step 1: ${card.label.trim()}`;
+
+                        // Calm-time ACCOUNT_HARDENING uses uniform square checkboxes across ALL 4 steps (Steps 1 to 4)!
+                        if (result.mode === "ACCOUNT_HARDENING") {
+                          const isDone = Boolean(checkedSteps[idx]);
+                          return (
+                            <div
+                              key={idx}
+                              className={`w-full border-2 rounded-sm p-3.5 space-y-2.5 transition-[transform,opacity] ${cardBg} ${
+                                isDone ? "border-[#0B6E4F] opacity-85" : ""
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={isDone}
+                                onClick={() =>
+                                  setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                                }
+                                className="w-full text-left flex items-start gap-3 cursor-pointer"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                                    isDone
+                                      ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                                      : "border-slate-500 bg-transparent text-transparent"
+                                  }`}
+                                >
+                                  ✓
+                                </span>
+                                <div className="text-xs space-y-1">
+                                  <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
+                                    {step1Label} ({cleanCode})
+                                  </p>
+                                  {is002 && (
+                                    <p className={mutedText}>
+                                      {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
+                                    </p>
+                                  )}
+                                </div>
+                              </button>
+
+                              {is002 && (
+                                <p className="text-xs font-semibold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-2.5 py-1.5 flex items-start gap-1.5">
+                                  <SmartphoneIcon className="mt-0.5" />
+                                  <span>{DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}</span>
+                                </p>
+                              )}
+
+                              <div className="flex flex-wrap items-center gap-2 pl-9">
+                                <a
+                                  href={buildSafeTelHref(cleanCode)}
+                                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-mono text-xs font-extrabold"
+                                >
+                                  <PhoneIcon />
+                                  <span>Dial {cleanCode}</span>
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => copyUssdCode(cleanCode)}
+                                  className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
+                                >
+                                  {copiedUssdCode === cleanCode
+                                    ? `Copied ${cleanCode}`
+                                    : `Copy ${cleanCode}`}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }
+
+                      if (card.type === "COPY_BROADCAST") {
+                        return (
+                          <div key={idx} className={`border rounded-2xl p-3.5 space-y-2.5 ${subtleBg}`}>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-extrabold inline-flex items-center gap-1.5">
+                                <FileTextIcon />
+                                <span>{card.label}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => copyText(card.payload, idx)}
+                                className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                              >
+                                {copiedIndex === idx ? "Copied" : "Copy message"}
+                              </button>
+                            </div>
+                            <p className={`text-xs p-2.5 rounded-xl border ${cardBg}`}>
+                              {card.payload}
+                            </p>
+                          </div>
+                        );
+                      }
+
+                      if (!isStepByStepMode) {
+                        const plainLabel = stripLeadingStepNumber(card.label);
+                        return (
+                          <div
+                            key={idx}
+                            className={`w-full border-2 rounded-sm p-3.5 flex items-start gap-3 ${cardBg}`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="h-6 w-6 rounded-sm bg-[#111D2F] text-white font-mono font-medium text-xs flex items-center justify-center shrink-0 mt-0.5"
+                            >
+                              {idx + 1}
+                            </span>
+                            <div className="text-xs space-y-0.5">
+                              <p className="font-extrabold">
+                                Step {idx + 1}: {plainLabel}
+                              </p>
+                              <p className={mutedText}>{card.payload}</p>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      const isDone = Boolean(checkedSteps[idx]);
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isDone}
+                          onClick={() =>
+                            setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                          }
+                          className={`w-full min-h-[52px] text-left border-2 rounded-sm p-3.5 flex items-start gap-3 transition-[transform,opacity] cursor-pointer ${cardBg} ${
+                            isDone ? "border-[#0B6E4F] opacity-85" : ""
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                              isDone
+                                ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                                : "border-slate-500 bg-transparent text-transparent"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                          <div className="text-xs space-y-0.5">
+                            <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
+                              {card.label}
+                            </p>
+                            <p className={mutedText}>{card.payload}</p>
+                          </div>
+                        </button>
+                      );
+                    });
+                  })()}
+
+                  {/* When nothing suspicious was found, fold bullets directly into "What to do" */}
+                  {!isTakeoverMode &&
+                    result.mode !== "ACCOUNT_HARDENING" &&
+                    (result.verdict === "NO_RED_FLAGS" ||
+                      result.verdict === "GUIDANCE" ||
+                      result.verdict === "CHECK_INCOMPLETE") &&
+                    activeView.plain_language_bullets.length > 0 && (
+                      <ul className="space-y-1.5 text-sm pt-1">
+                        {activeView.plain_language_bullets.map((b, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span aria-hidden="true" className="font-black">
+                              •
+                            </span>
+                            <span>{stripLeadingStepNumber(b)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                </div>
+
+                {/* 2. Flagged Reasons (Shown ONLY when red flags were found; calm note on ACCOUNT_HARDENING) */}
+                {!isTakeoverMode && activeView.plain_language_bullets.length > 0 && (
+                  result.mode === "ACCOUNT_HARDENING" ? (
+                    <div className={`rounded-xl border p-3 text-xs leading-relaxed ${subtleBg}`}>
+                      <p className="font-extrabold mb-0.5">Note on SIM swaps:</p>
+                      {activeView.plain_language_bullets.map((b, idx) => (
+                        <p key={idx} className={mutedText}>
+                          {stripLeadingStepNumber(b)}
+                        </p>
+                      ))}
+                    </div>
+                  ) : result.verdict === "SCAM_DETECTED" || result.verdict === "SUSPICIOUS" ? (
+                    <div>
+                      <h2 className={`text-xs font-extrabold uppercase tracking-wider mb-1.5 ${mutedText}`}>
+                        Why this was flagged
+                      </h2>
+                      <ul className="space-y-1.5 text-sm">
+                        {activeView.plain_language_bullets.map((b, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <span aria-hidden="true" className="font-black">
+                              •
+                            </span>
+                            <span>{stripLeadingStepNumber(b)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null
+                )}
 
                 {result.offline_network_fallback ? (
                   <div className="rounded-xl bg-amber-50 border border-amber-500 px-3 py-2.5 text-xs text-slate-900 space-y-1">
                     <p className="font-semibold">
-                      <strong>Server unreachable — Offline basic check only:</strong> Your browser
+                      <strong>Server unreachable. Offline basic check only:</strong> Your browser
                       could not connect to KòbòGuard&apos;s server, so only on-device pattern rules
                       ran. Cloud AI, live link checks, and ledger checks could not run. Confirm any
                       transfer inside your official bank app.
@@ -2479,7 +2938,7 @@ export default function KoboGuardPage() {
                   <div className="rounded-xl bg-amber-50 border border-amber-500 px-3 py-2.5 text-xs text-slate-900 space-y-1">
                     <p className="font-semibold">
                       <strong>
-                        Cloud AI was not used for this check — on our in-sample test set, local
+                        Cloud AI was not used for this check. On our in-sample test set, local
                         basic checks caught only about half (56%, 14 of 25) of scams:
                       </strong>{" "}
                       External AI providers did not run (or were blocked by pre-launch NDPA gates),
@@ -2494,7 +2953,7 @@ export default function KoboGuardPage() {
                   <div className="rounded-xl bg-amber-50 border border-amber-400 px-3 py-2.5 text-xs text-slate-900 space-y-1">
                     <p className="font-semibold">
                       <strong>
-                        Basic check only (caught about half — 56%, 14 of 25 — of scams on our
+                        Basic check only (caught about half (56%, 14 of 25) of scams on our
                         in-sample test set):
                       </strong>{" "}
                       Checked with KòbòGuard&apos;s local rule, domain, and keyed-hash checks
@@ -2507,280 +2966,19 @@ export default function KoboGuardPage() {
                   </div>
                 ) : null}
 
-                {/* 1. WHAT TO DO — URGENT ACTION DIRECTLY UNDER HEADLINE (ABOVE THE FOLD!) */}
-                <div className="space-y-2.5">
-                  <h2 className={`text-xs font-extrabold uppercase tracking-wider ${mutedText}`}>
-                    What to do
-                  </h2>
-
-                  {/* Show concise summary line ONLY on non-step-by-step message checks */}
-                  {!isStepByStepMode && activeView.what_to_do_next && (
-                    <div
-                      className={`p-3 rounded-xl border-l-4 text-sm font-bold ${
-                        result.verdict === "NO_RED_FLAGS"
-                          ? `${subtleBg} border-slate-500`
-                          : result.verdict === "CHECK_INCOMPLETE"
-                          ? "bg-amber-50 border-[#92400E] text-slate-900"
-                          : "bg-red-50 border-[#B91C1C] text-slate-900"
-                      }`}
-                    >
-                      {activeView.what_to_do_next}
-                    </div>
-                  )}
-
-                  {/* Interactive Action Steps (Uniform Square Checkboxes on ACCOUNT_HARDENING; Urgent Dialer on Hijack / *21*) */}
-                  {activeView.action_cards.map((card, idx) => {
-                    if (card.type === "DIAL_USSD") {
-                      const cleanCode = card.payload.replace(/\s+/g, "");
-                      // Defence in depth: the server already enforces this allowlist, but never render
-                      // a tap-to-dial button for any code outside it (e.g. a *21*<number># forwarding trap).
-                      if (!ALLOWED_SAFE_USSD_PAYLOADS.has(cleanCode)) return null;
-                      const is002 = cleanCode === "##002#";
-
-                      // Calm-time ACCOUNT_HARDENING uses uniform square checkboxes across ALL 4 steps (Steps 1–4)!
-                      if (result.mode === "ACCOUNT_HARDENING") {
-                        const isDone = Boolean(checkedSteps[idx]);
-                        return (
-                          <div
-                            key={idx}
-                            className={`w-full border rounded-2xl p-3.5 space-y-2.5 transition ${cardBg} ${
-                              isDone ? "border-[#0B6E4F] opacity-85" : ""
-                            }`}
-                          >
-                            <button
-                              type="button"
-                              role="checkbox"
-                              aria-checked={isDone}
-                              onClick={() =>
-                                setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                              }
-                              className="w-full text-left flex items-start gap-3 cursor-pointer"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
-                                  isDone
-                                    ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
-                                    : "border-slate-500 bg-transparent text-transparent"
-                                }`}
-                              >
-                                ✓
-                              </span>
-                              <div className="text-xs space-y-1">
-                                <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
-                                  {card.label} ({cleanCode})
-                                </p>
-                                {is002 && (
-                                  <p className={mutedText}>
-                                    {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
-                                  </p>
-                                )}
-                              </div>
-                            </button>
-
-                            {is002 && (
-                              <p className="text-xs font-semibold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-2.5 py-1.5">
-                                <span aria-hidden="true">📱 </span>
-                                {DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}
-                              </p>
-                            )}
-
-                            <div className="flex flex-wrap items-center gap-2 pl-9">
-                              <a
-                                href={buildSafeTelHref(cleanCode)}
-                                className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-mono text-xs font-extrabold"
-                              >
-                                <span aria-hidden="true" className="mr-1.5">
-                                  📞
-                                </span>
-                                Dial {cleanCode}
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => copyUssdCode(cleanCode)}
-                                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
-                              >
-                                {copiedUssdCode === cleanCode
-                                  ? `✓ Copied ${cleanCode}`
-                                  : `Copy ${cleanCode}`}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div key={idx} className={`border rounded-2xl p-3.5 space-y-2.5 ${subtleBg}`}>
-                          {is002 && (
-                            <p className="text-xs font-bold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-3 py-2">
-                              <span aria-hidden="true">📱 </span>
-                              {DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}
-                            </p>
-                          )}
-                          <a
-                            href={buildSafeTelHref(cleanCode)}
-                            className="min-h-[52px] flex items-center justify-between w-full p-3.5 rounded-xl font-extrabold shadow-sm active:scale-95 transition bg-[#B91C1C] hover:bg-red-800 text-white"
-                          >
-                            <span className="text-sm pr-2">{card.label}</span>
-                            <span className="px-3 py-1.5 rounded-lg bg-black/30 font-mono text-sm shrink-0">
-                              <span aria-hidden="true">📞 </span>
-                              {cleanCode}
-                            </span>
-                          </a>
-
-                          {is002 && (
-                            <p className={`text-xs font-semibold leading-snug ${mutedText}`}>
-                              {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
-                            </p>
-                          )}
-
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => copyUssdCode(cleanCode)}
-                              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
-                            >
-                              {copiedUssdCode === cleanCode
-                                ? `✓ Copied ${cleanCode}`
-                                : `Copy ${cleanCode}`}
-                            </button>
-                            <p className={`text-xs flex-1 min-w-[170px] ${mutedText}`}>
-                              Or open your Phone dialler, paste{" "}
-                              <code className="font-mono font-bold">{cleanCode}</code>, and press Call.
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    if (card.type === "COPY_BROADCAST") {
-                      // Copy-only contact text box inside takeover recovery — NO duplicate inline
-                      // "Share" / "Warn on WhatsApp" button competing with the single confirmation-gated
-                      // "Share group safety tip" control!
-                      return (
-                        <div key={idx} className={`border rounded-2xl p-3.5 space-y-2.5 ${subtleBg}`}>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-extrabold">
-                              <span aria-hidden="true">📋 </span>
-                              {card.label}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => copyText(card.payload, idx)}
-                              className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${cardBg}`}
-                            >
-                              {copiedIndex === idx ? "✓ Copied" : "Copy message"}
-                            </button>
-                          </div>
-                          <p className={`text-xs p-2.5 rounded-xl border ${cardBg}`}>
-                            {card.payload}
-                          </p>
-                        </div>
-                      );
-                    }
-
-                    // Step markers: Use interactive SQUARE checkboxes ONLY on tickable multi-step guides,
-                    // and plain numbered sequence badges on non-interactive triage instructions (never radio circles!).
-                    if (!isStepByStepMode) {
-                      return (
-                        <div
-                          key={idx}
-                          className={`w-full border rounded-2xl p-3.5 flex items-start gap-3 ${cardBg}`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="h-6 w-6 rounded-md bg-slate-800 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5"
-                          >
-                            {idx + 1}
-                          </span>
-                          <div className="text-xs space-y-0.5">
-                            <p className="font-extrabold">{card.label}</p>
-                            <p className={mutedText}>{card.payload}</p>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    const isDone = Boolean(checkedSteps[idx]);
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={isDone}
-                        onClick={() =>
-                          setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                        }
-                        className={`w-full min-h-[52px] text-left border rounded-2xl p-3.5 flex items-start gap-3 transition cursor-pointer ${cardBg} ${
-                          isDone ? "border-[#0B6E4F] opacity-85" : ""
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
-                            isDone
-                              ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
-                              : "border-slate-500 bg-transparent text-transparent"
-                          }`}
-                        >
-                          ✓
-                        </span>
-                        <div className="text-xs space-y-0.5">
-                          <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
-                            {card.label}
-                          </p>
-                          <p className={mutedText}>{card.payload}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* 2. Concise Context Bullets (Calm informational note on ACCOUNT_HARDENING; omitted on takeover!) */}
-                {!isTakeoverMode && activeView.plain_language_bullets.length > 0 && (
-                  result.mode === "ACCOUNT_HARDENING" ? (
-                    <div className={`rounded-xl border p-3 text-xs leading-relaxed ${subtleBg}`}>
-                      <p className="font-extrabold mb-0.5">Note on SIM swaps:</p>
-                      {activeView.plain_language_bullets.map((b, idx) => (
-                        <p key={idx} className={mutedText}>
-                          {stripLeadingStepNumber(b)}
-                        </p>
-                      ))}
-                    </div>
-                  ) : (
-                    <div>
-                      <h2 className={`text-xs font-extrabold uppercase tracking-wider mb-1.5 ${mutedText}`}>
-                        {result.verdict === "NO_RED_FLAGS" || result.verdict === "CHECK_INCOMPLETE"
-                          ? "Details"
-                          : "Why this was flagged"}
-                      </h2>
-                      <ul className="space-y-1.5 text-sm">
-                        {activeView.plain_language_bullets.map((b, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <span aria-hidden="true" className="font-black">
-                              •
-                            </span>
-                            <span>{stripLeadingStepNumber(b)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )
-                )}
-
                 {/* 3. Spoken Audio Bar (Starts ONLY on Final Verdict, Case-ID Bound) */}
-                <div className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border ${subtleBg}`}>
+                <div className={`flex items-center justify-between gap-3 p-2.5 rounded-sm border-2 ${subtleBg}`}>
                   <button
                     type="button"
                     onClick={() => void handlePlayTts()}
                     disabled={audioLoading}
-                    className="min-h-[44px] px-3.5 py-2 rounded-lg bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold shrink-0 cursor-pointer transition"
+                    className="min-h-[44px] px-3.5 py-2 rounded-sm bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold uppercase tracking-wider shrink-0 cursor-pointer transition-[transform,opacity]"
                   >
                     {audioLoading
                       ? "Loading voice..."
                       : audioPlaying
-                      ? "⏹ Stop voice"
-                      : `▶ Listen in ${language}`}
+                      ? "Stop voice"
+                      : `Listen in ${language}`}
                   </button>
                   <span className={`text-xs font-bold ${mutedText}`}>{audioProvider}</span>
                 </div>
@@ -2820,8 +3018,8 @@ export default function KoboGuardPage() {
                     <span className={mutedText} aria-live="polite">
                       {feedbackSent
                         ? language === "Pidgin"
-                          ? "Thank you — we don receive am."
-                          : "Thank you — we received your feedback."
+                          ? "Thank you. We don receive am."
+                          : "Thank you. We received your feedback."
                         : feedbackError
                         ? feedbackError
                         : language === "Pidgin"
@@ -2833,17 +3031,19 @@ export default function KoboGuardPage() {
                         type="button"
                         disabled={Boolean(feedbackSent)}
                         onClick={() => void submitEvalFeedback("up")}
-                        className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold cursor-pointer disabled:opacity-60 ${subtleBg}`}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5 ${subtleBg}`}
                       >
-                        <span aria-hidden="true">👍 </span>Yes
+                        <ThumbUpIcon />
+                        <span>Yes</span>
                       </button>
                       <button
                         type="button"
                         disabled={Boolean(feedbackSent)}
                         onClick={() => setShowMistakeNoteBox((v) => !v)}
-                        className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold cursor-pointer disabled:opacity-60 ${subtleBg}`}
+                        className={`min-h-[44px] px-3 py-2 rounded-xl border font-bold cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5 ${subtleBg}`}
                       >
-                        <span aria-hidden="true">👎 </span>Report mistake
+                        <ThumbDownIcon />
+                        <span>Report mistake</span>
                       </button>
                     </div>
                   </div>
@@ -2881,11 +3081,22 @@ export default function KoboGuardPage() {
               </div>
             </article>
 
-            {/* Phone & Account Number Check (Strict Verification Discipline + Prior-Report Status) */}
+            {/* Right-Hand Forensics & Follow-Up Column on Desktop (Stacked Naturally Below on Mobile/Tablet) */}
+            <div
+              className={`${
+                (result.nuban_checks?.length ?? 0) > 0 ||
+                (result.link_xrays?.length ?? 0) > 0 ||
+                (result.email_forensics?.length ?? 0) > 0
+                  ? "lg:col-span-5"
+                  : "lg:col-span-4 lg:sticky lg:top-20"
+              } space-y-4`}
+            >
+              {/* Phone & Account Number Check (Strict Verification Discipline + Prior-Report Status) */}
             {result.nuban_checks && result.nuban_checks.length > 0 && (
-              <section className={`border rounded-2xl p-4 space-y-2.5 ${cardBg}`}>
-                <h2 className="text-xs font-extrabold">
-                  <span aria-hidden="true">🏦 </span>Phone &amp; Account Number Check
+              <section className={`border-2 rounded-sm p-4 sm:p-5 space-y-3 ${cardBg} ${boardShadow}`}>
+                <h2 className="kg-kicker inline-flex items-center gap-1.5">
+                  <BankIcon />
+                  <span>Phone &amp; Account Number Check</span>
                 </h2>
                 {result.nuban_checks.map((nc, idx) => {
                   const repKind = nc.itemKind ?? "bank_account";
@@ -2894,38 +3105,12 @@ export default function KoboGuardPage() {
                   const justReportedMsg = reportedIndicatorNotes[repKey];
                   const isPhoneOnlyCard = repKind === "phone" && !nc.isGuessedFromMobile;
 
-                  const isAccountStepChecked = Boolean(checkedAccountSteps[idx]);
                   return (
                     <div key={idx} className={`p-3 rounded-xl border text-xs space-y-2.5 ${subtleBg}`}>
-                      {/* 1. Interactive First Action: Tickable Name-Check Step + Copy Number Helper */}
+                      {/* 1. Primary Name-Check Guidance + Copy Number Helper (No duplicate Step 1 list!) */}
                       <div className="p-3 rounded-xl bg-amber-100 border border-amber-400 text-slate-950 space-y-2">
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={isAccountStepChecked}
-                          onClick={() =>
-                            setCheckedAccountSteps((prev) => ({
-                              ...prev,
-                              [idx]: !prev[idx],
-                            }))
-                          }
-                          className="w-full text-left flex items-start gap-2.5 cursor-pointer"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`h-5 w-5 rounded border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
-                              isAccountStepChecked
-                                ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
-                                : "border-slate-800 bg-white text-transparent"
-                            }`}
-                          >
-                            ✓
-                          </span>
-                          <span className={`font-extrabold leading-snug ${isAccountStepChecked ? "line-through" : ""}`}>
-                            Step 1: {nc.primaryInstruction}
-                          </span>
-                        </button>
-                        <div className="flex flex-wrap items-center gap-2 pl-7">
+                        <p className="font-extrabold leading-snug">{nc.primaryInstruction}</p>
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -2936,7 +3121,7 @@ export default function KoboGuardPage() {
                             className="min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
                           >
                             {copiedAccountNum === nc.possibleAccountNumber
-                              ? `✓ Copied ${nc.possibleAccountNumber}`
+                              ? `Copied ${nc.possibleAccountNumber}`
                               : isPhoneOnlyCard
                               ? `Copy ${nc.possibleAccountNumber}`
                               : `Copy ${nc.possibleAccountNumber} to check name in bank app`}
@@ -3037,13 +3222,14 @@ export default function KoboGuardPage() {
 
             {/* Link Check Details (Middle-Truncated + Tap-to-Expand + Character Wrap) */}
             {result.link_xrays && result.link_xrays.length > 0 && (
-              <section className={`border rounded-2xl p-4 space-y-2.5 ${cardBg}`}>
-                <h2 className="text-xs font-extrabold">
-                  <span aria-hidden="true">🔗 </span>Website Link Details
+              <section className={`border-2 rounded-sm p-4 sm:p-5 space-y-3 ${cardBg} ${boardShadow}`}>
+                <h2 className="kg-kicker inline-flex items-center gap-1.5">
+                  <LinkIcon />
+                  <span>Website Link Details</span>
                 </h2>
                 {result.link_xrays.map((lx, i) => {
                   const fullDisplay = lx.wasShortenedOrRedirected
-                    ? `${lx.initialUrl}  ➔  ${lx.finalUrl}`
+                    ? `${lx.initialUrl} -> ${lx.finalUrl}`
                     : lx.finalUrl;
                   const mid = truncateUrlMiddle(fullDisplay, 54);
                   const isExpanded = Boolean(expandedLinks[i]);
@@ -3081,9 +3267,10 @@ export default function KoboGuardPage() {
 
             {/* Email Sender Check Details (Masked Sender, Zero Personal Display Names, Reconciled Risk Badge) */}
             {result.email_forensics && result.email_forensics.length > 0 && (
-              <section className={`border rounded-2xl p-4 space-y-3 ${cardBg}`}>
-                <h2 className="text-xs font-extrabold">
-                  <span aria-hidden="true">📧 </span>Email Sender Verification
+              <section className={`border-2 rounded-sm p-4 sm:p-5 space-y-3 ${cardBg} ${boardShadow}`}>
+                <h2 className="kg-kicker inline-flex items-center gap-1.5">
+                  <MailIcon />
+                  <span>Email Sender Verification</span>
                 </h2>
                 {result.email_forensics.map((ef, idx) => {
                   const alignedBadgeLabel =
@@ -3180,8 +3367,9 @@ export default function KoboGuardPage() {
                                 </p>
                               )}
                               {att.riskReason && (
-                                <p className="text-xs font-bold text-[#B91C1C]">
-                                  ⚠️ {att.riskReason}
+                                <p className="text-xs font-bold text-[#B91C1C] flex items-start gap-1.5">
+                                  <AlertIcon className="mt-0.5" />
+                                  <span>{att.riskReason}</span>
                                 </p>
                               )}
                             </div>
@@ -3194,11 +3382,21 @@ export default function KoboGuardPage() {
               </section>
             )}
 
-            {/* One-Tap Follow-Up Reply Buttons (All 3 Languages — Tailored for Email vs SMS vs Takeover!) */}
-            <section className={`border rounded-2xl p-4 space-y-3 ${cardBg}`}>
-              <h2 className="text-xs font-extrabold">
+            {/* One-Tap Follow-Up Reply Buttons (Tailored for Email, SMS, and Takeover) */}
+            <section className={`border-2 rounded-sm p-4 sm:p-5 space-y-3 ${cardBg} ${boardShadow}`}>
+              <h2 className="text-xs sm:text-sm font-extrabold">
                 {activeView.follow_up_question ||
-                  (language === "Pidgin" ? "Tap one quick reply:" : "Tap a quick reply:")}
+                  (result.mode === "ACCOUNT_HIJACK_RESCUE"
+                    ? language === "Pidgin"
+                      ? "Which account get problem now?"
+                      : "Which account is affected?"
+                    : result.mode === "ACCOUNT_HARDENING"
+                    ? language === "Pidgin"
+                      ? "Which app you wan check next?"
+                      : "Which app would you like to secure next?"
+                    : language === "Pidgin"
+                    ? "You don click any link, dial any code or share PIN or OTP?"
+                    : "Did you click a link, dial a code or share a PIN or OTP?")}
               </h2>
 
               <div className="flex flex-wrap gap-2">
@@ -3212,7 +3410,7 @@ export default function KoboGuardPage() {
                     key={chip.label}
                     type="button"
                     onClick={() => void runAnalysis(chip.prompt)}
-                    className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-extrabold cursor-pointer hover:border-[#0B6E4F] ${subtleBg}`}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-sm border-2 text-xs font-extrabold cursor-pointer hover:border-[#0B6E4F] ${subtleBg}`}
                   >
                     {chip.label}
                   </button>
@@ -3220,7 +3418,7 @@ export default function KoboGuardPage() {
                 <button
                   type="button"
                   onClick={() => setShowFreeTextReply((v) => !v)}
-                  className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold underline cursor-pointer ${cardBg}`}
+                  className={`min-h-[44px] px-3 py-2 rounded-sm border-2 text-xs font-semibold underline cursor-pointer ${cardBg}`}
                 >
                   {showFreeTextReply ? "Hide text box" : "Type something else"}
                 </button>
@@ -3232,9 +3430,9 @@ export default function KoboGuardPage() {
                     type="button"
                     onClick={() => requestUploadWithConsentCheck("image")}
                     aria-label="Upload another screenshot"
-                    className={`min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold shrink-0 cursor-pointer ${subtleBg}`}
+                    className={`min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold shrink-0 cursor-pointer flex items-center justify-center ${subtleBg}`}
                   >
-                    <span aria-hidden="true">📸+</span>
+                    <ImageIcon />
                   </button>
                   <input
                     id="koboguard-followup-input"
@@ -3265,34 +3463,64 @@ export default function KoboGuardPage() {
                 </div>
               )}
             </section>
+            </div>
+            </div>
           </div>
         )}
       </main>
 
-      {/* Clean User Footer */}
-      <footer className={`w-full max-w-lg px-4 py-4 text-xs flex flex-wrap items-center justify-between gap-2 ${mutedText}`}>
-        <div className="space-y-0.5">
-          <span className="block">KòbòGuard • Check before you act</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/cti"
-            className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
-          >
-            CTI Dashboard
-          </Link>
-          <Link
-            href="/privacy"
-            className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
-          >
-            Privacy (NDPA)
-          </Link>
-          <Link
-            href="/terms"
-            className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
-          >
-            Terms
-          </Link>
+      {/* Clean Full-Bleed Responsive Footer */}
+      <footer
+        className={`w-full border-t-2 ${
+          cyberMode ? "border-[#33445E] bg-[#0B1320]" : "border-[#CBD3C9] bg-[#F5F3EA]"
+        } text-xs ${mutedText}`}
+      >
+        <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-5 space-y-2">
+          {homeScreenHint && (
+            <p
+              role="status"
+              className={`rounded-sm border px-3 py-2 text-xs font-semibold ${subtleBg}`}
+            >
+              {homeScreenHint}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-wider font-medium block">
+              KòbòGuard
+            </span>
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <button
+                type="button"
+                onClick={async () => {
+                  const outcome = await triggerSaveToHomeScreen();
+                  if (outcome === "accepted") {
+                    setHomeScreenHint("Saved to your home screen.");
+                  } else if (outcome === "already_installed") {
+                    setHomeScreenHint("Already saved to your home screen.");
+                  } else if (outcome === "manual_instructions") {
+                    setHomeScreenHint("Tap Share, then Add to Home Screen.");
+                  } else {
+                    setHomeScreenHint(null);
+                  }
+                }}
+                className="min-h-[44px] px-1 inline-flex items-center justify-center underline font-semibold cursor-pointer"
+              >
+                Save to home screen
+              </button>
+              <Link
+                href="/privacy"
+                className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
+              >
+                Privacy
+              </Link>
+              <Link
+                href="/terms"
+                className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
+              >
+                Terms
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

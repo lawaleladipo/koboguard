@@ -4,12 +4,12 @@
  * - Replaces sensitive numeric identifiers with deterministic per-call indexed placeholders while
  *   keeping `placeholderMap` strictly in volatile server memory for local indicator parsing and
  *   display restoration (`restoreRedactedPlaceholders`):
- *     1. 13–19 digit payment card numbers passing the Luhn check (`[REDACTED_CARD_ENDING_xxxx]`).
+ *     1. 13-19 digit payment card numbers passing the Luhn check (`[REDACTED_CARD_ENDING_xxxx]`).
  *     2. Labeled BVN / NIN values (`[REDACTED_BVN_NIN_n]`).
  *     3. International Nigerian phone numbers (`+234...` -> `[REDACTED_NG_PHONE_n]`).
- *     4. ALL standalone 11-digit numbers (`\b\d{11}\b` — covering unlabeled NINs, BVNs, and local
+ *     4. ALL standalone 11-digit numbers (`\b\d{11}\b`, covering unlabeled NINs, BVNs, and local
  *        mobile numbers -> `[REDACTED_11DIGIT_n]`).
- *     5. ALL standalone 10-digit numbers (`\b\d{10}\b` — covering Nigerian NUBAN bank account
+ *     5. ALL standalone 10-digit numbers (`\b\d{10}\b`, covering Nigerian NUBAN bank account
  *        numbers -> `[REDACTED_10DIGIT_n]`).
  *     6. Explicitly labeled OTP, PIN, CVV, passcode, or password strings (`[REDACTED_SECRET_CODE]`).
  */
@@ -41,7 +41,7 @@ export interface OperationalLaunchGatesStatus {
  * Raw screenshots and voice notes may only go to cloud AI providers covered by a data-processing
  * agreement (paid Gemini / Vertex AI, Groq with zero data retention, a DPA-covered OpenRouter
  * provider). Free tiers may use inputs for training and human review, and redaction can only
- * cover TEXT — an image or recording is sent as-is.
+ * cover TEXT, an image or recording is sent as-is.
  *
  * Off by default. While off: screenshots are still read by the server's local OCR and only the
  * (redacted) text reaches AI; voice notes are not transcribed. Set
@@ -60,8 +60,8 @@ export const MEDIA_NOT_SENT_NOTES = {
       "Because of privacy, we never fit check voice note now. Type wetin the voice note or caller talk, then check again.",
   },
   image: {
-    English: "We read the text in your screenshot on our own server — the picture itself is not sent to AI.",
-    Pidgin: "We read the writing for your screenshot for our own server — we no send the picture go AI.",
+    English: "We read the text in your screenshot on our own server. The picture itself is not sent to AI.",
+    Pidgin: "We read the writing for your screenshot for our own server. We no send the picture go AI.",
   },
 } as const;
 
@@ -145,9 +145,9 @@ export function getOperationalLaunchGatesStatus(): OperationalLaunchGatesStatus 
 
 export const NO_GOOGLE_OR_GROQ_LIMITATIONS = {
   English:
-    "What this fallback basic check can and cannot catch: On our in-sample test set, non-AI rules alone caught only about half (56%, 14 of 25) of scam messages. It checks for *21* call-forwarding codes, balance-mismatch figures, risky email headers/attachments, and known flagged links — but it cannot transcribe voice notes, catch visual screenshot edits missed by OCR, or spot wording-only scams without known patterns. Always confirm every transfer inside your official bank app.",
+    "What this fallback basic check can and cannot catch: On our in-sample test set, non-AI rules alone caught only about half (56%, 14 of 25) of scam messages. It checks for *21* call-forwarding codes, balance-mismatch figures, risky email headers/attachments, and known flagged links, and it cannot transcribe voice notes, catch visual screenshot edits missed by OCR, or spot wording-only scams without known patterns. Always confirm every transfer inside your official bank app.",
   Pidgin:
-    "Wetin dis fallback basic check fit catch and wetin e no fit catch: For our in-sample test set, local check alone catch only about half (56%, 14 out of 25) of scam messages. E dey check *21* call-divert code, balance mismatch number, bad email header/attachment, and known scam link — but e no fit read voice note, e no fit see photoshop screenshot edit if OCR miss am, and e fit miss sweet-mouth scam message wey no carry known code/link. Always confirm money inside your official bank app.",
+    "Wetin dis fallback basic check fit catch and wetin e no fit catch: For our in-sample test set, local check alone catch only about half (56%, 14 out of 25) of scam messages. E dey check *21* call-divert code, balance mismatch number, bad email header/attachment, and known scam link, and e no fit read voice note, e no fit see photoshop screenshot edit if OCR miss am, and e fit miss sweet-mouth scam message wey no carry known code/link. Always confirm money inside your official bank app.",
 } as const;
 
 export function getRetentionWindowMs(): number {
@@ -197,7 +197,7 @@ export function redactPiiBeforeExternalLlm(rawText: string): PiiRedactionResult 
   let placeholderCount = 0;
   let out = rawText;
 
-  // 1. Payment card PANs FIRST (13–19 digits passing Luhn check) — never swapped back to full PAN!
+  // 1. Payment card PANs FIRST (13-19 digits passing Luhn check), never swapped back to full PAN!
   out = out.replace(/\b(?:\d[ -]*?){13,19}\b/g, (candidate) => {
     const digits = candidate.replace(/\D/g, "");
     if (digits.length >= 13 && digits.length <= 19 && passesLuhnCheck(digits)) {
@@ -208,7 +208,7 @@ export function redactPiiBeforeExternalLlm(rawText: string): PiiRedactionResult 
     return candidate;
   });
 
-  // 2. Explicitly labeled BVN / NIN (11 digits) — never swapped back to raw BVN/NIN!
+  // 2. Explicitly labeled BVN / NIN (11 digits), never swapped back to raw BVN/NIN!
   out = out.replace(
     /\b((?:bvn|nin|national\s*id|bank\s*verification(?:\s*number)?)[\s:#=-]{0,12})(\d{11})\b/gi,
     (_m, prefix, digits: string) => {
@@ -305,7 +305,7 @@ export function redactPiiBeforeExternalLlm(rawText: string): PiiRedactionResult 
     return tag;
   });
 
-  // 6. Explicitly labeled PIN / OTP / CVV / Password / Token strings — never swapped back!
+  // 6. Explicitly labeled PIN / OTP / CVV / Password / Token strings, never swapped back!
   out = out.replace(
     /\b((?:pin|otp|cvv|cvc|passcode|password|token\s*code)\s*(?:is|:|=|-)\s*)([A-Za-z0-9!@#$%^&*_-]{3,24})\b/gi,
     (_m, prefix) => {

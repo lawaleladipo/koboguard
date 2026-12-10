@@ -23,7 +23,7 @@ export function isDirectoryReviewOverdue(now: Date = new Date()): boolean {
 }
 
 export const BANK_FREEZE_GUIDE_INTRO =
-  "KòbòGuard cannot freeze your account itself — use your bank's official app or the 24-hour number printed on the back of your debit card (contacts below are copied from each institution's site for offline reference only).";
+  "KòbòGuard cannot freeze your account itself. Use your bank's official app or the 24-hour number printed on the back of your debit card (contacts below are copied from each institution's site for offline reference only).";
 
 export const HOW_TO_UNDO_BANK_FREEZE_DETAIL =
   "Unfreezing usually requires visiting a bank branch with your valid ID and BVN, or completing video verification in your official bank app. Only freeze if you shared your PIN/OTP, lost your phone or SIM, or noticed an unauthorised debit.";
@@ -36,7 +36,7 @@ export const HOW_TO_UNDO_BANK_FREEZE_DETAIL =
 export const CARRIER_DIAL_TESTS_VERIFIED_AT: string | null = null;
 
 export const HELPLINE_STATIC_DISCLAIMER =
-  "Directory notice: Every phone number, 0700 line, WhatsApp line, email, and USSD code below is copied from each institution's official website (checked 30 Nov 2026). KòbòGuard has not dial-tested these numbers and contacts are NOT checked in real time — always cross-check against the 24-hour number printed on the back of your debit card.";
+  "Directory notice: Every phone number, 0700 line, WhatsApp line, email, and USSD code below is copied from each institution's official website (checked 30 Nov 2026). KòbòGuard has not dial-tested these numbers and contacts are NOT checked in real time. Always cross-check against the 24-hour number printed on the back of your debit card.";
 
 /**
  * Audit record of bank/fintech lines withheld from the directory pending a recorded dial test.
@@ -180,63 +180,108 @@ export function getContextualFollowUpChoices(params: {
     ];
   }
 
-  if (mode === "ACCOUNT_HARDENING" || /which app|secure next|check next|60-second|safety check/.test(q)) {
+  if (/pay into this account|pay inside this account/.test(q)) {
     if (lang === "Pidgin") {
       return [
-        { label: "Secure my WhatsApp next", prompt: "Show me how to lock my WhatsApp 6-digit PIN and linked devices." },
-        { label: "Secure my Telegram next", prompt: "Show me how to set my Telegram Two-Step password and recovery email." },
-        { label: "Secure my SIM & bank app", prompt: "Show me how to protect my SIM card and bank app from fraud." },
+        { label: "No, I just dey check the number", prompt: "I want to secure my account and protect my WhatsApp, Telegram, and SIM card." },
+        { label: "Yes, for normal market or transfer", prompt: "Someone asked me to pay into this account for goods or a transfer. How do I verify safely?" },
+        { label: "Yes, dem ask for fee or refund", prompt: "Someone asked me to pay a processing fee or refund money into this account." },
       ];
     }
     return [
-      { label: "Secure my WhatsApp next", prompt: "Show me how to turn on WhatsApp Two-Step PIN and check Linked Devices." },
-      { label: "Secure my Telegram next", prompt: "Show me how to set a Telegram Two-Step password and recovery email." },
-      { label: "Secure my SIM & bank app", prompt: "Show me how to protect my SIM card and banking app." },
+      { label: "No, I am just checking the number", prompt: "I want to secure my account and protect my WhatsApp, Telegram, and SIM card." },
+      { label: "Yes, for a purchase or transfer", prompt: "Someone asked me to pay into this account for goods or a transfer. How do I verify safely?" },
+      { label: "Yes, they asked for a fee or refund", prompt: "Someone asked me to pay a processing fee or refund money into this account." },
     ];
   }
 
-  if (/sms code arrive|receive normal phone calls/.test(q)) {
+  if (/would you like|make we run|60-second|safety check/.test(q)) {
     if (lang === "Pidgin") {
       return [
-        { label: "Yes — SMS code entered my phone", prompt: "Yes, the SMS reset code arrived on my SIM." },
-        { label: "No — SMS code did not arrive", prompt: "No, the SMS reset code did not arrive on my phone." },
+        { label: "Yes, show me the 4 safety steps", prompt: "I want to secure my account and protect my WhatsApp, Telegram, and SIM card." },
+        { label: "Lock my WhatsApp PIN", prompt: "Show me how to lock my WhatsApp 6-digit PIN and linked devices." },
+        { label: "Lock my Telegram password", prompt: "Show me how to set my Telegram Two-Step password and recovery email." },
+      ];
+    }
+    return [
+      { label: "Yes, show me the 4 safety steps", prompt: "I want to secure my account and protect my WhatsApp, Telegram, and SIM card." },
+      { label: "Protect my WhatsApp", prompt: "Show me how to turn on WhatsApp Two-Step PIN and check Linked Devices." },
+      { label: "Protect my Telegram", prompt: "Show me how to set a Telegram Two-Step password and recovery email." },
+    ];
+  }
+
+  if (mode === "ACCOUNT_HARDENING" || /which app|secure next|check next/.test(q)) {
+    if (lang === "Pidgin") {
+      return [
+        { label: "WhatsApp", prompt: "Show me how to lock my WhatsApp 6-digit PIN and linked devices." },
+        { label: "Telegram", prompt: "Show me how to set my Telegram Two-Step password and recovery email." },
+        { label: "My SIM and bank app", prompt: "Show me how to protect my SIM card and bank app from fraud." },
+      ];
+    }
+    return [
+      { label: "WhatsApp", prompt: "Show me how to turn on WhatsApp Two-Step PIN and check Linked Devices." },
+      { label: "Telegram", prompt: "Show me how to set a Telegram Two-Step password and recovery email." },
+      { label: "My SIM and bank app", prompt: "Show me how to protect my SIM card and banking app." },
+    ];
+  }
+
+  if (/sms code arrive/.test(q)) {
+    if (lang === "Pidgin") {
+      return [
+        { label: "Yes, SMS code entered my phone", prompt: "Yes, the SMS reset code arrived on my SIM." },
+        { label: "No, SMS code did not arrive", prompt: "No, the SMS reset code did not arrive on my phone." },
         { label: "My SIM lost network signal", prompt: "My SIM card suddenly has no network signal at all." },
       ];
     }
     return [
-      { label: "Yes — the SMS code arrived", prompt: "Yes, the SMS reset code arrived on my SIM." },
-      { label: "No — the SMS code has not arrived", prompt: "No, the SMS reset code did not arrive on my phone." },
+      { label: "Yes, the SMS code arrived", prompt: "Yes, the SMS reset code arrived on my SIM." },
+      { label: "No, the SMS code has not arrived", prompt: "No, the SMS reset code did not arrive on my phone." },
       { label: "My SIM has lost network signal", prompt: "My SIM card suddenly lost mobile network signal." },
+    ];
+  }
+
+  if (/receive normal phone calls/.test(q)) {
+    if (lang === "Pidgin") {
+      return [
+        { label: "Yes, calls and SMS still dey enter", prompt: "Yes, my SIM still receives normal phone calls and SMS." },
+        { label: "No, my SIM network don quench", prompt: "My SIM card suddenly has no network signal at all." },
+        { label: "My bank app fit dey risk too", prompt: "Someone may also have access to my bank account or OTPs." },
+      ];
+    }
+    return [
+      { label: "Yes, calls and texts still arrive", prompt: "Yes, my SIM still receives normal phone calls and SMS." },
+      { label: "No, my SIM has lost network signal", prompt: "My SIM card suddenly lost mobile network signal." },
+      { label: "My bank app may be affected too", prompt: "I am worried my bank account or OTPs were exposed too." },
     ];
   }
 
   if (/recent transactions|unfamiliar debit|downloaded file/.test(q)) {
     if (lang === "Pidgin") {
       return [
-        { label: "No — my balance still complete", prompt: "No unfamiliar debit occurred; I want to secure my accounts next." },
-        { label: "Yes — money comot for my bank", prompt: "Yes, I already shared my PIN, password, or 6-digit OTP — wetin make I do now?" },
+        { label: "No, my balance still complete", prompt: "No unfamiliar debit occurred; I want to secure my accounts next." },
+        { label: "Yes, money comot for my bank", prompt: "Yes, I already shared my PIN, password, or 6-digit OTP, wetin make I do now?" },
       ];
     }
     return [
-      { label: "No — my bank balance is intact", prompt: "I want to secure my account and protect my WhatsApp, Telegram, and SIM card." },
-      { label: "Yes — I noticed an unfamiliar debit", prompt: "I am worried my bank account or OTPs were exposed too." },
+      { label: "No, my bank balance is intact", prompt: "I want to secure my account and protect my WhatsApp, Telegram, and SIM card." },
+      { label: "Yes, I noticed an unfamiliar debit", prompt: "I am worried my bank account or OTPs were exposed too." },
     ];
   }
 
-  if (mode === "ACCOUNT_HIJACK_RESCUE" || /locked out|which account/.test(q)) {
+  if (mode === "ACCOUNT_HIJACK_RESCUE" || /which account|locked out/.test(q)) {
     if (lang === "Pidgin") {
       return [
-        { label: "Locked out of WhatsApp", prompt: "I am locked out of my WhatsApp account right now." },
-        { label: "Locked out of Telegram", prompt: "I am locked out of my Telegram account right now." },
-        { label: "Worried about my bank money", prompt: "Someone may also have access to my bank account or OTPs." },
-        { label: "Still inside my account", prompt: "I still have access to my app and want to remove the intruder." },
+        { label: "My WhatsApp account", prompt: "I am locked out of my WhatsApp account right now." },
+        { label: "My Telegram account", prompt: "I am locked out of my Telegram account right now." },
+        { label: "My bank app too", prompt: "Someone may also have access to my bank account or OTPs." },
+        { label: "I still dey inside my account", prompt: "I still have access to my app and want to remove the intruder." },
       ];
     }
     return [
-      { label: "Yes — locked out of WhatsApp", prompt: "Yes, I am currently locked out of my WhatsApp account." },
-      { label: "Yes — locked out of Telegram", prompt: "Yes, I am currently locked out of my Telegram account." },
-      { label: "Yes — worried about my bank app", prompt: "I am worried my bank account or OTPs were exposed too." },
-      { label: "No — I still have access", prompt: "No, I still have access and want to remove unfamiliar devices." },
+      { label: "My WhatsApp account", prompt: "Yes, I am currently locked out of my WhatsApp account." },
+      { label: "My Telegram account", prompt: "Yes, I am currently locked out of my Telegram account." },
+      { label: "My bank app too", prompt: "I am worried my bank account or OTPs were exposed too." },
+      { label: "I still have access to my account", prompt: "No, I still have access and want to remove unfamiliar devices." },
     ];
   }
 
@@ -244,33 +289,33 @@ export function getContextualFollowUpChoices(params: {
   if (isEmailCase) {
     if (lang === "Pidgin") {
       return [
-        { label: "No — I never reply, press link, or open file", prompt: "No, I have not replied, clicked any link, or opened any attachment in the email." },
-        { label: "Yes — I pressed link inside di email", prompt: "I clicked a link in the email, but I did not enter my password or PIN." },
-        { label: "Yes — I opened attachment or put password", prompt: "Yes, I opened an attachment or entered my password — wetin make I do now?" },
-        { label: "Yes — I don already send bank transfer", prompt: "Yes, I already sent a bank transfer after reading this email." },
+        { label: "No, I never reply, press link or open file", prompt: "No, I have not replied, clicked any link, or opened any attachment in the email." },
+        { label: "Yes, I pressed a link inside the email", prompt: "I clicked a link in the email, but I did not enter my password or PIN." },
+        { label: "Yes, I opened an attachment or put password", prompt: "Yes, I opened an attachment or entered my password, wetin make I do now?" },
+        { label: "Yes, I don already send bank transfer", prompt: "Yes, I already sent a bank transfer after reading this email." },
       ];
     }
     return [
-      { label: "No — I did not reply, click, or open attachments", prompt: "No, I have not replied, clicked any link, or opened any attachment in the email." },
-      { label: "Yes — I clicked a link in the email", prompt: "I clicked a link in the email, but I did not enter my password or PIN." },
-      { label: "Yes — I opened an attachment or entered my password", prompt: "Yes, I opened an attachment or entered my password — what should I do immediately?" },
-      { label: "Yes — I already sent a bank transfer", prompt: "Yes, I already sent a bank transfer after reading this email." },
+      { label: "No, I did not reply, click or open attachments", prompt: "No, I have not replied, clicked any link, or opened any attachment in the email." },
+      { label: "Yes, I clicked a link in the email", prompt: "I clicked a link in the email, but I did not enter my password or PIN." },
+      { label: "Yes, I opened an attachment or entered my password", prompt: "Yes, I opened an attachment or entered my password, what should I do immediately?" },
+      { label: "Yes, I already sent a bank transfer", prompt: "Yes, I already sent a bank transfer after reading this email." },
     ];
   }
 
   if (lang === "Pidgin") {
     return [
-      { label: "No — I never press am or share code", prompt: "No, I have not clicked the link, dialled any code, or shared my PIN/OTP." },
-      { label: "Yes — I shared my PIN or OTP", prompt: "Yes, I already shared my PIN, password, or 6-digit OTP — wetin make I do now?" },
-      { label: "Yes — I dialled a *21* code", prompt: "Yes, I dialled the *21* code on my phone — how I go clear am?" },
-      { label: "Yes — I clicked the link only", prompt: "I clicked the link but did not enter my PIN or OTP." },
+      { label: "No, I never press am or share code", prompt: "No, I have not clicked the link, dialled any code, or shared my PIN/OTP." },
+      { label: "Yes, I shared my PIN or OTP", prompt: "Yes, I already shared my PIN, password, or 6-digit OTP, wetin make I do now?" },
+      { label: "Yes, I dialled a *21* code", prompt: "Yes, I dialled the *21* code on my phone, how I go clear am?" },
+      { label: "Yes, I clicked the link only", prompt: "I clicked the link but did not enter my PIN or OTP." },
     ];
   }
   return [
-    { label: "No — I have not clicked or shared anything", prompt: "No, I have not clicked the link, dialled any code, or shared my PIN or OTP." },
-    { label: "Yes — I shared a PIN, OTP, or password", prompt: "Yes, I already shared my PIN, password, or 6-digit OTP — what should I do immediately?" },
-    { label: "Yes — I dialled a *21* code", prompt: "Yes, I already dialled a *21* code on my SIM." },
-    { label: "Yes — I clicked the link only", prompt: "I clicked the link, but I did not enter my PIN, card details, or OTP." },
+    { label: "No, I have not clicked or shared anything", prompt: "No, I have not clicked the link, dialled any code, or shared my PIN or OTP." },
+    { label: "Yes, I shared a PIN, OTP or password", prompt: "Yes, I already shared my PIN, password, or 6-digit OTP, what should I do immediately?" },
+    { label: "Yes, I dialled a *21* code", prompt: "Yes, I already dialled a *21* code on my SIM." },
+    { label: "Yes, I clicked the link only", prompt: "I clicked the link, but I did not enter my PIN, card details, or OTP." },
   ];
 }
 
@@ -314,7 +359,7 @@ export function buildDefangedWhatsAppWarning(params: {
     : "";
 
   return [
-    `⚠️ Security Heads-Up (KòbòGuard Safety Check):`,
+    `Security Heads-Up (KòbòGuard Safety Check):`,
     `A message${brandNote} (${params.tacticTag}) has been reported as suspicious.`,
     sampleHost ? `Defanged link indicator (do NOT open): ${sampleHost}` : null,
     `Safety reminder: Never share 6-digit OTPs/PINs, dial ##002# on your bank/WhatsApp SIM if asked to dial *21* codes, and confirm all alerts inside your official bank app.`,
@@ -430,14 +475,14 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
   {
     institution: "Cancel Call Forwarding (All Networks)",
     category: "Telecom",
-    badgeLabel: "Standard code — works on every network",
+    badgeLabel: "Standard code, works on every network",
     ussdCode: "##002#",
     dialPayload: "##002#",
     verifiedUssdLabel: "Dial",
     verifiedUssdDisplay: "##002#",
     verifiedUssdOptions: [{ code: "##002#" }],
     inAppFreezeLabel: "Phone settings route",
-    inAppFreezeRoute: "Phone Settings → Calls → Call Forwarding → Disable all",
+    inAppFreezeRoute: "Phone Settings -> Calls -> Call Forwarding -> Disable all",
     scopeNote: "This clears call forwarding only. It does not stop an operator SIM swap.",
     officialHelpline: null,
     retrievedAt: "2026-11-30",
@@ -450,10 +495,10 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     verbatimSourceQuote:
       "Clause 6.5.2: Erasure : ##SC*SI#; Annex B Table B.1 (22.082): CFU 21, CF Busy 67, CF No Reply 61, CF Not Reachable 62, all CF 002",
     verifiedFromSavedSnapshot: true,
-    confirmedByPerson: "3GPP TS 22.030 V17.0.0 Standard GSM MMI (universal call-diversion erasure)",
+    confirmedByPerson: "3GPP TS 22.030 V17.0.0 Standard mobile MMI (universal call-diversion erasure)",
     humanConfirmationStatus: "confirmed_standard_mmi",
     instructions:
-      "Clears *21*, *67*, *61*, and *62* call diversions across GSM networks. (Using two SIMs? Check Phone Settings → SIM Manager first to confirm which SIM is linked to your bank and WhatsApp, then dial on that exact SIM.)",
+      "Clears *21*, *67*, *61*, and *62* call diversions across mobile networks. (Using two SIMs? Check Phone Settings -> SIM Manager first to confirm which SIM is linked to your bank and WhatsApp, then dial on that exact SIM.)",
   },
   {
     institution: "MTN / Airtel / Glo / 9mobile (Bar Lost or Swapped SIM)",
@@ -494,7 +539,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     ],
     ussdCode: null,
     dialPayload: null,
-    verifiedUssdLabel: "USSD code (not confirmed by KòbòGuard — check with the bank before dialling)",
+    verifiedUssdLabel: "USSD code (not confirmed by KòbòGuard, check with the bank before dialling)",
     verifiedUssdDisplay: "*5573*911#",
     inAppFreezeLabel: "In-app freeze route",
     inAppFreezeRoute: "Moniepoint App → Cards / Security → Freeze Card or Restrict Account",
@@ -532,7 +577,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     ],
     ussdCode: null,
     dialPayload: null,
-    verifiedUssdLabel: "USSD code (not confirmed by KòbòGuard — check with the bank before dialling)",
+    verifiedUssdLabel: "USSD code (not confirmed by KòbòGuard, check with the bank before dialling)",
     verifiedUssdDisplay: "*955*131# (lock account) or *955*132# (lock card)",
     inAppFreezeLabel: "In-app freeze route",
     inAppFreezeRoute: "OPay App → Me → Account Security → Emergency Lock",
@@ -570,7 +615,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     ],
     ussdCode: null,
     dialPayload: null,
-    verifiedUssdLabel: "USSD code (not confirmed by KòbòGuard — check with the bank before dialling)",
+    verifiedUssdLabel: "USSD code (not confirmed by KòbòGuard, check with the bank before dialling)",
     verifiedUssdDisplay: "*945*911# (block account)",
     inAppFreezeLabel: "In-app freeze route",
     inAppFreezeRoute: "ALAT App → Security / Cards → Lock Card & Restrict Account",
@@ -578,7 +623,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     contactLines: [
       {
         label: "Phone",
-        value: "07000787753 (07000PURPLE) / +234 803 900 3700 / 01 277 7700 (lines 7700–7709)",
+        value: "07000787753 (07000PURPLE) / +234 803 900 3700 / 01 277 7700 (lines 7700-7709)",
       },
       {
         label: "WhatsApp",
@@ -616,7 +661,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     officialHelpline: "+234 700 4826 66328 / +234 201 448 0000 / +234 802 900 2900 / +234 803 900 3900",
     contactLines: [
       {
-        label: "Phone — GTConnect",
+        label: "Phone. GTConnect",
         value: "+234 700 4826 66328 / +234 201 448 0000 / +234 802 900 2900 / +234 803 900 3900",
       },
       {
@@ -697,7 +742,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     officialHelpline: "0700 936 4842265 / +234 201 278 7000 / 0911 987 7000",
     contactLines: [
       {
-        label: "Phone — ZenithDirect 24hr",
+        label: "Phone. ZenithDirect 24hr",
         value: "0700 936 4842265 (0700ZENITHBANK) / +234 201 278 7000 / 0911 987 7000",
       },
       {
@@ -733,7 +778,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     officialHelpline: "0201 448 5500 / +234 708 062 5000 / +234 807 019 4190 / 0201 227 8000",
     contactLines: [
       {
-        label: "Phone — FirstContact",
+        label: "Phone. FirstContact",
         value:
           "0201 448 5500 / +234 708 062 5000 / +234 807 019 4190 / 0201 227 8000 (also advertised as 0700-FIRSTCONTACT)",
       },
@@ -772,11 +817,11 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     officialHelpline: "0700 225 5822 / 0201 280 8800 / 0201 280 8822",
     contactLines: [
       {
-        label: "Phone — Fraud Help Desk",
+        label: "Phone. Fraud Help Desk",
         value: "0201 280 8800 / 0201 280 8822",
       },
       {
-        label: "Phone — General Contact",
+        label: "Phone. General Contact",
         value: "0700 225 5822 (0700-CALL-UBA) / 0201 280 8822 / 0201 280 7000",
       },
       {
@@ -814,15 +859,15 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     officialHelpline: "0700 909 9099 / 0201 422 2222 / 0201 422 4444",
     contactLines: [
       {
-        label: "Phone — Customer Care",
+        label: "Phone. Customer Care",
         value: "0700 909 9099 / 0201 422 2222",
       },
       {
-        label: "Phone — Anti-Fraud",
+        label: "Phone. Anti-Fraud",
         value: "0201 422 4444",
       },
       {
-        label: "Phone — Standard Bank group fraud line (South Africa, international call charges)",
+        label: "Phone. Standard Bank group fraud line (South Africa, international call charges)",
         value: "+27 31 571 5459",
       },
       {
@@ -856,7 +901,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     officialHelpline: "0700 343 35489 / +234 908 798 9069",
     contactLines: [
       {
-        label: "Phone — 24/7",
+        label: "Phone, 24/7",
         value: "0700 343 35489 / +234 908 798 9069",
       },
       {
@@ -898,7 +943,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
       {
         label: "Phone",
         value:
-          "0700022555832 (phone support is not 24/7 — block your card inside the official Kuda app immediately)",
+          "0700022555832 (phone support is not 24/7, block your card inside the official Kuda app immediately)",
       },
       {
         label: "Email",
@@ -916,7 +961,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     confirmedByPerson: null,
     humanConfirmationStatus: "confirm_with_bank_before_reliance",
     instructions:
-      "Block your card inside the official Kuda app immediately. Phone support is not 24/7 — outside operating hours, use the app.",
+      "Block your card inside the official Kuda app immediately. Phone support is not 24/7, outside operating hours, use the app.",
   },
   {
     institution: "PalmPay",
@@ -928,7 +973,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     ussdCode: null,
     dialPayload: null,
     inAppFreezeLabel: "In-app freeze route",
-    inAppFreezeRoute: "PalmPay App → Me → Security Center → Freeze Account or Card",
+    inAppFreezeRoute: "PalmPay App -> Me -> Security Centre -> Freeze Account or Card",
     officialHelpline: "+234 2018886888",
     contactLines: [
       {
@@ -938,7 +983,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
       {
         label: "Email",
         value:
-          "palmpay-business@palmpay-inc.com (business inquiries only — use the official app or phone line for personal account freezes)",
+          "palmpay-business@palmpay-inc.com (business inquiries only, use the official app or phone line for personal account freezes)",
       },
     ],
     retrievedAt: "2026-11-30",
@@ -952,7 +997,7 @@ export const OFFICIAL_EMERGENCY_KILL_SWITCHES: BankKillSwitch[] = [
     confirmedByPerson: null,
     humanConfirmationStatus: "confirm_with_bank_before_reliance",
     instructions:
-      "Freeze your wallet or card inside the official PalmPay app, or call PalmPay Customer Service. (PalmPay lists no WhatsApp support number on its contact page — ignore WhatsApp numbers found online.)",
+      "Freeze your wallet or card inside the official PalmPay app, or call PalmPay Customer Service. (PalmPay lists no WhatsApp support number on its contact page, ignore WhatsApp numbers found online.)",
   },
 ];
 
@@ -987,22 +1032,22 @@ export const OFFLINE_HIJACK_RESCUE_STEPS: Record<
   }
 > = {
   English: {
-    headline: "Someone Has Your Account — Follow These 4 Steps Now",
+    headline: "Your account may have been taken over",
     steps: [
-      "1. Cancel hidden call forwarding on your bank/WhatsApp SIM by dialling ##002# (does not stop a SIM swap — if signal disappears, call your mobile operator from another phone).",
+      "1. Cancel hidden call forwarding on your bank/WhatsApp SIM by dialling ##002# (does not stop a SIM swap, if signal disappears, call your mobile operator from another phone).",
       "2. Open WhatsApp or Telegram on your phone, request a fresh SMS code, and tap 'Reset now via SMS' if an unrecognised email appears.",
-      "3. Go to Settings → Linked Devices / Devices and log out every unfamiliar computer or browser.",
+      "3. Go to Settings, then Linked Devices or Devices, and log out every unfamiliar computer or browser.",
       "4. If money is at risk, tap 'Bank freeze guide' at the top of this screen for your bank's official block steps.",
     ],
     whatToDoNext:
       "Dial ##002# on your bank/WhatsApp SIM first, then log back into your app and warn close contacts not to send money.",
   },
   Pidgin: {
-    headline: "Person Don Collect Your Account — Follow Dis 4 Steps Now-Now",
+    headline: "Person fit don collect your account",
     steps: [
       "1. Dial ##002# for the SIM wey join your bank and WhatsApp so OTP call no go divert go scammer phone.",
       "2. Open your WhatsApp or Telegram request new SMS code, and press 'Reset now via SMS' if strange email show.",
-      "3. Enter Settings → Linked Devices / Devices comot any computer or browser wey you no sabi.",
+      "3. Enter Settings, then Linked Devices or Devices, and comot any computer or browser wey you no sabi.",
       "4. If your bank money dey risk, press 'Bank freeze guide' for top see your bank official block steps.",
     ],
     whatToDoNext:

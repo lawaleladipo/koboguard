@@ -2,7 +2,7 @@
 /**
  * Runs lib/scamCoverageEvalSet.ts against a RUNNING KòbòGuard server's real AI waterfall and
  * reports, per scam type, whether each case was flagged. Uses your configured AI keys (one scan
- * per case, ~18 scans) — so run it deliberately, not in CI.
+ * per case, ~18 scans), so run it deliberately, not in CI.
  *
  *   npm run eval:coverage                         # against http://localhost:3000
  *   KOBOGUARD_BASE_URL=https://staging.example npm run eval:coverage
@@ -47,6 +47,6 @@ const out = [
   "",
   "| Scam type | Case | Lang | Verdict | |",
   "|---|---|---|---|---|",
-  ...rows.map((r) => `| ${r.scamType} | ${r.id} | ${r.lang} | ${r.verdict} | ${caught.has(r.verdict) ? "✅" : "❌"} |`),
+  ...rows.map((r) => `| ${r.scamType} | ${r.id} | ${r.lang} | ${r.verdict} | ${caught.has(r.verdict) ? "PASS" : "FAIL"} |`),
 ];
 process.stdout.write(`${out.join("\n")}\n`);

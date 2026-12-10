@@ -1,4 +1,4 @@
-# KòbòGuard — NDPA 2023 Data Protection Impact Assessment (DPIA) & Processor Register
+# KòbòGuard. NDPA 2023 Data Protection Impact Assessment (DPIA) & Processor Register
 
 > **Document Status:** **APPROVED (`2026-12-01T23:06:00Z`)**  
 > **Operational & Domain Note:** DPCO cross-border processor disclosures (`KOBOGUARD_DPCO_SIGNED_OFF_AT`), privacy/dispute request channels (`KOBOGUARD_PRIVACY_MAILBOX_VERIFIED_AT`, `KOBOGUARD_DISPUTE_MAILBOX_VERIFIED_AT`), and bank/carrier freeze directory checks (`KOBOGUARD_WRITTEN_BANK_FREEZE_VERIFIED_AT`) are enabled (`launchReady: true` with `KOBOGUARD_ENFORCE_LAUNCH_GATES=true`). Because the `koboguard.ng` domain has not yet been purchased (`KOBOGUARD_DOMAIN_REGISTERED=false`), data-subject objection, erasure, and indicator-dispute requests are served live in-app via `/privacy` (`POST /api/privacy-request`, issuing instant receipt IDs) until `koboguard.ng` DNS/MX records are provisioned. Language scope is **English & Nigerian Pidgin** (Cloud AI mode).
@@ -11,7 +11,7 @@ KòbòGuard processes user-submitted suspicious SMS messages, links, `.eml` emai
 
 | Data Category | Sensitivity under NDPA 2023 | Technical Minimisation Applied |
 | :--- | :--- | :--- |
-| Pasted SMS, WhatsApp, or email text | Personal / financial context | Pre-LLM regex & Luhn redaction (`lib/ndpaPrivacy.ts`) replaces 13–19 digit PANs, labelled BVNs/NINs, `+234` phone numbers, standalone 10/11-digit numbers, and labelled PINs/OTPs with local placeholders before any external AI call. |
+| Pasted SMS, WhatsApp, or email text | Personal / financial context | Pre-LLM regex & Luhn redaction (`lib/ndpaPrivacy.ts`) replaces 13-19 digit PANs, labelled BVNs/NINs, `+234` phone numbers, standalone 10/11-digit numbers, and labelled PINs/OTPs with local placeholders before any external AI call. |
 | Uploaded screenshots & voice notes | Potentially sensitive personal data (unredacted names, faces, balances, voice audio) | Processed in volatile memory only and discarded immediately after inference; requires explicit pre-check user consent (`Cloud AI` modal) before upload or analysis. |
 | Extracted phone & 10-digit account numbers | Personal identifiers (may belong to innocent third-party or takeover victims) | Never stored in plaintext in Redis or PostgreSQL; transformed with a server-secret `HMAC-SHA256` key (`KOBOGUARD_IOC_HASH_SALT`) into 64-character hex digests (`30-day` TTL). |
 | Client network metadata (IP address, pseudonymous browser cookie) | Online identifiers | Rate-limit counters (`10 min` TTL) and per-`(indicator, IP)` token caps (`30-day` TTL) stored as hashed keys in Upstash Redis; browser cookie `koboguard_sub_v1` contains only a random 128-bit hex ID + HMAC (`30-day` TTL, zero PII). |

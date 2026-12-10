@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# KòbòGuard — 2 GB EU Ubuntu 24.04 VPS + Cloudflare Tunnel Bootstrap
+# KòbòGuard - 2 GB EU Ubuntu 24.04 VPS + Cloudflare Tunnel Bootstrap
 # ============================================================================
 # Automates docs/deploy.md ("Shape: one container on one VM"):
 #   1. Ensures 2 GB swapfile headroom on 2 GB RAM VMs (prevents OCR burst OOMs)

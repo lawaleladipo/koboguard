@@ -3,11 +3,11 @@
  * KòbòGuard Brand & PWA Icon Suite Generator (`scripts/generate-brand-assets.mjs`)
  *
  * Shared Design Choices:
- * - Deep Naira Green (`#0B6E4F`) — trust & structural anchor
- * - Kobo-Coin Gold (`#E3A82B`) — money, kobo coin & scrutiny accent
- * - Dark Ink (`#0F2A1F`) — typography, pupil & dark-mode surface
- * - Warm Coin Ivory (`#F6F4EC`) — tactile coin-ring contrast on green/dark tiles
- * - Zero checkmarks by design: KòbòGuard never promises "SAFE" — every mark conveys scrutiny.
+ * - Deep Naira Green (`#0B6E4F`), trust & structural anchor
+ * - Kobo-Coin Gold (`#E3A82B`), money, kobo coin & verification accent
+ * - Dark Ink (`#0F2A1F`), typography, pupil & dark-mode surface
+ * - Warm Coin Ivory (`#F6F4EC`), tactile coin-ring contrast on green/dark tiles
+ * - Zero checkmarks by design: KòbòGuard never promises "SAFE", every mark conveys verification.
  *
  * Generates clean SVGs + 512px, 192px, and 32px PNGs via Next.js's built-in Rust `resvg.wasm`.
  */
@@ -89,7 +89,7 @@ function svgCoinShield({ mode = "light", sizeHint = 512 } = {}) {
 
 /**
  * Direction B · Skeptical Eye
- * Kobo-coin iris, dashed horizontal scan line (OCR / Link X-Ray), and raised grave-accent eyebrow (`ò`).
+ * Kobo-coin iris, dashed horizontal scan line (OCR / Link check), and raised grave-accent eyebrow (`ò`).
  */
 function svgSkepticalEye({ mode = "light", sizeHint = 512 } = {}) {
   const isSmall = sizeHint <= 48;
@@ -189,10 +189,10 @@ function svgOMark({ mode = "light", sizeHint = 512, maskable = false } = {}) {
 }
 
 /**
- * Direction B+ (Pushed Further) · Skeptical X-Ray Kobo Lens
+ * Direction B+ (Pushed Further) · Skeptical Framed Kobo Lens
  * Evolves Direction B by uniting the whole brand system:
  * 1. Milled kobo-coin edge dots inside the gold iris so the iris reads unmistakably as a Nigerian kobo coin.
- * 2. Subtle OCR / Link X-Ray viewfinder corner brackets framing the inspection zone.
+ * 2. Subtle OCR / Link check viewfinder corner brackets framing the inspection zone.
  * 3. Precision optical lens catchlight inside the dark-ink pupil + calibrated scan reticle ticks,
  *    preserving zero checkmarks and an iconic silhouette from 32px up to hero scale.
  */
@@ -326,7 +326,7 @@ async function buildBrandShowcaseSheet(outPath) {
       dark: false,
     },
     {
-      title: "B+ · X-Ray Kobo Lens",
+      title: "B+ · Framed Kobo Lens",
       sub: "Pushed further (milled coin + reticle)",
       svg: svgSkepticalEyePlus({ mode: "light" }),
       dark: false,
@@ -466,7 +466,7 @@ async function main() {
     { name: "koboguard-c-o-mark-mono", fn: (sz) => svgOMark({ mode: "mono-light", sizeHint: sz }), sizes: [512, 192, 32] },
     { name: "koboguard-c-o-mark-mono-dark", fn: (sz) => svgOMark({ mode: "mono-dark", sizeHint: sz }), sizes: [512] },
 
-    // Direction B+ (Pushed Further) · Skeptical X-Ray Kobo Lens
+    // Direction B+ (Pushed Further) · Skeptical Framed Kobo Lens
     { name: "koboguard-b-plus-xray-eye", fn: (sz) => svgSkepticalEyePlus({ mode: "light", sizeHint: sz }), sizes: [512, 192, 32] },
     { name: "koboguard-b-plus-xray-eye-dark", fn: (sz) => svgSkepticalEyePlus({ mode: "dark", sizeHint: sz }), sizes: [512, 192, 32] },
     { name: "koboguard-b-plus-xray-eye-mono", fn: (sz) => svgSkepticalEyePlus({ mode: "mono", sizeHint: sz }), sizes: [512, 192, 32] },
@@ -525,7 +525,7 @@ async function main() {
   </g>
   <text x="356" y="294" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="88" font-weight="800" fill="${PALETTE.darkInk}">Kòbò<tspan fill="${PALETTE.nairaGreen}">Guard</tspan></text>
   <text x="360" y="362" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#334155">Check suspicious SMS, transfer receipts &amp; links</text>
-  <text x="360" y="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="${PALETTE.nairaGreen}">Scrutiny before you act • Confirm in your bank app</text>
+  <text x="360" y="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="${PALETTE.nairaGreen}">verification before you act • Confirm in your bank app</text>
   <g transform="translate(930 205) scale(0.36)">
     <path d="M56 290 C138 176 374 176 456 290 C374 404 138 404 56 290 Z" fill="#FFFFFF" stroke="${PALETTE.nairaGreen}" stroke-width="28" stroke-linejoin="round"/>
     <line x1="92" y1="290" x2="420" y2="290" stroke="${PALETTE.nairaGreen}" stroke-width="10" stroke-dasharray="14 16" stroke-linecap="round"/>
@@ -605,7 +605,7 @@ async function main() {
                 marginTop: "10px",
               },
             },
-            HAS_ACCENT_FONT ? "NO_RED_FLAGS — Confirm in your bank app" : "NO_RED_FLAGS - Confirm in your bank app"
+            HAS_ACCENT_FONT ? "NO_RED_FLAGS. Confirm in your bank app" : "NO_RED_FLAGS - Confirm in your bank app"
           )
         )
       ),

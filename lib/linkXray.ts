@@ -1,11 +1,11 @@
 /**
- * Hardened SSRF & DNS-Rebinding-Safe Link X-Ray Engine (`lib/linkXray.ts`):
+ * Hardened SSRF & DNS-Rebinding-Safe Link check Engine (`lib/linkXray.ts`):
  * - Accepts pre-validated `URL` objects (`preCheck.url`) so validation and fetching share the
  *   exact same parsed URL representation.
  * - Default Public Safety Posture (Passive / Shortener-Only Unmasking):
  *   On public consumer paths, HTTP `HEAD` requests are sent ONLY to vetted third-party URL
  *   shorteners (`KNOWN_SHORTENER_DOMAINS` like `bit.ly`, `tinyurl.com`, `t.co`) and STOP
- *   immediately at the first non-shortener hop — never contacting the attacker's server or
+ *   immediately at the first non-shortener hop, never contacting the attacker's server or
  *   exposing KòbòGuard's server IP. Active probing of non-shortener hosts requires authenticated
  *   CTI analyst privileges.
  * - Defeats `TTL=0` DNS Rebinding (TOCTOU): resolves both `A` and `AAAA` once per hop, verifies
@@ -156,7 +156,7 @@ export async function pinnedSafeHttpRequest(
   return new Promise<PinnedHttpResult>((resolve, reject) => {
     let settled = false;
     const hardTimer = setTimeout(() => {
-      req.destroy(new Error("Link X-Ray hard timeout exceeded"));
+      req.destroy(new Error("Link check hard timeout exceeded"));
     }, HOP_TIMEOUT_MS + 250);
     if (typeof hardTimer.unref === "function") hardTimer.unref();
 
@@ -245,7 +245,7 @@ export async function pinnedSafeHttpRequest(
     );
 
     req.on("timeout", () => {
-      req.destroy(new Error("Link X-Ray hop timed out"));
+      req.destroy(new Error("Link check hop timed out"));
     });
     req.on("error", (err) => finishErr(err));
 

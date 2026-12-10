@@ -1,11 +1,11 @@
 /**
  * Browser-side image shrinking before upload (docs/LAUNCH_PLAN.md, item 22).
  *
- * Before: camera photos (often 3–8MB) were sent as raw base64 (+33%), slow on 3G and over many
+ * Before: camera photos (often 3-8MB) were sent as raw base64 (+33%), slow on 3G and over many
  * hosts' request-size limits; the server also OCR'd full-resolution images.
  *
  * Limits are chosen for OCR legibility, not just size: the SHORT side is capped at 1080px (a
- * phone screenshot's native width — text stays readable) and the LONG side at 2000px. Output is
+ * phone screenshot's native width, text stays readable) and the LONG side at 2000px. Output is
  * JPEG; if it is still over ~1.2MB it is re-encoded at lower quality. Anything that can't be
  * decoded here (e.g. HEIC on some browsers) or animated GIFs are sent unchanged.
  */

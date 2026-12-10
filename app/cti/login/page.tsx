@@ -9,6 +9,34 @@ import {
   KoboSkepticalEyeHero,
   KoboWordmark,
 } from "@/components/KoboGuardLogo";
+import { AlertIcon } from "@/components/UiIcons";
+
+interface IdpStatus {
+  cloudflareAccess: boolean;
+  googleIap: boolean;
+  idpActive: boolean;
+  sharedTokenEnabled: boolean;
+  cookieAuthEnabled: boolean;
+}
+
+function describeActiveAuth(idp: IdpStatus | null): string {
+  if (!idp) {
+    return "Checking active sign-in method...";
+  }
+  if (idp.cloudflareAccess && idp.googleIap) {
+    return "Sign-in is protected by Cloudflare Access and Google Cloud IAP.";
+  }
+  if (idp.cloudflareAccess) {
+    return "Sign-in is protected by Cloudflare Access.";
+  }
+  if (idp.googleIap) {
+    return "Sign-in is protected by Google Cloud IAP.";
+  }
+  if (idp.cookieAuthEnabled) {
+    return "Local analyst token sign-in is active on this server.";
+  }
+  return "Analyst sign-in is not configured on this server. Shared token sign-in is disabled.";
+}
 
 function CtiLoginFormInner() {
   const router = useRouter();
@@ -18,20 +46,32 @@ function CtiLoginFormInner() {
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [cookieAuthEnabled, setCookieAuthEnabled] = useState(true);
-  const [idpActive, setIdpActive] = useState(false);
+  const [idpState, setIdpState] = useState<IdpStatus | null>(null);
+  const [idpLoaded, setIdpLoaded] = useState(false);
 
   useEffect(() => {
     fetch("/api/cti/auth")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.idp) {
-          setCookieAuthEnabled(Boolean(d.idp.cookieAuthEnabled));
-          setIdpActive(Boolean(d.idp.idpActive));
+          setIdpState({
+            cloudflareAccess: Boolean(d.idp.cloudflareAccess),
+            googleIap: Boolean(d.idp.googleIap),
+            idpActive: Boolean(d.idp.idpActive),
+            sharedTokenEnabled: Boolean(d.idp.sharedTokenEnabled),
+            cookieAuthEnabled: Boolean(d.idp.cookieAuthEnabled),
+          });
         }
       })
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => setIdpLoaded(true));
   }, []);
+
+  const showTokenForm =
+    idpLoaded &&
+    Boolean(idpState?.cookieAuthEnabled) &&
+    !idpState?.cloudflareAccess &&
+    !idpState?.idpActive;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,69 +99,75 @@ function CtiLoginFormInner() {
   };
 
   return (
-    <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4 shadow-xl">
-      <div className="flex items-center justify-between">
+    <div className="w-full max-w-md sm:max-w-lg bg-[#111D2F] border-2 border-[#33445E] rounded-sm p-5 sm:p-7 space-y-4 shadow-[4px_4px_0px_0px_#050A12] sm:shadow-[6px_6px_0px_0px_#050A12]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <KoboOMarkIcon size={32} darkMode />
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#21B585]">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#21B585]">
             Separated SOC / CTI Surface
           </span>
         </div>
         <Link
           href="/"
-          className="min-h-[44px] inline-flex items-center text-xs text-slate-300 hover:text-white underline"
+          className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-wider text-slate-300 hover:text-white underline"
         >
-          ← Consumer App
+          Consumer App
         </Link>
       </div>
 
-      <div className="flex items-center gap-3.5 rounded-xl bg-[#091913] border border-[#1E5A46] p-3">
-        <KoboSkepticalEyeHero size={64} darkMode xrayEnhanced />
-        <div>
-          <h1 className="text-lg font-extrabold text-white">
-            <KoboWordmark darkMode className="text-lg" /> CTI Sign-In
+      <div className="flex items-center gap-3.5 rounded-sm bg-[#091913] border-2 border-[#1E5A46] p-3.5">
+        <KoboSkepticalEyeHero size={64} darkMode frameEnhanced />
+        <div className="min-w-0">
+          <h1 className="kg-display text-lg sm:text-xl text-[#F5F3EA]">
+            <KoboWordmark darkMode className="text-lg sm:text-xl" /> CTI Sign-In
           </h1>
           <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-            Per-analyst MFA, role RBAC, and two-analyst indicator promotion via{" "}
-            <strong className="text-white">Cloudflare Access</strong> or{" "}
-            <strong className="text-white">Google Cloud IAP</strong>.
+            {describeActiveAuth(idpState)}
           </p>
         </div>
       </div>
 
-      {!cookieAuthEnabled ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-950/40 p-4 text-xs text-amber-100 leading-relaxed">
-          {idpActive
-            ? "Cookie sign-in is disabled because an enterprise Identity Provider (Cloudflare Access / Google Cloud IAP) is active. Access /cti through your SSO proxy."
-            : "Break-glass shared token sign-in is disabled on this server."}
+      {!idpLoaded ? (
+        <div className="rounded-sm border-2 border-[#33445E] bg-[#0B1320] p-4 text-xs text-slate-300">
+          Checking sign-in configuration...
+        </div>
+      ) : !showTokenForm ? (
+        <div className="rounded-sm border-2 border-amber-500/40 bg-amber-950/40 p-4 text-xs text-amber-100 leading-relaxed">
+          {idpState?.cloudflareAccess && idpState?.googleIap
+            ? "Token sign-in is hidden because Cloudflare Access and Google Cloud IAP are configured. Open /cti through your SSO proxy."
+            : idpState?.cloudflareAccess
+            ? "Token sign-in is hidden because Cloudflare Access is configured. Open /cti through Cloudflare Access."
+            : idpState?.googleIap
+            ? "Token sign-in is hidden because Google Cloud IAP is configured. Open /cti through Google Cloud IAP."
+            : "Shared token sign-in is disabled on this server."}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
           <label htmlFor="cti-token-input" className="block text-xs font-bold text-slate-200">
-            Local / Break-Glass Analyst Token (issues a 4-hour HMAC-signed session cookie)
+            Local Analyst Token (issues a 4-hour HMAC-signed session cookie)
           </label>
           <input
             id="cti-token-input"
             type="password"
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            placeholder="Enter KOBOGUARD_CTI_ADMIN_TOKEN..."
+            placeholder="Enter analyst token..."
             required
             autoComplete="off"
-            className="w-full min-h-[44px] rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full min-h-[44px] rounded-sm bg-[#0B1320] border-2 border-[#33445E] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
           {error && (
-            <p className="text-xs font-bold text-red-300">
-              <span aria-hidden="true">⚠️ </span>
-              {error}
+            <p className="text-xs font-bold text-red-300 flex items-center gap-1.5">
+              <AlertIcon />
+              <span>{error}</span>
             </p>
           )}
           <button
             type="submit"
             disabled={loading || !token.trim()}
-            className="w-full min-h-[48px] py-2.5 rounded-xl bg-[#0B6E4F] hover:bg-[#08553D] disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-extrabold cursor-pointer"
+            className="w-full min-h-[48px] py-2.5 rounded-sm bg-[#0B6E4F] hover:bg-[#08553D] disabled:bg-slate-800 disabled:text-slate-400 text-white text-sm font-extrabold uppercase tracking-wider cursor-pointer"
           >
-            {loading ? "Verifying..." : "Unlock CTI & Ops Hub"}
+            {loading ? "Verifying..." : "Sign in to CTI"}
           </button>
         </form>
       )}
@@ -131,10 +177,17 @@ function CtiLoginFormInner() {
 
 export default function CtiAnalystLoginPage() {
   return (
-    <main className="min-h-screen bg-[#0B1120] text-slate-100 flex items-center justify-center px-4">
-      <Suspense fallback={<div className="text-xs text-slate-300">Loading CTI Sign-In...</div>}>
-        <CtiLoginFormInner />
-      </Suspense>
+    <main className="min-h-dvh bg-[#0B1320] text-[#F5F3EA] flex flex-col">
+      <div className="h-1 w-full flex" aria-hidden="true">
+        <span className="flex-1 bg-[#14B65B]" />
+        <span className="w-16 sm:w-28 bg-[#E3A82B]" />
+        <span className="w-10 sm:w-20 bg-[#111D2F]" />
+      </div>
+      <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
+        <Suspense fallback={<div className="font-mono text-xs text-slate-300">Loading CTI Sign-In...</div>}>
+          <CtiLoginFormInner />
+        </Suspense>
+      </div>
     </main>
   );
 }

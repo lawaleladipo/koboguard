@@ -1,6 +1,6 @@
 -- Server-side evidence of Cloud AI consent (lib/consent.ts, docs/LAUNCH_PLAN.md item 20).
 -- One row per client per privacy-notice version. `subject_digest` is a keyed HMAC of the client key
--- (IP-based web key or Telegram chat id) — never the raw IP or chat id.
+-- (IP-based web key or Telegram chat id) - never the raw IP or chat id.
 
 CREATE TABLE IF NOT EXISTS public.consent_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

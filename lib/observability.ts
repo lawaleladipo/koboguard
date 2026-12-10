@@ -1,11 +1,11 @@
 /**
  * KòbòGuard Observability, Golden Signals (`p50`/`p95`/`p99`), Request Traces & Eval Feedback Loop:
- * - Implements System Design Part 2 (Page 5/5 — Logs, Metrics, Traces) & AI Engineering (Page 4/5 — Production Evals):
+ * - Implements System Design Part 2 (Page 5/5. Logs, Metrics, Traces) & AI Engineering (Page 4/5. Production Evals):
  *     1. Structured JSON Event Logs (zero secrets/PII logged).
- *     2. Google's Four Golden Signals: Latency (`p50`, `p95`, `p99` — never just average!),
+ *     2. Google's Four Golden Signals: Latency (`p50`, `p95`, `p99`, never just average!),
  *        Traffic (requests & RPM), Error Rate %, and Saturation.
  *     3. Per-Request Span Waterfall (`RequestTracer`: guardrails -> ocr -> rag -> web_intel -> llm -> fact_check).
- *     4. User Feedback Collector (`👍` / `👎` + notes) feeding production failures into regression eval candidates.
+ *     4. User Feedback Collector (`` / `` + notes) feeding production failures into regression eval candidates.
  */
 
 import fs from "node:fs";
@@ -135,7 +135,7 @@ export function logStructuredJson(event: Record<string, unknown>): void {
     }
   }
   // File sink: opt-in (KOBOGUARD_LOG_FILE), or by default only for local development. In containers
-  // it used to append to /tmp forever with no rotation — the same 64MB tmpfs OCR needs.
+  // it used to append to /tmp forever with no rotation, the same 64MB tmpfs OCR needs.
   const fileSink = resolveLogFileSink();
   if (fileSink) {
     try {

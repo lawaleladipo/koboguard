@@ -2,7 +2,7 @@
  * Telegram webhook de-duplication (docs/LAUNCH_PLAN.md, item 25).
  *
  * Telegram re-delivers an update if it doesn't get a quick 2xx. The webhook used to run the whole
- * triage (OCR + AI, sometimes 30s+) before answering, and only the polling path de-duplicated —
+ * triage (OCR + AI, sometimes 30s+) before answering, and only the polling path de-duplicated , 
  * so slow checks were re-delivered and users got duplicate scans and replies (and burned AI quota).
  *
  * `claimTelegramUpdate` returns true exactly once per update_id: atomically via Upstash

@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "KòbòGuard — Scam & Account Shield",
+    name: "KòbòGuard: Scam and Account Shield",
     short_name: "KòbòGuard",
     description:
-      "Instant Nigerian fintech safety checks & WhatsApp/Telegram account recovery in English and Nigerian Pidgin.",
+      "Check suspicious messages, bank alerts and links, or recover a WhatsApp or Telegram account in English and Nigerian Pidgin.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

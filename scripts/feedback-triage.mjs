@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Weekly "Report mistake" triage (docs/LAUNCH_PLAN.md item 31).
- * Lists untriaged 👎 feedback from the last N days (default 7) as a Markdown table, so real misses
+ * Lists untriaged feedback from the last N days (default 7) as a Markdown table, so real misses
  * can become eval cases in lib/evalSuite.ts. Read-only.
  *
  *   npm run feedback:triage            # last 7 days
@@ -40,7 +40,7 @@ const byVerdict = rows.reduce((acc, r) => ((acc[r.verdict ?? "?"] = (acc[r.verdi
 const cell = (v) => String(v ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").slice(0, 160);
 
 const out = [
-  `# Report-mistake triage — last ${days} day(s): ${rows.length} untriaged`,
+  `# Report-mistake triage, last ${days} day(s): ${rows.length} untriaged`,
   "",
   `By verdict: ${Object.entries(byVerdict).map(([v, n]) => `${v} ${n}`).join(", ") || "none"}`,
   "",

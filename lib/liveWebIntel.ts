@@ -1,7 +1,7 @@
 /**
- * KòbòGuard Live Internet Intelligence, Link X-Ray & Multi-Image OCR Engine (`lib/liveWebIntel.ts`):
+ * KòbòGuard Live Internet Intelligence, Link check & Multi-Image OCR Engine (`lib/liveWebIntel.ts`):
  * - SSRF-hardened (`isSafeExternalHost` + `isSafePublicIp` on all DNS A/AAAA & HTTP redirect hops).
- * - Safe Shortlink Unmasker & Link X-Ray (`unrollUrlSafely` via `redirect: "manual"`).
+ * - Safe Shortlink Unmasker & Link check (`unrollUrlSafely` via `redirect: "manual"`).
  * - Live OpenPhish Active Phishing Feed check (`https://openphish.com/feed.txt`).
  * - Live DNS (`A`/`AAAA`/`MX`/`TXT`/`NS`), Registry RDAP (`Verisign`/`PIR`/`IANA`),
  *   Certificate Transparency (`crt.sh`), Disposable-Email APIs (`Kickbox`/`Debounce`),
@@ -168,7 +168,7 @@ export async function extractTextFromImages(
 
   if (uncachedIndices.length === 0) return results;
 
-  // Shared, bounded worker pool (lib/ocrPool.ts) — never one tesseract worker per request.
+  // Shared, bounded worker pool (lib/ocrPool.ts), never one tesseract worker per request.
   for (const idx of uncachedIndices) {
     const img = validImages[idx];
     const fileName = img.name ?? `screenshot-${idx + 1}.jpg`;
@@ -533,7 +533,7 @@ export async function inspectDomainOnInternet(
     if (isHeadlessMailOnlyDomain) {
       riskScore += 55;
       riskReasons.push(
-        `Live DNS shows '${apex}' has NO public website (NXDOMAIN A/AAAA record) while running active MX mail routing (${mxHosts.slice(0, 2).join(", ")}) — characteristic of a custom burner domain used to trap 2FA/OTP codes.`
+        `Live DNS shows '${apex}' has NO public website (NXDOMAIN A/AAAA record) while running active MX mail routing (${mxHosts.slice(0, 2).join(", ")}), characteristic of a custom burner domain used to trap 2FA/OTP codes.`
       );
     }
 
@@ -562,7 +562,7 @@ export async function inspectDomainOnInternet(
       // Moderate risk signal (28 = SUSPICIOUS, not automatic SCAM_DETECTED without corroborating evidence!)
       riskScore += 28;
       riskReasons.push(
-        `Domain '${apex}' uses a high-abuse TLD — verify official sender before trusting.`
+        `Domain '${apex}' uses a high-abuse TLD, verify official sender before trusting.`
       );
     }
 
@@ -689,7 +689,7 @@ export async function searchOpenWeb(queries: string[]): Promise<WebCitation[]> {
           const top = wiki.value.query.search[0];
           if (top?.title) {
             localHits.push({
-              title: `${top.title} — Security Reference`,
+              title: `${top.title}. Security Reference`,
               url: `https://en.wikipedia.org/wiki/${encodeURIComponent(top.title.replace(/ /g, "_"))}`,
               snippet: (top.snippet ?? "").replace(/<[^>]+>/g, ""),
               source: "Wikipedia",
@@ -754,7 +754,7 @@ export async function gatherLiveInternetIntel(params: {
   const combinedEmailText = emailForensics
     .map(
       (ef, i) =>
-        `[Email ${i + 1} (${ef.sourceLabel}) — Subject: ${ef.subject ?? "(none)"} | From: ${
+        `[Email ${i + 1} (${ef.sourceLabel}). Subject: ${ef.subject ?? "(none)"} | From: ${
           ef.fromRaw ?? "(none)"
         } | Reply-To: ${ef.replyToAddress ?? "(none)"} | Return-Path: ${
           ef.returnPathAddress ?? "(none)"
@@ -808,7 +808,7 @@ export async function gatherLiveInternetIntel(params: {
     }
   }
 
-  // 3. Unroll known shortlinks safely (Link X-Ray); non-shortener URLs stay passive without redundant pre-DNS pass!
+  // 3. Unroll known shortlinks safely (Link check); non-shortener URLs stay passive without redundant pre-DNS pass!
   const unrolledResults = await Promise.all(
     rawUrlsToXray.map(async (u) => {
       try {
@@ -937,7 +937,7 @@ export async function gatherLiveInternetIntel(params: {
   for (const x of linkXrays) {
     if (x.wasShortenedOrRedirected) {
       verifiedEvidence.push(
-        `Link X-Ray unrolled '${x.initialUrl}' → '${x.finalUrl}' (${x.redirectHops.length - 1} redirect hop(s)).`
+        `Link check unrolled '${x.initialUrl}' → '${x.finalUrl}' (${x.redirectHops.length - 1} redirect hop(s)).`
       );
     }
   }
@@ -1001,7 +1001,7 @@ export async function gatherLiveInternetIntel(params: {
   }
   if (/whatsapp|account\s+in\s+review|stolen\s+phone\s+and\s+accounts/i.test(low)) {
     pushSource({
-      title: "WhatsApp Help Center — Recovering Stolen or Reviewed Accounts",
+      title: "WhatsApp Help Center. Recovering Stolen or Reviewed Accounts",
       url: "https://faq.whatsapp.com/1131652977717250",
       snippet:
         "Official steps when your WhatsApp account is stolen, placed in review, or locked with an attacker's Two-Step PIN.",

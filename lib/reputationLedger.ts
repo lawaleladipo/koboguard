@@ -5,7 +5,7 @@
  * - Validates 10-digit Nigerian bank accounts against the official CBN NUBAN Modulo-10 check-digit
  *   standard (`validateNigerianNuban`) and normalises phone numbers to canonical E.164
  *   (`normalizePhoneToE164`) so typos and formatting differences do not cause false matches.
- * - Stores ONLY keyed `HMAC-SHA256` digests (`KOBOGUARD_IOC_HASH_SALT` + rotation support) — never
+ * - Stores ONLY keyed `HMAC-SHA256` digests (`KOBOGUARD_IOC_HASH_SALT` + rotation support), never
  *   unkeyed hashes (which are enumerable across the 10-digit NUBAN space) and never raw numbers or
  *   reporter identities.
  * - Enforces a dual threshold (`>= 3` distinct keyed reporter tokens AND `>= 2` distinct UTC
@@ -504,7 +504,7 @@ export function recordAccountOrPhoneReport(params: {
  *    so concurrent reports on different instances (`:3005` & `:3006`) merge without overwriting.
  * 2. Applies NUBAN/E.164 validation, burst caps, and distinct-reporter/distinct-day rules.
  * 3. Persists the updated keyed-HMAC record to BOTH Upstash Redis (30-day TTL) and Supabase
- *    PostgreSQL (`public.upsert_cti_indicator` RPC — keyed HMAC only, zero plaintext PII).
+ *    PostgreSQL (`public.upsert_cti_indicator` RPC, keyed HMAC only, zero plaintext PII).
  */
 export async function recordAccountOrPhoneReportAsync(params: {
   kind: ReputationIndicatorKind;
@@ -723,8 +723,8 @@ export function lookupAccountOrPhoneReputation(params: {
   return {
     warningActive: true,
     aggregateMessageByLang: {
-      English: `Payment risk note: Suspicious payment requests involving this ${nounEn} have been reported several times across recent days. Scammers sometimes route money through third-party or compromised accounts — confirm directly with the intended recipient before paying.`,
-      Pidgin: `Payment risk note: People don report suspicious payment message wey carry dis ${nounPcm} several times across recent days. Scammers fit use another person account collect money — confirm direct with the real person before you send shishi.`,
+      English: `Payment risk note: Suspicious payment requests involving this ${nounEn} have been reported several times across recent days. Scammers sometimes route money through third-party or compromised accounts, so confirm directly with the intended recipient before paying.`,
+      Pidgin: `Payment risk note: People don report suspicious payment message wey carry dis ${nounPcm} several times across recent days. Scammers fit use another person account collect money, so confirm direct with the real person before you send shishi.`,
     },
   };
 }
@@ -782,11 +782,11 @@ function summarizeCombinedPriorReport(
     if (ctiRep.flagged) {
       return {
         state: "multi_day_warning",
-        badge: "⚠️ Payment risk note (reported across multiple checks)",
+        badge: "Payment risk note (reported across multiple checks)",
         warningActive: true,
         detailText:
           ctiRep.safeAdvisoryText ??
-          "Payment risk note: Suspicious payment requests mentioning this number have been reported across multiple checks. Scammers frequently route funds through innocent third-party or compromised accounts — confirm directly with the intended recipient before paying (disputes: dispute@koboguard.ng).",
+          "Payment risk note: Suspicious payment requests mentioning this number have been reported across multiple checks. Scammers frequently route funds through innocent third-party or compromised accounts, so confirm directly with the intended recipient before paying (disputes: dispute@koboguard.ng).",
       };
     }
   }
@@ -799,7 +799,7 @@ function summarizeCombinedPriorReport(
   if (rep.warningActive && rep.aggregateMessageByLang) {
     return {
       state: "multi_day_warning",
-      badge: "⚠️ Payment risk note (reported across multiple days)",
+      badge: "Payment risk note (reported across multiple days)",
       warningActive: true,
       detailText: rep.aggregateMessageByLang.English,
     };
@@ -859,7 +859,7 @@ const WALLET_BANKS_WITHOUT_SINGLE_MODULO10 = new Set([
  * - Labels candidates "Possible account number" (never "Resolved").
  * - Puts "Confirm the account name in your bank app before paying." as the primary instruction.
  * - Shows a verified check-digit tick ONLY when a deterministic commercial bank code is known and
- *   its CBN Modulo-10 check digit passed; otherwise shows "Format only — check digit not verified".
+ *   its CBN Modulo-10 check digit passed; otherwise shows "Format only, check digit not verified".
  * - Separates bank-name text inference from number validation, and turns the 11->10 leading-zero
  *   wallet pattern into a question for the user rather than an assumed mapping.
  */
@@ -912,7 +912,7 @@ export function inspectBankAccountsInText(
       let warningActive = false;
       let communityNote = isLookupRateLimited
         ? rateLimitMessage
-        : `Local ledger check: Checked typed phone ${normalizedE164} and guessed 10-digit candidate ${guessed10} — no active multi-day warning in this server's local ledger. (We have not found a public bank or NIBSS fraud-account API.)`;
+        : `Local ledger check: Checked typed phone ${normalizedE164} and guessed 10-digit candidate ${guessed10}. No active multi-day warning in this server's local ledger. (We have not found a public bank or NIBSS fraud-account API.)`;
 
       if (!isLookupRateLimited) {
         const phonePrior = summarizeCombinedPriorReport(
@@ -950,7 +950,7 @@ export function inspectBankAccountsInText(
         inferredBankFromText: detectedLabel,
         inferredBankNote: `Bank inferred from your text: ${detectedLabel} (not verified with the bank).`,
         verificationState: "format_only_unverified",
-        badgeLabel: "Format only — check digit not verified",
+        badgeLabel: "Format check only. The check digit is not verified.",
         primaryInstruction: "Confirm the account name in your bank app before paying.",
         numberCheckNote: `You typed an 11-digit phone number (${submitted11}), not a 10-digit account number. KòbòGuard cannot verify whether ${guessed10} belongs to the same person.`,
         walletQuestionPrompt: `Is ${guessed10} (without the leading 0) the exact account number you were given in the ${detectedLabel} app? Wallets can assign account numbers independently of phone numbers.`,
@@ -974,10 +974,10 @@ export function inspectBankAccountsInText(
       const checkDigit = candidate10.charCodeAt(9) - 48;
 
       let verificationState: NubanCheckDetail["verificationState"] = "format_only_unverified";
-      let badgeLabel = "Format only — check digit not verified";
+      let badgeLabel = "Format check only. The check digit is not verified.";
       let inferredBankNote = detectedLabel
         ? `Bank inferred from your text: ${detectedLabel} (not verified with the bank).`
-        : "Bank not specified in message — check digit cannot be verified from 10 digits alone.";
+        : "Bank not specified in message. The check digit cannot be verified from 10 digits alone.";
       let numberCheckNote =
         "10 digits entered. Because the NUBAN check digit depends on the 3-digit bank code, 10 digits alone only confirm length, not validity.";
 
@@ -988,18 +988,18 @@ export function inspectBankAccountsInText(
         );
         if (matchedCode) {
           verificationState = "check_digit_verified";
-          badgeLabel = `✓ Check digit verified (CBN code ${matchedCode})`;
+          badgeLabel = `Check digit verified (CBN code ${matchedCode})`;
           inferredBankNote = `Bank inferred from your text: ${detectedLabel} (CBN code ${matchedCode}).`;
-          numberCheckNote = `10th digit matches the CBN Modulo-10 check-digit formula for ${detectedLabel} (code ${matchedCode}). Check-digit math spots typos only — it never confirms who owns the account.`;
+          numberCheckNote = `10th digit matches the CBN Modulo-10 check-digit formula for ${detectedLabel} (code ${matchedCode}). Check-digit math spots typos only and never confirms who owns the account.`;
         } else if (codes.length > 0) {
           verificationState = "check_digit_failed";
-          badgeLabel = `✕ Check digit mismatch (${detectedLabel})`;
+          badgeLabel = `Check digit mismatch (${detectedLabel})`;
           inferredBankNote = `Bank inferred from your text: ${detectedLabel} (CBN code ${codes.join("/")}).`;
-          numberCheckNote = `10th digit does not match the CBN Modulo-10 formula for ${detectedLabel} (code ${codes.join("/")}) — check for a mistyped digit or wrong bank name.`;
+          numberCheckNote = `10th digit does not match the CBN Modulo-10 formula for ${detectedLabel} (code ${codes.join("/")}). Check for a mistyped digit or wrong bank name.`;
         }
       } else if (inferredBankKey && WALLET_BANKS_WITHOUT_SINGLE_MODULO10.has(inferredBankKey)) {
         verificationState = "format_only_unverified";
-        badgeLabel = "Format only — check digit not verified";
+        badgeLabel = "Format check only. The check digit is not verified.";
         numberCheckNote = `10 digits entered. ${detectedLabel} wallet account numbers (including phone-derived numbers) cannot be verified by a 3-digit CBN check-digit formula alone.`;
       }
 
@@ -1075,7 +1075,7 @@ export function inspectBankAccountsInText(
       verificationState: "format_only_unverified",
       badgeLabel: phonePrior.badge,
       primaryInstruction:
-        "Never trust caller ID or WhatsApp display names alone — verify directly on a known number before acting.",
+        "Never trust caller ID or WhatsApp display names alone. Verify directly on a known number before acting.",
       numberCheckNote: `Checked phone number ${e164} against KòbòGuard's local keyed-HMAC community ledger.`,
       walletQuestionPrompt: null,
       priorReportState: phonePrior.state,

@@ -55,7 +55,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("CHECK_INCOMPLETE — a basic check never reassures", () => {
+describe("CHECK_INCOMPLETE, a basic check never reassures", () => {
   it("a link-free CBN-grant scam with all cloud AI down is NOT 'no red flags'", async () => {
     goOffline();
     const saved = {
@@ -109,10 +109,10 @@ describe("CHECK_INCOMPLETE — a basic check never reassures", () => {
   });
 });
 
-describe("applyOutputSafety — every user-visible text field", () => {
+describe("applyOutputSafety, every user-visible text field", () => {
   it("masks call-forwarding targets anywhere in text", () => {
     const { response, report } = screen(
-      view({ what_to_do_next: "Do NOT dial *21*08091234567# — it forwards your calls." })
+      view({ what_to_do_next: "Do NOT dial *21*08091234567#, it forwards your calls." })
     );
     expect(response.what_to_do_next).not.toContain("08091234567");
     expect(response.what_to_do_next).toContain(`*21*${HIDDEN_FORWARDING_TARGET}#`);
@@ -195,9 +195,53 @@ describe("applyOutputSafety — every user-visible text field", () => {
     expect(response.localized.English.what_to_do_next).toBe("");
     expect(response.localized.Pidgin.what_to_do_next).toBe("");
   });
+
+  it("removes em/en dashes, emojis, banned jargon, and raw enum names from model output", () => {
+    const rawView = view({
+      headline: `MULTI_CHANNEL_TAKEOVER \u2014 Link X-Ray \u{1F6A8} flagged this`,
+      plain_language_bullets: [
+        `Scrutinise lines 7700\u20137709 and wipe GSM call forwarding for [REDACTED_BVN_NIN_1].`,
+      ],
+      what_to_do_next: `Do not reply \u2014 check your bank app \u{1F512}.`,
+    });
+    const { response, report } = applyOutputSafety({
+      ...rawView,
+      localized: { English: rawView, Pidgin: rawView },
+    });
+    const serialized = JSON.stringify(response);
+    expect(serialized).not.toMatch(/[\u2013\u2014]/);
+    expect(serialized).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(serialized).not.toMatch(/\bx-?rays?\b|\bscrutini[sz]e\b|\bwipe\b|\bgsm\b|MULTI_CHANNEL_TAKEOVER/i);
+    expect(response.plain_language_bullets[0]).toContain("7700 to 7709");
+    expect(response.plain_language_bullets[0]).toContain("[REDACTED_BVN_NIN_1]");
+    expect(report.repairs).toBeGreaterThan(0);
+  });
+
+  it("hedges model wording that states unverified inference as fact", () => {
+    const rawView = view({
+      headline: "Confirmed: Your WhatsApp account has been hacked",
+      plain_language_bullets: [
+        "Your SIM card was swapped this morning.",
+        "This account belongs to Chief Obi.",
+        "This transfer is 100% genuine.",
+      ],
+    });
+    const { response, report } = applyOutputSafety({
+      ...rawView,
+      localized: { English: rawView },
+    });
+    const joined = JSON.stringify(response);
+    expect(joined).toContain("Your account may have been taken over");
+    expect(joined).toContain("Your SIM card may have been swapped");
+    expect(joined).toContain("is claimed to belong to");
+    expect(joined).toContain("No obvious scam signs were found");
+    expect(joined).not.toContain("has been hacked");
+    expect(joined).not.toContain("100% genuine");
+    expect(report.repairs).toBeGreaterThan(0);
+  });
 });
 
-describe("Emergency directory — honest and dialable", () => {
+describe("Emergency directory, honest and dialable", () => {
   const banks = OFFICIAL_EMERGENCY_KILL_SWITCHES.filter((e) => e.category !== "Telecom");
 
   it("makes no dial-test claim without a recorded dial test", () => {

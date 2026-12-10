@@ -328,20 +328,25 @@ export default function CtiDashboardPage() {
   const gs = data?.observability?.goldenSignals;
 
   return (
-    <div className="min-h-screen bg-[#0B1120] text-slate-100 px-4 py-6">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
+    <div className="min-h-dvh bg-[#0B1320] text-[#F5F3EA]">
+      <div className="h-1 w-full flex" aria-hidden="true">
+        <span className="flex-1 bg-[#14B65B]" />
+        <span className="w-16 sm:w-28 bg-[#E3A82B]" />
+        <span className="w-10 sm:w-20 bg-[#111D2F]" />
+      </div>
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-8 space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#33445E] pb-4">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
             <Link
               href="/"
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700"
+              className="min-h-[40px] inline-flex items-center px-3 py-1.5 rounded-sm bg-[#111D2F] hover:bg-[#19283F] font-mono text-xs uppercase tracking-wider font-medium text-slate-200 border-2 border-[#33445E]"
             >
-              ← Back to Triage Card
+              Back to Triage Card
             </Link>
             <KoboOMarkIcon size={40} darkMode />
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                <KoboWordmark darkMode className="text-xl" />
+            <div className="min-w-0">
+              <h1 className="kg-display text-lg sm:text-xl text-white flex flex-wrap items-center gap-2">
+                <KoboWordmark darkMode className="text-lg sm:text-xl" />
                 <span>CTI, AI Evals &amp; Observability Hub</span>
               </h1>
               <p className="text-xs text-slate-400">
@@ -350,7 +355,7 @@ export default function CtiDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <CtiExportButtons />
             <button
               type="button"
@@ -358,7 +363,7 @@ export default function CtiDashboardPage() {
                 await fetch("/api/cti/auth", { method: "DELETE" });
                 window.location.href = "/cti/login";
               }}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-900/60 text-xs font-bold text-slate-300 border border-slate-700 cursor-pointer"
+              className="min-h-[40px] px-3 py-1.5 rounded-sm bg-[#111D2F] hover:bg-red-900/60 font-mono text-xs uppercase tracking-wider font-medium text-slate-300 border-2 border-[#33445E] cursor-pointer"
             >
               Sign Out
             </button>
@@ -368,13 +373,13 @@ export default function CtiDashboardPage() {
         {/* Direction B Hero Illustration on /cti Dashboard */}
         <section className="rounded-2xl border border-[#1E5A46] bg-gradient-to-r from-[#091913] via-[#0D241B] to-slate-900 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
           <div className="flex items-center gap-4 min-w-0">
-            <KoboSkepticalEyeHero size={84} darkMode xrayEnhanced />
+            <KoboSkepticalEyeHero size={84} darkMode frameEnhanced />
             <div className="space-y-1 min-w-0">
               <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-[#E3A82B]/15 text-[#F0B83A] border border-[#E3A82B]/40">
-                Scrutiny Over Blind Trust • Two-Analyst CTI Gate
+                Verification Over Blind Trust • Two-Analyst CTI Gate
               </span>
               <h2 className="text-base sm:text-lg font-extrabold text-[#F6F4EC] leading-snug">
-                Live Phishing, Link X-Ray &amp; Keyed-HMAC Telemetry Workbench
+                Live Phishing, Link Check &amp; Keyed-HMAC Telemetry Workbench
               </h2>
               <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
                 Unverified web and Telegram sightings remain quarantined until two distinct analysts
@@ -440,25 +445,25 @@ export default function CtiDashboardPage() {
               type="button"
               onClick={runGoldenEvalsNow}
               disabled={runningEvals}
-              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer transition"
+              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer transition-[transform,opacity]"
             >
-              {runningEvals ? "Running Regression + Held-Out..." : "🧪 Run Regression & Held-Out Evals"}
+              {runningEvals ? "Running Regression + Held-Out..." : "Run Regression & Held-Out Evals"}
             </button>
             <button
               type="button"
               onClick={refreshInternetThreatIntel}
               disabled={autofilling}
-              className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer transition"
+              className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-extrabold cursor-pointer transition-[transform,opacity]"
             >
-              {autofilling ? "Syncing Feeds..." : "🌐 Autofill Live CTI"}
+              {autofilling ? "Syncing Feeds..." : "Autofill Live CTI"}
             </button>
             <button
               type="button"
               onClick={syncTelegramMessages}
               disabled={pollingBot}
-              className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 text-xs font-extrabold cursor-pointer transition"
+              className="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 text-xs font-extrabold cursor-pointer transition-[transform,opacity]"
             >
-              {pollingBot ? "Syncing..." : "🔄 Sync Telegram"}
+              {pollingBot ? "Syncing..." : "Sync Telegram"}
             </button>
           </div>
         </div>
@@ -468,7 +473,7 @@ export default function CtiDashboardPage() {
           <section className="bg-slate-900/95 border border-teal-500/30 rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-teal-300">
-                🗄️ Multi-Instance Backing Stores (Upstash Redis + Supabase PostgreSQL • eu-west-1)
+                Multi-Instance Backing Stores (Upstash Redis + Supabase PostgreSQL, eu-west-1)
               </h2>
               <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-300">
                 <span>
@@ -534,7 +539,7 @@ export default function CtiDashboardPage() {
               <div className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-                    🔐 IdP Role Provenance
+                    IdP Role Provenance
                   </h2>
                   <span className="font-mono text-[11px] text-slate-300">
                     {data.analystRole ?? "viewer"} ({data.roleSource ?? "default"})
@@ -548,7 +553,7 @@ export default function CtiDashboardPage() {
             {data.submitterCountingMethodology && (
               <div className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2">
                 <h2 className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  📱 Web Submitter Counting &amp; Mobile CGNAT Limits
+                  Web Submitter Counting &amp; Mobile CGNAT Limits
                 </h2>
                 <p className="text-slate-300 leading-relaxed text-[11px]">
                   {data.submitterCountingMethodology.cgnatTradeoff}
@@ -566,7 +571,7 @@ export default function CtiDashboardPage() {
           <section className="bg-purple-950/25 border border-purple-500/40 rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-purple-300">
-                🧪 Author-Curated Regression Suite + Held-Out Redacted Sample Set
+                Author-Curated Regression Suite + Held-Out Redacted Sample Set
               </h2>
               <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
                 <span className="text-emerald-300 font-extrabold">
@@ -577,7 +582,7 @@ export default function CtiDashboardPage() {
                   %)
                 </span>
                 <span className="text-rose-300 font-extrabold">
-                  Wrong NO_RED_FLAGS:{" "}
+                  Missed Threat Count:{" "}
                   {evalReport.summary.wrongNoRedFlagsCount ?? evalReport.summary.falseNegatives ?? 0}
                   /{evalReport.summary.threatCasesCount ?? 0} (95% 3/n Bound: ~
                   {evalReport.summary.ruleOfThreeFnUpperBound95Percent ?? 25}%)
@@ -607,7 +612,7 @@ export default function CtiDashboardPage() {
                   className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2"
                 >
                   <span className="truncate">
-                    {r.passed ? "✅" : "❌"} {r.name}
+                    {r.passed ? "[PASS]" : "[FAIL]"} {r.name}
                   </span>
                   <span className="shrink-0 font-mono text-[10px] text-slate-400">
                     {r.actualVerdict} • {r.latencyMs}ms
@@ -658,7 +663,7 @@ export default function CtiDashboardPage() {
                 User Eval Feedback
               </p>
               <p className="text-base font-black text-amber-300 mt-1 font-mono">
-                👍 {data?.observability?.evalFeedback.thumbsUp ?? 0} / 👎{" "}
+                Up {data?.observability?.evalFeedback.thumbsUp ?? 0} / Down{" "}
                 {data?.observability?.evalFeedback.thumbsDown ?? 0}
               </p>
             </div>
@@ -669,7 +674,7 @@ export default function CtiDashboardPage() {
         {data?.observability?.safetyTelemetry && (
           <section className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-              🛡️ Grounding, Evaluator Rewrite &amp; Injection Detection Telemetry
+              Grounding, Evaluator Rewrite &amp; Injection Detection Telemetry
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
               <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
@@ -704,7 +709,7 @@ export default function CtiDashboardPage() {
           <section className="bg-slate-900/95 border border-purple-500/30 rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-purple-300">
-                ⚙️ Harness Engineering &amp; Container Hardening Sensors (
+                Harness Engineering &amp; Container Hardening Sensors (
                 {harness.structuralAudit.passedCount}/{harness.structuralAudit.totalChecks} Passed)
               </h2>
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
@@ -742,7 +747,7 @@ export default function CtiDashboardPage() {
           <section className="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-                🛡️ Live Grounded Cyber Threat Landscape Brief
+                Live Grounded Cyber Threat Landscape Brief
               </h2>
               <span className="text-[11px] font-mono text-slate-400">
                 {data.threatBrief.generatedBy}
@@ -867,7 +872,7 @@ export default function CtiDashboardPage() {
                           rel="noopener noreferrer"
                           className="text-sky-400 hover:underline font-semibold"
                         >
-                          {ioc.channel === "internet_autofill" ? "OpenPhish Live ↗" : ioc.channel}
+                          {ioc.channel === "internet_autofill" ? "OpenPhish Live" : ioc.channel}
                         </a>
                       ) : (
                         <span className="uppercase text-slate-400">{ioc.channel}</span>
@@ -884,7 +889,7 @@ export default function CtiDashboardPage() {
         {data?.observability?.recentTraces && data.observability.recentTraces.length > 0 && (
           <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-sky-300">
-              ⏱️ Recent Distributed Request Traces
+              Recent Distributed Request Traces
             </h2>
             <div className="space-y-2 text-xs font-mono">
               {data.observability.recentTraces.slice(0, 5).map((tr) => (
@@ -931,10 +936,10 @@ export default function CtiDashboardPage() {
                         rel="noopener noreferrer"
                         className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold hover:underline"
                       >
-                        {adv.cveID} ↗
+                        {adv.cveID}
                       </a>
                       <span className="font-extrabold text-white">
-                        {adv.vendorProject} — {adv.product}
+                        {adv.vendorProject}: {adv.product}
                       </span>
                     </div>
                     <span className="text-[11px] font-mono text-slate-400">

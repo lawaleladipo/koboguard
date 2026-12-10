@@ -1,5 +1,5 @@
 /**
- * CTI & Analyst Surface Access Control (`lib/ctiAuth.ts` — Edge & Node Runtime Compatible):
+ * CTI & Analyst Surface Access Control (`lib/ctiAuth.ts`. Edge & Node Runtime Compatible):
  * - Zero `node:crypto` imports so Next.js Edge `middleware.ts` and Node route handlers share the
  *   exact same cryptographic verification logic via standard Web Crypto (`globalThis.crypto.subtle`).
  *
@@ -14,10 +14,10 @@
  *        (c) Optional verified IdP group claims (`groups` / `custom.groups`), enabled ONLY when
  *            `KOBOGUARD_TRUST_IDP_GROUP_CLAIMS=true` -> `KOBOGUARD_CTI_IDP_LEAD_GROUPS` (`lead_approver`)
  *            or `KOBOGUARD_CTI_IDP_APPROVER_GROUPS` (`approver`) (`idp_group_claim`)
- *        (d) Default least-privilege fallback -> `viewer` (`default_viewer_least_privilege` — read-only;
+ *        (d) Default least-privilege fallback -> `viewer` (`default_viewer_least_privilege`, read-only;
  *            cannot approve or dismiss indicators via `PATCH /api/cti`, which returns `403 Forbidden`).
  *    - Service tokens (no `@` email): rejected unless `CF_ALLOW_SERVICE_TOKENS=true`, and restricted
- *      unconditionally to `service_reader` (`service_token_restriction` — read-only).
+ *      unconditionally to `service_reader` (`service_token_restriction`, read-only).
  *
  * 2. Dedicated Separate Session-Cookie Signing Key (`KOBOGUARD_CTI_COOKIE_SIGNING_KEY`):
  *    - Session cookies NEVER use `KOBOGUARD_CTI_ADMIN_TOKEN`, `KOBOGUARD_CTI_SECOND_APPROVER_TOKEN`,
@@ -483,7 +483,7 @@ export async function verifyIdpJwt(params: {
     if (typeof payload.exp !== "number" || payload.exp <= nowSec - 15) return { valid: false };
     if (typeof payload.nbf === "number" && payload.nbf > nowSec + 30) return { valid: false };
 
-    // Exact issuer equality — NEVER `startsWith` (blocks `https://team.cloudflareaccess.com.attacker.com`)
+    // Exact issuer equality. NEVER `startsWith` (blocks `https://team.cloudflareaccess.com.attacker.com`)
     const normalizedIss = (payload.iss ?? "").replace(/\/$/, "");
     const normalizedExpectedIss = params.expectedIss.replace(/\/$/, "");
     if (!normalizedIss || normalizedIss !== normalizedExpectedIss) return { valid: false };

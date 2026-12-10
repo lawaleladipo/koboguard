@@ -7,26 +7,26 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://koboguard.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
-  title: "KòbòGuard — Check Messages, Links & Bank Alerts Before You Act",
+  title: "KòbòGuard: Check Messages, Links and Bank Alerts Before You Act",
   description:
-    "Check suspicious SMS, transfer receipts, emails, and links, or recover a hijacked WhatsApp/Telegram account in English & Nigerian Pidgin.",
+    "Check suspicious SMS, transfer receipts, emails and links, or recover a hijacked WhatsApp or Telegram account in English and Nigerian Pidgin.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "KòbòGuard — Check Messages, Links & Bank Alerts Before You Act",
+    title: "KòbòGuard: Check Messages, Links and Bank Alerts Before You Act",
     description:
-      "Check suspicious SMS, transfer receipts, and links, and access offline bank freeze codes & account recovery steps in English & Pidgin.",
+      "Check suspicious SMS, transfer receipts and links, and open offline bank freeze contacts and account recovery steps in English and Pidgin.",
     url: APP_URL,
     siteName: "KòbòGuard",
     type: "website",
-    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "KòbòGuard — check messages, links & bank alerts before you act" }],
+    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "KòbòGuard: check messages, links and bank alerts before you act" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KòbòGuard — Check Messages & Links Before You Act",
+    title: "KòbòGuard: Check Messages and Links Before You Act",
     description:
-      "Check suspicious links, transfer alerts, and emails in English & Pidgin.",
+      "Check suspicious links, transfer alerts and emails in English and Pidgin.",
     images: ["/brand/og-image.png"],
   },
   appleWebApp: {
@@ -82,7 +82,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="bg-[#F8FAFC] text-slate-900 antialiased">
+      <body className="bg-[#F5F3EA] text-[#111D2F] antialiased">
         {children}
         <PwaInstaller />
       </body>

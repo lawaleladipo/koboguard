@@ -1,5 +1,5 @@
 /**
- * Phase 2 abuse & security tests (docs/LAUNCH_PLAN.md, items 6–13).
+ * Phase 2 abuse & security tests (docs/LAUNCH_PLAN.md, items 6-13).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -43,7 +43,7 @@ afterEach(() => {
 
 const consented = { cloudAiConsentConfirmed: true, consentNoticeVersion: PRIVACY_NOTICE_VERSION };
 
-describe("parseAgentRequest — caller-controlled inputs", () => {
+describe("parseAgentRequest, caller-controlled inputs", () => {
   it("never passes through openRouterModel", () => {
     const r = parseAgentRequest({ ...consented, message: "hi there", openRouterModel: "openai/o1-pro" });
     expect(r.ok).toBe(true);
@@ -289,5 +289,71 @@ describe("/api/log-ioc", () => {
     expect(telemetrySpy).toHaveBeenCalledWith(expect.objectContaining({ analystVerified: false }));
     vi.doUnmock("@/lib/ctiAuth");
     vi.doUnmock("@/lib/ctiStore");
+  });
+});
+
+describe("public route tightening and inbound header stripping", () => {
+  it("strips all inbound x-koboguard-* headers while preserving unrelated headers", async () => {
+    const { buildStrippedRequestHeaders } = await import("@/middleware");
+    const forged = new Request("http://x/api/cti", {
+      headers: {
+        "x-koboguard-analyst": "attacker@evil.example",
+        "x-koboguard-role": "lead_approver",
+        "X-KoboGuard-Bypass": "1",
+        "x-koboguard-internal": "true",
+        "accept-language": "en-GB",
+      },
+    });
+    const clean = buildStrippedRequestHeaders(forged);
+    expect(clean.get("x-koboguard-analyst")).toBeNull();
+    expect(clean.get("x-koboguard-role")).toBeNull();
+    expect(clean.get("x-koboguard-bypass")).toBeNull();
+    expect(clean.get("x-koboguard-internal")).toBeNull();
+    expect(clean.get("accept-language")).toBe("en-GB");
+  });
+
+  it("returns status only on /api/health and rejects unauthenticated /api/openrouter, /api/evals, and /api/harness", async () => {
+    delete env.KOBOGUARD_CTI_ADMIN_TOKEN;
+    delete env.CF_ACCESS_TEAM_DOMAIN;
+    delete env.CF_ACCESS_AUD;
+    const { GET: healthGet } = await import("@/app/api/health/route");
+    const healthJson = await (await healthGet()).json();
+    expect(Object.keys(healthJson)).toEqual(["status"]);
+    expect(healthJson.status).toBe("ok");
+
+    const { GET: orGet, POST: orPost } = await import("@/app/api/openrouter/route");
+    const { GET: evalsGet } = await import("@/app/api/evals/route");
+    const { GET: harnessGet } = await import("@/app/api/harness/route");
+    const { NextRequest } = await import("next/server");
+
+    expect((await orGet(new NextRequest("http://x/api/openrouter"))).status).toBe(401);
+    expect(
+      (
+        await orPost(
+          new NextRequest("http://x/api/openrouter", {
+            method: "POST",
+            body: JSON.stringify({ prompt: "hello" }),
+          })
+        )
+      ).status
+    ).toBe(401);
+    expect((await evalsGet(new NextRequest("http://x/api/evals"))).status).toBe(401);
+    expect((await harnessGet(new NextRequest("http://x/api/harness"))).status).toBe(401);
+  });
+
+  it("caps /api/tts to <= 256 bytes and rejects any field outside caseId and language", async () => {
+    const { POST: ttsPost } = await import("@/app/api/tts/route");
+    const { NextRequest } = await import("next/server");
+    const bigReq = new NextRequest("http://x/api/tts", {
+      method: "POST",
+      body: JSON.stringify({ caseId: "kg-abc", language: "English", pad: "x".repeat(300) }),
+    });
+    expect((await ttsPost(bigReq)).status).toBe(413);
+
+    const arbitraryTextReq = new NextRequest("http://x/api/tts", {
+      method: "POST",
+      body: JSON.stringify({ caseId: "kg-abc", language: "English", text: "hi" }),
+    });
+    expect((await ttsPost(arbitraryTextReq)).status).toBe(422);
   });
 });

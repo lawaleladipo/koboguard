@@ -34,10 +34,13 @@ function normalizePathname(rawPathname: string): string | null {
   }
 }
 
-function buildStrippedRequestHeaders(req: NextRequest): Headers {
+export function buildStrippedRequestHeaders(req: Pick<Request, "headers">): Headers {
   const clean = new Headers(req.headers);
-  clean.delete("x-koboguard-analyst");
-  clean.delete("x-koboguard-role");
+  for (const key of Array.from(clean.keys())) {
+    if (key.toLowerCase().startsWith("x-koboguard-")) {
+      clean.delete(key);
+    }
+  }
   return clean;
 }
 

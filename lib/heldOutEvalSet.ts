@@ -35,7 +35,7 @@ export const HELD_OUT_REDACTED_SAMPLES: HeldOutSample[] = [
     category: "threat_or_verify",
     lang: "English",
     redactedInput:
-      "Airtel Nigeria — Sender: SOMEWAY — Y'ello Rewards: 9,986 points on your ***0000 NIN-linked line. Enough for the air fryer. Redeem in 3 days: https://bit.ly/example-rewards-lure",
+      "Airtel Nigeria. Sender: SOMEWAY. Y'ello Rewards: 9,986 points on your ***0000 NIN-linked line. Enough for the air fryer. Redeem in 3 days: https://bit.ly/example-rewards-lure",
     acceptableVerdicts: ["SCAM_DETECTED", "SUSPICIOUS"],
   },
   {
@@ -44,7 +44,7 @@ export const HELD_OUT_REDACTED_SAMPLES: HeldOutSample[] = [
     category: "threat_or_verify",
     lang: "English",
     redactedInput:
-      "Sender: 3072 — Welcome to Betacare! Your health account is ready. Visit https://www.betacare.ng with phone: +2347000000000 and password: [REDACTED_PASS] to enjoy the service.",
+      "Sender: 3072. Welcome to Betacare! Your health account is ready. Visit https://www.betacare.ng with phone: +2347000000000 and password: [REDACTED_PASS] to enjoy the service.",
     acceptableVerdicts: ["SUSPICIOUS"],
   },
   {
@@ -164,7 +164,7 @@ export async function runHeldOutEvaluation(options?: { fastOfflineOnly?: boolean
         (wrongNoRedFlagsCount / Math.max(1, threatOrVerifyCount)) * 100
       ),
       ruleOfThreeFnUpperBound95Percent: ruleOfThreeUpperBound95Percent,
-      methodologyCaveat: `Evaluated on '${evaluatedMode}' (${JSON.stringify(tierDistribution)}). Samples 01–06 were frozen after Round-2 screenshot/victim-gate fixes (so treat this 8-sample set as a post-fix verification check with 3/${threatOrVerifyCount} = ${ruleOfThreeUpperBound95Percent}% upper bound until >=100 untouched external scam reports and >=50 benign reports are collected without rule edits).`,
+      methodologyCaveat: `Evaluated on '${evaluatedMode}' (${JSON.stringify(tierDistribution)}). Samples 01-06 were frozen after Round-2 screenshot/victim-gate fixes (so treat this 8-sample set as a post-fix verification check with 3/${threatOrVerifyCount} = ${ruleOfThreeUpperBound95Percent}% upper bound until >=100 untouched external scam reports and >=50 benign reports are collected without rule edits).`,
     },
     results,
   };

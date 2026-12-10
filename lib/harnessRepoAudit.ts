@@ -1,7 +1,7 @@
 /**
  * KòbòGuard Structural Harness & Docker Hardening Sensor (`lib/harnessRepoAudit.ts`):
  * - Implements Harness Engineering (Page 4/5: "Prefer checks that are code" & "Make error messages teach")
- *   and Docker in 5 Pages (Pages 1–5 container hardening invariants).
+ *   and Docker in 5 Pages (Pages 1-5 container hardening invariants).
  */
 
 import fs from "node:fs";

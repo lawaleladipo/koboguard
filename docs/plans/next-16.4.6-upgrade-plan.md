@@ -4,7 +4,7 @@
 * **Trigger:** `npm audit --omit=dev` flags `node_modules/next/node_modules/postcss <= 8.5.22` (`GHSA-qx2v-qp2m-jg93`, `GHSA-6g55-p6wh-862q`, `GHSA-fxqj-rqcc-2cmp`, `GHSA-r28c-9q8g-f849`).
 * **Verified Target Metadata (`npm view next@16.4.6`):**
   * `version`: `16.4.6`
-  * `dependencies.postcss`: **`8.5.23`** (patched `> 8.5.22` — reduces `npm audit --omit=dev` to **0 vulnerabilities** now that `zod@4.6.7` is already upgraded)
+  * `dependencies.postcss`: **`8.5.23`** (patched `> 8.5.22`, reduces `npm audit --omit=dev` to **0 vulnerabilities** now that `zod@4.6.7` is already upgraded)
   * `engines.node`: `>= 20.9.0` (compatible with `Dockerfile` `node:22.14-bookworm-slim`)
   * `peerDependencies`: `react: ^19.0.0`, `react-dom: ^19.0.0` (compatible with current `react@^19.0.0`)
 

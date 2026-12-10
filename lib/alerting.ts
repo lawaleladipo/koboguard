@@ -3,11 +3,11 @@
  *
  * Before: errors only went to stdout; nobody would know the service was failing until users
  * complained. Now every `level: "error"` structured log can also post to a chat webhook
- * (`KOBOGUARD_ALERT_WEBHOOK_URL` — a Slack incoming webhook or a Discord webhook URL).
+ * (`KOBOGUARD_ALERT_WEBHOOK_URL`, a Slack incoming webhook or a Discord webhook URL).
  *
  * - Throttled: at most one alert per event type per 5 minutes per process (+ a count of what was
  *   suppressed), so an outage doesn't flood the channel.
- * - Content-free: only the event name, route, reference id and error class are sent — never
+ * - Content-free: only the event name, route, reference id and error class are sent, never
  *   message text, numbers, or anything a user submitted.
  */
 

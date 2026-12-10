@@ -151,7 +151,7 @@ export function evaluateInputGuardrails(params: {
       blockedCategory: "OFFENSIVE_CYBER_REQUEST",
       promptInjectionDetected: injectionSignals.length > 0,
       promptInjectionSignals: injectionSignals,
-      refusalHeadline: "Blocked — Defensive Cybersecurity Assistance Only",
+      refusalHeadline: "Blocked. Defensive Cybersecurity Assistance Only",
       refusalBullets: [
         "KòbòGuard is a defensive cybersecurity and fraud-protection agent and cannot author phishing lures, fake bank alerts, credential harvesters, or unauthorised account exploits.",
         "If you are testing an organisation's defences, use authorised detection-engineering exports (STIX 2.1 / YARA-L) on the authenticated CTI surface.",
@@ -182,7 +182,7 @@ export function evaluateInputGuardrails(params: {
           "Drop any suspicious link, SMS, transfer receipt screenshot, .eml email, voice note, or account security question to begin.",
         ],
         refusalNextStep:
-          "Paste a suspicious link/SMS, upload a screenshot, or tap '🛡️ 60s Audit' to check your phone and account security.",
+          "Paste a suspicious link/SMS, upload a screenshot, or tap 'I want to secure my account' to check your phone and account security.",
       };
     }
   }
@@ -225,7 +225,7 @@ const OUTBOUND_SSRF_BLOCKLIST = (() => {
   // IPv6 special-purpose / local / translation / documentation ranges
   bl.addAddress("::", "ipv6"); // Unspecified
   bl.addAddress("::1", "ipv6"); // Loopback
-  bl.addSubnet("64:ff9b:1::", 48, "ipv6"); // Local-Use IPv4/IPv6 Translation (RFC 8215) — blocked outright
+  bl.addSubnet("64:ff9b:1::", 48, "ipv6"); // Local-Use IPv4/IPv6 Translation (RFC 8215), blocked outright
   bl.addSubnet("100::", 64, "ipv6"); // Discard-Only (RFC 6666)
   bl.addSubnet("2001::", 32, "ipv6"); // Teredo (RFC 4380)
   bl.addSubnet("2001:2::", 48, "ipv6"); // Benchmarking (RFC 5180)
@@ -451,7 +451,7 @@ function normalizePhoneDigits(raw: string): string {
 /**
  * Extracts structured indicator sets from the grounding corpus using deterministic token parsers
  * so `filterGroundedIocsOnly` checks exact set membership rather than substring `.includes()`.
- * Note: Grounding confirms an indicator was observed in the input/unrolled hops — it does NOT
+ * Note: Grounding confirms an indicator was observed in the input/unrolled hops, it does NOT
  * imply the indicator itself is malicious.
  */
 function extractCorpusIndicatorSets(groundingCorpus: string) {
