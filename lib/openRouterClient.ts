@@ -124,7 +124,9 @@ export async function callOpenRouterResponses(params: {
           headers: {
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",
-            "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "https://koboguard.app",
+            "HTTP-Referer": (
+              process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://koboguard.vercel.app"
+            ).replace(/\/+$/, ""),
             "X-Title": "KòbòGuard Cybersecurity AI",
           },
           body: JSON.stringify({

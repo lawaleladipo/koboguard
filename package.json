@@ -15,6 +15,7 @@
     "brand:generate": "node scripts/generate-brand-assets.mjs",
     "harness:lint": "node scripts/harness-lint.mjs",
     "cti:setup-cf-access": "node scripts/setup-cloudflare-access-idp.mjs",
+    "turnstile:allow-domain": "NODE_OPTIONS='--use-system-ca --use-env-proxy' node scripts/allow-turnstile-domain.mjs",
     "openrouter:test": "NODE_OPTIONS='--use-system-ca --use-env-proxy' node scripts/openrouter-quickstart.mjs",
     "feedback:triage": "node --env-file-if-exists=.env.local scripts/feedback-triage.mjs",
     "eval:coverage": "node scripts/run-scam-coverage.mjs"

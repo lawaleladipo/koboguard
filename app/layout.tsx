@@ -3,7 +3,10 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { PwaInstaller } from "@/components/PwaInstaller";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://koboguard.app";
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://koboguard.vercel.app").replace(
+  /\/+$/,
+  ""
+);
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),

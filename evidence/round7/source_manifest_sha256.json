@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:127b712ab847",
-  "fullTreeSha256": "127b712ab8477951f86f9825df81f4df3b6dbe2b05853a1636ce0983ba52e537",
-  "generatedAtUtc": "2026-12-10T23:23:11.461Z",
-  "fileCount": 130,
+  "digest": "tree-sha256:4119a4a065fd",
+  "fullTreeSha256": "4119a4a065fdfe41843c6bacb33f14f16cbe13d4bb50f2a891047f98d2a222c2",
+  "generatedAtUtc": "2026-12-10T23:51:38.549Z",
+  "fileCount": 131,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -201,8 +201,8 @@
     },
     {
       "path": "app/layout.tsx",
-      "sha256": "edc23f126ba879114bf557d6a2f3a8e488b5fd1ed98c11965f4a327a2e4b5d09",
-      "bytes": 3174
+      "sha256": "48e36f26343225781a46334f8c950ba7573f7663603afefbedf7132ce22aa77f",
+      "bytes": 3217
     },
     {
       "path": "app/manifest.ts",
@@ -226,13 +226,13 @@
     },
     {
       "path": "app/robots.ts",
-      "sha256": "b920503e00a2268df2baa607e49e874cd196fd7450249950a9bcf30c0d29a562",
-      "bytes": 400
+      "sha256": "0269c13ac4e5a1d496fd717928f7cbff9abf0422e653edc925942ab0fb8f0d11",
+      "bytes": 445
     },
     {
       "path": "app/sitemap.ts",
-      "sha256": "b35bb2bbeaec824766d5759851ee9d7e61e95f7271986ba8bdc6f0cc0a01d819",
-      "bytes": 597
+      "sha256": "25b6fce28687d1b91dc99ba2ed6a0f7139526611c314e9ae7e66f63bdf5ff6d6",
+      "bytes": 642
     },
     {
       "path": "app/terms/page.tsx",
@@ -436,8 +436,8 @@
     },
     {
       "path": "lib/openRouterClient.ts",
-      "sha256": "fd2cf0105664bd59bf6354d0a3b077d14613f4d03a243a583aff709e83c1c078",
-      "bytes": 12376
+      "sha256": "b42ddb48e7ac96277e7c54e68e381d81a7294a188824f8c856738d4b8ed1bcf5",
+      "bytes": 12441
     },
     {
       "path": "lib/outputSafety.ts",
@@ -526,8 +526,8 @@
     },
     {
       "path": "package.json",
-      "sha256": "269f3d802fba22ac291e3945bc25089dba11fd876f639787346b28e75783b682",
-      "bytes": 1620
+      "sha256": "d61ba206faeddc92e28b499537ed572998420d24c4260ca82d800aec30f7ca8f",
+      "bytes": 1740
     },
     {
       "path": "postcss.config.mjs",
@@ -541,13 +541,18 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "c0ba9f9fcdfa115ed8df7238213f5debaa702f4461627ef66d5c67c5230c17db",
+      "sha256": "3f55c60efc1e05e372af44cf25c7e7601d6f1554a477cf6042ca75de0961cbca",
       "bytes": 4788
     },
     {
       "path": "README.md",
       "sha256": "c371b62facbf2dfb53d041e283635986f8b1bcc8d0c699aa22e9207f216f6c95",
       "bytes": 2339
+    },
+    {
+      "path": "scripts/allow-turnstile-domain.mjs",
+      "sha256": "20a9c1f504cc935a155089107fe083cac3fc08b42f358a0be8a713b5dda72e7a",
+      "bytes": 5976
     },
     {
       "path": "scripts/bootstrap-eu-vps.sh",
