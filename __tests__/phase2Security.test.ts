@@ -19,6 +19,7 @@ import {
 } from "@/lib/ctiStore";
 import {
   HUMAN_PASS_TTL_SECONDS,
+  isHumanCheckEnabled,
   isValidHumanPass,
   issueHumanPass,
   verifyHumanOrChallenge,
@@ -161,9 +162,17 @@ describe("shared break-glass tokens", () => {
 });
 
 describe("Turnstile human check", () => {
-  it("is a no-op when not configured", async () => {
+  it("is a no-op when not configured or in local next dev", async () => {
     delete env.TURNSTILE_SECRET_KEY;
     expect((await verifyHumanOrChallenge({ actorKey: "cf:1.2.3.4", passCookie: undefined, turnstileToken: undefined })).ok).toBe(true);
+
+    env.TURNSTILE_SECRET_KEY = "secret-test";
+    env.NODE_ENV = "development";
+    expect(isHumanCheckEnabled()).toBe(false);
+    env.NODE_ENV = "production";
+    expect(isHumanCheckEnabled()).toBe(true);
+    env.NODE_ENV = "test";
+    expect(isHumanCheckEnabled()).toBe(true);
   });
 
   it("demands a challenge without a pass or token", async () => {

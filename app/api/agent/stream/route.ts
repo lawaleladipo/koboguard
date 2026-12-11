@@ -90,10 +90,17 @@ export async function POST(req: NextRequest) {
     remoteIp: req.headers.get("cf-connecting-ip"),
   });
   if (!human.ok) {
-    return new Response(JSON.stringify({ error: human.error, human_check_required: true }), {
-      status: human.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        error: human.error,
+        human_check_required: true,
+        ...(human.turnstileSiteKey ? { turnstile_site_key: human.turnstileSiteKey } : {}),
+      }),
+      {
+        status: human.status,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
   }
 
   const parsed = parseAgentRequest(read.body);

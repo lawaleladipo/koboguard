@@ -73,7 +73,11 @@ export async function POST(req: NextRequest) {
   });
   if (!human.ok) {
     return NextResponse.json(
-      { error: human.error, human_check_required: true },
+      {
+        error: human.error,
+        human_check_required: true,
+        ...(human.turnstileSiteKey ? { turnstile_site_key: human.turnstileSiteKey } : {}),
+      },
       { status: human.status }
     );
   }

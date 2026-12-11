@@ -22,6 +22,12 @@ export const HUMAN_PASS_TTL_SECONDS = 30 * 60;
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 export function isHumanCheckEnabled(): boolean {
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.KOBOGUARD_FORCE_DEV_TURNSTILE !== "true"
+  ) {
+    return false;
+  }
   return Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
 }
 
@@ -63,14 +69,24 @@ export function isValidHumanPass(cookie: string | undefined, actorKey: string, n
 
 export type HumanCheckResult =
   | { ok: true; setPassCookie?: string }
-  | { ok: false; status: number; error: string; human_check_required: true };
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      human_check_required: true;
+      turnstileSiteKey?: string;
+    };
 
-const REQUIRED: HumanCheckResult = {
-  ok: false,
-  status: 403,
-  error: "Please complete the quick security check, then try again.",
-  human_check_required: true,
-};
+function buildRequiredResult(): HumanCheckResult {
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || undefined;
+  return {
+    ok: false,
+    status: 403,
+    error: "Please complete the quick security check, then try again.",
+    human_check_required: true,
+    ...(siteKey ? { turnstileSiteKey: siteKey } : {}),
+  };
+}
 
 export async function verifyHumanOrChallenge(params: {
   actorKey: string;
@@ -82,7 +98,7 @@ export async function verifyHumanOrChallenge(params: {
   if (isValidHumanPass(params.passCookie, params.actorKey)) return { ok: true };
 
   const token = typeof params.turnstileToken === "string" ? params.turnstileToken.trim() : "";
-  if (!token || token.length > 2048) return REQUIRED;
+  if (!token || token.length > 2048) return buildRequiredResult();
 
   const form = new URLSearchParams({
     secret: process.env.TURNSTILE_SECRET_KEY!.trim(),
@@ -102,7 +118,7 @@ export async function verifyHumanOrChallenge(params: {
       return { ok: true, setPassCookie: issueHumanPass(params.actorKey) };
     }
     logStructuredJson({ level: "warn", event: "turnstile_rejected", codes: data["error-codes"] ?? [] });
-    return REQUIRED;
+    return buildRequiredResult();
   } catch (err) {
     logStructuredJson({
       level: "warn",

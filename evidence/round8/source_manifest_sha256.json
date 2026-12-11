@@ -1,7 +1,7 @@
 {
-  "digest": "tree-sha256:163a07b1a8fc",
-  "fullTreeSha256": "163a07b1a8fc4da88c899662d22db01356e95b24fe1b946e445b9c65049a4b16",
-  "generatedAtUtc": "2026-12-11T00:59:26.565Z",
+  "digest": "tree-sha256:be8cb2680ce6",
+  "fullTreeSha256": "be8cb2680ce6e5abe75a813fb521812b2dc2d1065b170c91390c3ef08aed2491",
+  "generatedAtUtc": "2026-12-11T01:08:05.860Z",
   "fileCount": 133,
   "excludedDirectories": [
     ".git",
@@ -46,8 +46,8 @@
     },
     {
       "path": "__tests__/phase2Security.test.ts",
-      "sha256": "8f7027fd5cf99be30fbd9fa750bdbf160baa84d61141d7feaf1e9192b5daacf2",
-      "bytes": 18400
+      "sha256": "5ad60453cc0d1112bf20e2f482a7ecf83487983e0bba825f0c70896175d761e8",
+      "bytes": 18724
     },
     {
       "path": "__tests__/phase3Privacy.test.ts",
@@ -91,13 +91,13 @@
     },
     {
       "path": "app/api/agent/route.ts",
-      "sha256": "32d48a7079560b7faa417d63cd89f9ee061ad938b5a3125f69706162f2eeed3c",
-      "bytes": 5783
+      "sha256": "f037fd7d372950f478ace23108f5273a66f73eea9596340a1af801c43241b659",
+      "bytes": 5897
     },
     {
       "path": "app/api/agent/stream/route.ts",
-      "sha256": "f30ef134e0beb26b475936ee9ac567fffce98574a3348e1d755ff707e5a3a056",
-      "bytes": 8974
+      "sha256": "c1b372d5009bec60714ba4a614fd4c8485c85b7a4ef0ac6318c3bdfe4b19aa42",
+      "bytes": 9112
     },
     {
       "path": "app/api/cti/auth/route.ts",
@@ -216,8 +216,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "732dbfe81194d60528f72a6ef299232806f88996c98f0cccbded32bb4f055a59",
-      "bytes": 163858
+      "sha256": "e2a7c4e2b02b9f7f294ff8603c25a2f25fd006bebc7d786416eda2331552fb36",
+      "bytes": 165406
     },
     {
       "path": "app/privacy/page.tsx",
@@ -396,8 +396,8 @@
     },
     {
       "path": "lib/humanCheck.ts",
-      "sha256": "5db00f8f113b73f91681b0dcd8a061be6302ccc1ed56398c96778a927a72b525",
-      "bytes": 4641
+      "sha256": "f815906ee7c1f64647391d84adad08fac3ac6d46ab91d645f67b35b785254abe",
+      "bytes": 5042
     },
     {
       "path": "lib/hybridRag.ts",
@@ -516,8 +516,8 @@
     },
     {
       "path": "middleware.ts",
-      "sha256": "2cc0fdc3e74dc2d128646abd84d33bfa0a15d068991e80881b66c8df65938a41",
-      "bytes": 5576
+      "sha256": "1dae73119d59aaf17960e0416e2cc968a88081a1203d7cd53109372aa837c907",
+      "bytes": 5644
     },
     {
       "path": "next-env.d.ts",
@@ -551,7 +551,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "25a3a08ffc541956d6a619301240f2d30331d6d4bd470d15bff8bcb7ec60df9f",
+      "sha256": "3a53bebb70d9e873ed19b795066657354df4c7d007440e5736add71e21f0a17e",
       "bytes": 4788
     },
     {

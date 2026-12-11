@@ -72,9 +72,10 @@ interface TurnstileApi {
     opts: {
       sitekey: string;
       action?: string;
+      retry?: "auto" | "never";
       appearance?: "always" | "execute" | "interaction-only";
       callback: (token: string) => void;
-      "error-callback"?: () => void;
+      "error-callback"?: (errorCode?: string) => boolean | void;
       "expired-callback"?: () => void;
     }
   ) => string;
@@ -102,13 +103,20 @@ function loadTurnstile(): Promise<TurnstileApi> {
   });
 }
 
-async function getTurnstileToken(container: HTMLElement | null): Promise<string> {
-  if (!container || !TURNSTILE_SITE_KEY) throw new Error("Security check is not available.");
+async function getTurnstileToken(
+  container: HTMLElement | null,
+  runtimeSiteKey?: string
+): Promise<string> {
+  const activeSiteKey = (runtimeSiteKey || TURNSTILE_SITE_KEY).trim();
+  if (!container || !activeSiteKey) throw new Error("Security check is not available.");
   const api = await loadTurnstile();
   return new Promise((resolve, reject) => {
     container.innerHTML = "";
     let widgetId = "";
+    let settled = false;
     const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       try {
         if (widgetId) api.remove(widgetId);
@@ -122,11 +130,46 @@ async function getTurnstileToken(container: HTMLElement | null): Promise<string>
       60_000
     );
     widgetId = api.render(container, {
-      sitekey: TURNSTILE_SITE_KEY,
+      sitekey: activeSiteKey,
       action: "scan",
+      retry: "auto",
       appearance: "interaction-only",
       callback: (token) => finish(() => resolve(token)),
-      "error-callback": () => finish(() => reject(new Error("Security check failed. Please try again."))),
+      "error-callback": (errorCode?: string) => {
+        const code = String(errorCode ?? "").trim();
+        // Fatal widget configuration errors (domain not allowlisted or deleted/invalid sitekey)
+        if (code === "110200") {
+          finish(() =>
+            reject(
+              new Error(
+                "This website domain is not yet allowed in Cloudflare Turnstile settings. Add the domain under Turnstile Hostnames and redeploy"
+              )
+            )
+          );
+          return true;
+        }
+        if (
+          code === "110100" ||
+          code === "110110" ||
+          code === "400020" ||
+          code === "400070"
+        ) {
+          finish(() =>
+            reject(
+              new Error(
+                "Cloudflare Turnstile site key is invalid or out of date. Update NEXT_PUBLIC_TURNSTILE_SITE_KEY and redeploy"
+              )
+            )
+          );
+          return true;
+        }
+        // Let Turnstile auto-retry transient 300xxx / 600xxx challenge checks or show the checkbox
+        if (/^(?:300|600)/.test(code)) {
+          return false;
+        }
+        finish(() => reject(new Error("Security check failed. Please try again")));
+        return true;
+      },
     });
   });
 }
@@ -1382,11 +1425,15 @@ export default function KoboGuardPage() {
     // POSTs a scan; if the server asks for the bot check, runs Turnstile once and retries.
     const postScan = async (url: string): Promise<Response> => {
       let res = await fetch(url, { method: "POST", headers, body: payloadBody });
-      if (res.status === 403 && TURNSTILE_SITE_KEY) {
-        const j = (await res.clone().json().catch(() => null)) as { human_check_required?: boolean } | null;
-        if (j?.human_check_required) {
+      if (res.status === 403) {
+        const j = (await res.clone().json().catch(() => null)) as {
+          human_check_required?: boolean;
+          turnstile_site_key?: string;
+        } | null;
+        const candidateSiteKey = (j?.turnstile_site_key || TURNSTILE_SITE_KEY).trim();
+        if (j?.human_check_required && candidateSiteKey) {
           setLoadingStage(progressMessage("human_check", chosenLang));
-          const token = await getTurnstileToken(turnstileContainerRef.current);
+          const token = await getTurnstileToken(turnstileContainerRef.current, candidateSiteKey);
           payloadBody = JSON.stringify({ ...payloadObj, turnstileToken: token });
           setLoadingStage(progressMessage("accepted", chosenLang));
           res = await fetch(url, { method: "POST", headers, body: payloadBody });
@@ -1555,7 +1602,7 @@ export default function KoboGuardPage() {
       }
       setError(
         err instanceof Error
-          ? `${err.message}. If you have no data, you can still use 'Bank freeze guide' or 'Someone has my account' offline.`
+          ? `${err.message.replace(/\.+$/, "")}. If you have no data, you can still use 'Bank freeze guide' or 'Someone has my account' offline.`
           : "No internet connection. You can still use 'Bank freeze guide' and 'Someone has my account' offline."
       );
     } finally {
