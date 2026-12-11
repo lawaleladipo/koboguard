@@ -190,6 +190,23 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
     sourceTitle: "NCC Do-Not-Disturb (2442) & VFS Global Billing Descriptor Reference",
     sourceUrl: "https://www.ncc.gov.ng/consumer",
   },
+  {
+    id: "play-how-to-export-eml",
+    title: "How to Download an .eml Email File or Copy Full Email Headers (Gmail, Outlook, Yahoo & Phone)",
+    category: "phishing",
+    content:
+      "To inspect hidden sender headers (From, Reply-To, Return-Path, SPF, DKIM, DMARC) and attachments safely: 1) Gmail on computer or web browser: open the email, click the three dots at the top right of the message (next to Reply), and click 'Download message' to save a .eml file, or click 'Show original' and 'Copy to clipboard' to paste the raw headers; 2) Outlook or Yahoo on web browser: open the email, click More actions (...), and click 'Download' / 'Save as .eml' or 'View message source'; 3) Apple Mail on Mac: open the email and click File, Save As, Format: Raw Message Source (.eml); 4) Mobile mail apps (iPhone/Android): phone apps rarely export .eml files directly, so tap the sender's display name to reveal the real email address and Reply-To address, take a screenshot, and upload the screenshot or open webmail in your browser.",
+    exactTerms: [
+      "download message",
+      "show original",
+      "how to download .eml",
+      "save as .eml",
+      "view message source",
+      "raw message source",
+    ],
+    sourceTitle: "Google Workspace & CISA Guide to Viewing Full Email Headers",
+    sourceUrl: "https://support.google.com/mail/answer/29436",
+  },
 ];
 
 // Concept synonym expansion so semantic vector search links paraphrases ("can't log in" <-> "locked out" <-> "hijack")

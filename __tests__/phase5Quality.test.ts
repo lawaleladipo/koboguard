@@ -230,5 +230,26 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     expect(pageTsx).not.toContain("Payment Verification Rule");
     expect(pageTsx).not.toContain("3 Paths");
     expect(pageTsx).not.toContain("05 Scenarios");
+    expect(pageTsx).toContain("How to download and upload an email (.eml)");
+    expect(pageTsx).toContain("Choose .eml file");
+    expect(pageTsx).toContain("Download message");
+  });
+
+  it("answers how-to questions about downloading and uploading .eml email files in English and Pidgin", async () => {
+    const en = await runKoboGuardAgent({
+      message: "How do I download an .eml email file from Gmail to check if an email is fake?",
+      targetLanguage: "English",
+    });
+    expect(en.verdict).toBe("GUIDANCE");
+    expect(en.bank_warning_active).toBe(false);
+    expect(en.headline).toContain(".eml");
+    expect(JSON.stringify(en.action_cards)).toContain("Download message");
+
+    const pcm = await runKoboGuardAgent({
+      message: "Abeg how I fit download .eml file check suspicious email?",
+      targetLanguage: "Pidgin",
+    });
+    expect(pcm.verdict).toBe("GUIDANCE");
+    expect(JSON.stringify(pcm.action_cards)).toContain("Download message");
   });
 });

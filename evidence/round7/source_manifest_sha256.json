@@ -1,7 +1,7 @@
 {
-  "digest": "tree-sha256:4119a4a065fd",
-  "fullTreeSha256": "4119a4a065fdfe41843c6bacb33f14f16cbe13d4bb50f2a891047f98d2a222c2",
-  "generatedAtUtc": "2026-12-10T23:51:38.549Z",
+  "digest": "tree-sha256:ef1867c6dd72",
+  "fullTreeSha256": "ef1867c6dd720322e0e3c8935d8eb503f718f90094c789d21a460a1d6680143d",
+  "generatedAtUtc": "2026-12-11T00:07:49.514Z",
   "fileCount": 131,
   "excludedDirectories": [
     ".git",
@@ -61,8 +61,8 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "2bcec532fd054d7c16daaa5aee0174b1b62d82a54096ae66e398ba85ff79b8d2",
-      "bytes": 10841
+      "sha256": "5fbc1ec2d331b808542ad9e4f2703e0ed9af349b2fce4bf6acf137cab1e1276e",
+      "bytes": 11807
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -216,8 +216,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "2c3680042936f0143a40ee6841a614c3e121677014e4dc154c996dd08124690b",
-      "bytes": 156174
+      "sha256": "359f7056651696b1cdc0453df1a2fcbfb75c3db1adb7c7ddee0b30c15ec0d626",
+      "bytes": 160376
     },
     {
       "path": "app/privacy/page.tsx",
@@ -396,8 +396,8 @@
     },
     {
       "path": "lib/hybridRag.ts",
-      "sha256": "de329730296e4120afb3e28159c5988d93be626916aa08bc1d330aad07b18a75",
-      "bytes": 17836
+      "sha256": "4db089ccc4bbd0d3a6749d56f28ffa86fbdfe16c8be458372a79c56ef92fc69e",
+      "bytes": 19203
     },
     {
       "path": "lib/imageDownscale.ts",
@@ -406,8 +406,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "9fa8fe9fdde40c0c735b74d0a31ffadf3cc6c68fb3fd7b0c385d9937c3cd64fe",
-      "bytes": 156826
+      "sha256": "e1ab9c8becb41f60b5aa6841d3afb9d7c86f07eddfdd707369ff9ec0cd2539a0",
+      "bytes": 163375
     },
     {
       "path": "lib/linkXray.ts",
@@ -541,7 +541,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "3f55c60efc1e05e372af44cf25c7e7601d6f1554a477cf6042ca75de0961cbca",
+      "sha256": "1186011b02c1db10c581dca97f05af27235340e390e95b0e65e20ffefd4ab14d",
       "bytes": 4788
     },
     {

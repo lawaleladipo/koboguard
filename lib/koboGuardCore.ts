@@ -2145,6 +2145,146 @@ async function runKoboGuardAgentUnscreened(params: {
     };
   }
 
+  const isEmlHowToQuestion =
+    normalizedMedia.length === 0 &&
+    msgText.length <= 240 &&
+    !/https?:\/\/|received:\s*from|authentication-results:/i.test(msgText) &&
+    /\b(?:how\s+(?:do\s+i|can\s+i|to|i\s+(?:fit|go))|wetin\s+be\s+\.?eml|what\s+is\s+(?:an?\s+)?\.?eml\b)[\s\S]{0,90}\b(?:\.?eml\b|download\s+(?:an?\s+)?email|save\s+(?:an?\s+)?email|export\s+(?:an?\s+)?email|email\s+(?:file|header)|show\s+original)\b/i.test(
+      msgText
+    );
+
+  if (isEmlHowToQuestion) {
+    const emlGuideLocalized: Record<KoboLanguage, LocalizedView> = {
+      English: {
+        headline: "How to download and upload an email (.eml)",
+        tactic_tag: "Email check guide",
+        plain_language_bullets: [
+          "An .eml file keeps the hidden sender headers and reply address so we can spot forged bank emails.",
+          "If you are on a phone app that cannot save .eml files, tap the sender name so the real email address shows, then upload a screenshot.",
+        ],
+        what_to_do_next:
+          "Download the .eml file from webmail and upload it with Check an email, or copy Show original into the message box.",
+        tts_spoken_summary:
+          "To check an email, open it in your browser, click the three dots on the message, and click Download message to save an E M L file. On a phone app, tap the sender name so the real address shows, then upload a screenshot.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Gmail on a computer or browser",
+            payload:
+              "Open the email, click the three dots at the top right of the message, and click Download message (.eml). Or click Show original, copy the text, and paste it into KòbòGuard.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Outlook, Yahoo, or Apple Mail",
+            payload:
+              "In Outlook or Yahoo webmail, click More actions (...) on the email and click Download or Save as .eml (or View message source). In Apple Mail on Mac, click File, Save As, Raw Message Source.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: On a phone app",
+            payload:
+              "Mobile mail apps rarely save .eml files. Tap the sender name so the real email address shows, take a screenshot, and use Upload screenshot.",
+          },
+        ],
+        follow_up_question: "Have you saved the .eml file or screenshot ready to check?",
+      },
+      Pidgin: {
+        headline: "How to save and upload email (.eml)",
+        tactic_tag: "Email check guide",
+        plain_language_bullets: [
+          "The .eml file carry the hidden sender header and reply address so we fit catch fake bank email.",
+          "If you dey use phone app wey no fit save .eml file, tap the sender name make the real email address show, then upload screenshot.",
+        ],
+        what_to_do_next:
+          "Download the .eml file from browser webmail and upload am with Check an email, or copy Show original paste inside the message box.",
+        tts_spoken_summary:
+          "To check email, open am for browser, tap the three dots for the message, and tap Download message to save E M L file. For phone app, tap the sender name make the real address show, then upload screenshot.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Gmail for computer or browser",
+            payload:
+              "Open the email, tap the three dots at the top right of the message, and tap Download message (.eml). Or tap Show original, copy the text, and paste am inside KòbòGuard.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Outlook, Yahoo, or Apple Mail",
+            payload:
+              "For Outlook or Yahoo browser, tap More actions (...) on top the email and tap Download or Save as .eml (or View message source). For Apple Mail on Mac, tap File, Save As, Raw Message Source.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: For phone app",
+            payload:
+              "Phone mail apps rarely save .eml files. Tap the sender name make the real email address show, take screenshot, and use Upload screenshot.",
+          },
+        ],
+        follow_up_question: "You don save the .eml file or screenshot ready to check?",
+      },
+    };
+    const activeEml = emlGuideLocalized[lang];
+    const emlCaseId = `kg-${crypto.randomUUID().slice(0, 10)}`;
+    registerCaseSpokenSummaries(emlCaseId, emlGuideLocalized, !localOnlyPrivacyMode);
+    const totalMs = Math.max(1, Date.now() - t0);
+    recordRequestMetrics({
+      traceId: tracer.traceId,
+      caseId: emlCaseId,
+      latencyMs: totalMs,
+      isError: false,
+      complexityTier: "FIXED_WORKFLOW",
+      engineSource: "eml_howto_guide",
+      spans: tracer.spans,
+    });
+    return {
+      case_id: emlCaseId,
+      trace_id: tracer.traceId,
+      complexity_tier: "FIXED_WORKFLOW",
+      trace_spans: tracer.spans,
+      local_only_mode: localOnlyPrivacyMode,
+      basic_check_only: false,
+      bank_warning_active: false,
+      mode: "PHISHING_TRIAGE",
+      verdict: "GUIDANCE",
+      confidence_score: 95,
+      tactic_tag: activeEml.tactic_tag,
+      impersonated_brand: null,
+      headline: activeEml.headline,
+      plain_language_bullets: activeEml.plain_language_bullets,
+      what_to_do_next: activeEml.what_to_do_next,
+      tts_spoken_summary: activeEml.tts_spoken_summary,
+      action_cards: activeEml.action_cards,
+      follow_up_question: activeEml.follow_up_question,
+      extracted_iocs: {
+        urls: [],
+        phone_numbers: [],
+        ussd_forwarding_targets: [],
+        bank_accounts: [],
+        apk_or_handles: [],
+      },
+      mitre_techniques: [],
+      localized: emlGuideLocalized,
+      web_sources: [
+        {
+          title: "Google Workspace & CISA Guide to Viewing Full Email Headers",
+          url: "https://support.google.com/mail/answer/29436",
+        },
+      ],
+      search_queries: [],
+      link_xrays: [],
+      evidence_basis: ["Deterministic email (.eml) download and header check instructions."],
+      guardrail_status: {
+        scope: "defensive_cybersecurity",
+        prompt_injection_detected: false,
+        prompt_injection_signals: [],
+        hallucinated_iocs_filtered: false,
+      },
+      gemini_key_configured: hasGeminiKey,
+      engine_source: "eml_howto_guide",
+      cache_hit: false,
+      processing_ms: totalMs,
+    };
+  }
+
   // Bare 10-digit account number check (no bank name, no message, no media):
   // Returns GUIDANCE with zero freeze actions, labelled "Format check only. The check digit is not verified.",
   // unless an active multi-day community warning exists for that account.

@@ -932,6 +932,7 @@ export default function KoboGuardPage() {
   const [reputationReported, setReputationReported] = useState(false);
   const [reportedIndicatorNotes, setReportedIndicatorNotes] = useState<Record<string, string>>({});
   const [showShareConfirmBox, setShowShareConfirmBox] = useState(false);
+  const [showEmailGuide, setShowEmailGuide] = useState(false);
   const [pendingUploadAction, setPendingUploadAction] = useState<{
     kind: "image" | "audio" | "files" | "check";
     files?: File[];
@@ -1758,9 +1759,12 @@ export default function KoboGuardPage() {
         // No "BASIC CHECK ONLY" prefix: the title itself already says the check was incomplete.
         return getCheckIncompleteCopy(language, "basic_only").bannerTitle;
       case "GUIDANCE":
-        return res.mode === "PHISHING_TRIAGE"
-          ? "FORMAT CHECK ONLY. THE CHECK DIGIT IS NOT VERIFIED"
-          : "ACCOUNT PROTECTION STEPS";
+        if (res.mode === "PHISHING_TRIAGE") {
+          return (res.nuban_checks?.length ?? 0) > 0
+            ? "FORMAT CHECK ONLY. THE CHECK DIGIT IS NOT VERIFIED"
+            : "HOW TO CHECK AN EMAIL";
+        }
+        return "ACCOUNT PROTECTION STEPS";
       default:
         return "ACCOUNT PROTECTION STEPS";
     }
@@ -1809,6 +1813,7 @@ export default function KoboGuardPage() {
         accept=".eml,.email,.txt,message/rfc822,text/plain"
         onChange={(e) => {
           readAndAttachFiles(e.target.files);
+          setShowEmailGuide(false);
           e.target.value = "";
         }}
         className="hidden"
@@ -2324,8 +2329,13 @@ export default function KoboGuardPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => emlInputRef.current?.click()}
-                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+                  aria-expanded={showEmailGuide}
+                  onClick={() => setShowEmailGuide((v) => !v)}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
+                    showEmailGuide
+                      ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                      : subtleBg
+                  }`}
                 >
                   <MailIcon />
                   <span>Check an email</span>
@@ -2347,6 +2357,64 @@ export default function KoboGuardPage() {
                   <span>Check a link</span>
                 </button>
               </div>
+
+              {/* Plain-Language Guide: How to Download & Upload an .eml Email File */}
+              {showEmailGuide && (
+                <div className={`rounded-sm border-2 p-3.5 sm:p-4 space-y-3 ${borderStrong} ${subtleBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs sm:text-sm font-extrabold">
+                      {language === "Pidgin"
+                        ? "How to save and upload email (.eml)"
+                        : "How to download and upload an email (.eml)"}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => emlInputRef.current?.click()}
+                        className="min-h-[40px] px-3.5 py-1.5 rounded-sm bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
+                      >
+                        {language === "Pidgin" ? "Choose .eml file" : "Choose .eml file"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowEmailGuide(false)}
+                        className={`min-h-[40px] px-3 py-1.5 rounded-sm border text-xs font-bold cursor-pointer ${cardBg}`}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs leading-relaxed">
+                    <div className={`rounded-sm border p-2.5 space-y-1 ${cardBg}`}>
+                      <p className="font-extrabold">1. Gmail (browser)</p>
+                      <p className={mutedText}>
+                        {language === "Pidgin"
+                          ? "Open the email, tap the three dots at the top right of the message, then tap Download message (.eml). Or tap Show original, copy the text, and paste am inside the box above."
+                          : "Open the email, click the three dots at the top right of the message, and click Download message (.eml). Or click Show original, copy the text, and paste it above."}
+                      </p>
+                    </div>
+                    <div className={`rounded-sm border p-2.5 space-y-1 ${cardBg}`}>
+                      <p className="font-extrabold">2. Outlook or Yahoo</p>
+                      <p className={mutedText}>
+                        {language === "Pidgin"
+                          ? "Open the email for browser, tap More actions (...), and tap Download or Save as .eml. You fit also tap View message source and paste the text above."
+                          : "Open the email in a browser, click More actions (...), and click Download or Save as .eml. You can also click View message source and paste the text above."}
+                      </p>
+                    </div>
+                    <div className={`rounded-sm border p-2.5 space-y-1 ${cardBg}`}>
+                      <p className="font-extrabold">
+                        {language === "Pidgin" ? "3. On phone app" : "3. On a phone app"}
+                      </p>
+                      <p className={mutedText}>
+                        {language === "Pidgin"
+                          ? "Phone mail apps rarely save .eml files. Tap the sender name so the real email address show, take screenshot, and tap Upload screenshot instead."
+                          : "Phone mail apps rarely save .eml files. Tap the sender name so the real email address shows, take a screenshot, and use Upload screenshot instead."}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Calm Empty-Input Prompt */}
               {emptyPromptNotice && (
