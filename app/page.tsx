@@ -660,6 +660,120 @@ function buildOfflineSecureAccountResponse(): AgentResponse {
   };
 }
 
+function buildOfflineLinkedDevicesResponse(): AgentResponse {
+  const mkView = (lang: Language): LocalizedView => {
+    if (lang === "Pidgin") {
+      return {
+        headline: "How to check if another device link to your WhatsApp and comot am",
+        tactic_tag: "Linked Devices Check",
+        plain_language_bullets: [
+          "Once you tap Log out on any strange device inside Linked Devices, the person no fit see your WhatsApp message again. If nothing show inside Linked Devices, no second WhatsApp phone or browser connect right now.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 now-now see every device wey connect to your WhatsApp and log out anyone wey no be yours.",
+        tts_spoken_summary:
+          "Open WhatsApp now. For Android, tap the three dots for top right and tap Linked devices. For iPhone, tap Settings for bottom right and tap Linked Devices. Tap any browser or phone wey you no sabi and tap Log out. Then check your chat backup email, change your phone PIN, and set six-digit WhatsApp PIN.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Check and log out WhatsApp Linked Devices (Android & iPhone)",
+            payload:
+              "For Android: open WhatsApp, tap the three dots for top right, and tap Linked devices. For iPhone: open WhatsApp, tap Settings for bottom right, and tap Linked Devices. Check every browser or phone wey show there. Tap anyone wey no be your own and tap Log out.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Check WhatsApp Chat Backup email and Telegram Devices",
+            payload:
+              "Inside WhatsApp, go Settings, Chats, then Chat backup, confirm say the Google or iCloud email na your own alone. For Telegram, go Settings, Devices, tap Terminate All Other Sessions.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Change your phone unlock PIN and lock WhatsApp",
+            payload:
+              "Change your phone screen PIN to new one wey nobody sabi, turn on WhatsApp Two-step verification 6-digit PIN, and put fingerprint or Face ID App lock for WhatsApp.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Check Notification Access or iPhone Safety Check",
+            payload:
+              "Check Android Settings, Notification access (off any strange app) or iPhone Settings, Privacy & Security, Safety Check take block shared access.",
+          },
+        ],
+        follow_up_question: "You see any strange browser or phone for Linked Devices?",
+      };
+    }
+
+    return {
+      headline: "How to check if another device is linked to your WhatsApp and unlink it",
+      tactic_tag: "Linked Devices Check",
+      plain_language_bullets: [
+        "Logging out an unknown entry under Linked Devices cuts off its access to your WhatsApp chats immediately. If nothing is listed under Linked Devices, no second WhatsApp browser or phone is connected right now.",
+      ],
+      what_to_do_next:
+        "Follow Step 1 right now to see every connected device and log out anything you do not recognise.",
+      tts_spoken_summary:
+        "Open WhatsApp right now. On Android, tap the three dots at the top right and tap Linked devices. On iPhone, tap Settings at the bottom right and tap Linked Devices. Tap any unfamiliar browser or phone and tap Log out. Then check your chat backup email, change your phone PIN, and turn on a six-digit WhatsApp PIN.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Check and log out WhatsApp Linked Devices (Android & iPhone)",
+          payload:
+            "On Android: open WhatsApp, tap the three dots at the top right, and tap Linked devices. On iPhone: open WhatsApp, tap Settings at the bottom right, and tap Linked Devices. Check the list (and Last active time). Tap any browser or phone you do not recognise and tap Log out.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 2: Check WhatsApp Chat Backup email and Telegram Devices",
+          payload:
+            "In WhatsApp, open Settings, tap Chats, then tap Chat backup, and make sure the Google or iCloud account shown is yours alone (not an ex's or someone else's email). In Telegram, open Settings, tap Devices, and tap Terminate All Other Sessions.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 3: Change your phone screen PIN and lock WhatsApp",
+          payload:
+            "Set a new phone unlock PIN nobody else knows, turn on WhatsApp Two-step verification (Settings, Account, Two-step verification), and turn on WhatsApp App lock (Settings, Privacy, App lock).",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 4: Check phone Notification Access or iPhone Safety Check",
+          payload:
+            "Check Android Settings, Notification access (turn off unfamiliar apps) or iPhone Settings, Privacy & Security, Safety Check to remove shared access.",
+        },
+      ],
+      follow_up_question: "Did you find any unfamiliar browser or phone under Linked Devices?",
+    };
+  };
+
+  const en = mkView("English");
+  return {
+    case_id: `offline-linked-${Date.now().toString(36)}`,
+    mode: "ACCOUNT_HARDENING",
+    verdict: "GUIDANCE",
+    confidence_score: 99,
+    local_only_mode: true,
+    tactic_tag: en.tactic_tag,
+    impersonated_brand: null,
+    headline: en.headline,
+    plain_language_bullets: en.plain_language_bullets,
+    what_to_do_next: en.what_to_do_next,
+    tts_spoken_summary: en.tts_spoken_summary,
+    action_cards: en.action_cards,
+    follow_up_question: en.follow_up_question,
+    extracted_iocs: {
+      urls: [],
+      phone_numbers: [],
+      ussd_forwarding_targets: [],
+      bank_accounts: [],
+      apk_or_handles: [],
+    },
+    localized: {
+      English: en,
+      Pidgin: mkView("Pidgin"),
+    },
+    evidence_basis: ["On-device WhatsApp and Telegram Linked Devices check and unlinking steps."],
+    engine_source: "On-Device Guide",
+  };
+}
+
 /**
  * On-Device Offline Basic Verdict Fallback (`buildClientOfflineBasicVerdict`):
  * Runs right in the browser whenever `fetch` fails (`Failed to fetch` when mobile data drops or
@@ -989,7 +1103,7 @@ export default function KoboGuardPage() {
     files?: File[];
     overridePrompt?: string;
     overrideLang?: Language;
-    offlineFallbackKind?: "hijack_fallback" | "secure_fallback";
+    offlineFallbackKind?: "hijack_fallback" | "secure_fallback" | "linked_devices_fallback";
   } | null>(null);
 
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -1320,10 +1434,34 @@ export default function KoboGuardPage() {
     }
   };
 
+  const openLinkedDevicesGuide = async () => {
+    stopAudio();
+    setError(null);
+    setCheckedSteps({});
+    setCheckedAccountSteps({});
+    setExpandedLinks({});
+    setFeedbackSent(null);
+    setFeedbackError(null);
+    setWasDowngradedFromPreliminary(false);
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setResult(buildOfflineLinkedDevicesResponse());
+      return;
+    }
+    try {
+      await runAnalysis(
+        "Someone may have linked my WhatsApp and is checking my messages. Show me how to check Linked Devices and unlink it.",
+        language,
+        "linked_devices_fallback"
+      );
+    } catch {
+      setResult(buildOfflineLinkedDevicesResponse());
+    }
+  };
+
   const runAnalysis = async (
     overridePrompt?: string,
     overrideLang?: Language,
-    offlineFallbackKind?: "hijack_fallback" | "secure_fallback"
+    offlineFallbackKind?: "hijack_fallback" | "secure_fallback" | "linked_devices_fallback"
   ) => {
     const query = (overridePrompt ?? inputText).trim();
     if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
@@ -1351,7 +1489,7 @@ export default function KoboGuardPage() {
   const executeAnalysisNow = async (
     overridePrompt?: string,
     overrideLang?: Language,
-    offlineFallbackKind?: "hijack_fallback" | "secure_fallback",
+    offlineFallbackKind?: "hijack_fallback" | "secure_fallback" | "linked_devices_fallback",
     explicitCloudConsent = cloudConsentGranted
   ) => {
     const chosenLang = overrideLang ?? language;
@@ -1581,6 +1719,10 @@ export default function KoboGuardPage() {
       }
       if (offlineFallbackKind === "secure_fallback") {
         setResult(buildOfflineSecureAccountResponse());
+        return;
+      }
+      if (offlineFallbackKind === "linked_devices_fallback") {
+        setResult(buildOfflineLinkedDevicesResponse());
         return;
       }
       // Network / fetch failure fallback ("Failed to fetch"): fall back to an honest on-device
@@ -2344,6 +2486,34 @@ export default function KoboGuardPage() {
                 </span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => void openLinkedDevicesGuide()}
+              className={`w-full min-h-[52px] rounded-sm border-2 px-4 py-3 text-left flex flex-wrap items-center justify-between gap-2 cursor-pointer transition-[transform,opacity] ${
+                cyberMode
+                  ? "bg-[#111D2F] hover:bg-[#18263C] border-[#33445E] text-[#F5F3EA]"
+                  : "bg-[#FFFEF8] hover:bg-[#E6ECE5]/70 border-[#111D2F] text-[#111D2F]"
+              } ${boardShadow}`}
+            >
+              <span className="text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                <SmartphoneIcon />
+                <span>
+                  {language === "Pidgin"
+                    ? "Person fit don link my WhatsApp or dey read my messages"
+                    : "Someone may have linked my WhatsApp or is reading my messages"}
+                </span>
+              </span>
+              <span
+                className={`font-mono text-[11px] uppercase tracking-wider font-bold ${
+                  cyberMode ? "text-[#14B65B]" : "text-[#0B6E4F]"
+                }`}
+              >
+                {language === "Pidgin"
+                  ? "Check & comot device (Offline)"
+                  : "Check & unlink devices (Works offline)"}
+              </span>
+            </button>
           </section>
         )}
 
@@ -3096,8 +3266,12 @@ export default function KoboGuardPage() {
                 {/* 2. Flagged Reasons (Shown ONLY when red flags were found; calm note on ACCOUNT_HARDENING) */}
                 {!isTakeoverMode && activeView.plain_language_bullets.length > 0 && (
                   result.mode === "ACCOUNT_HARDENING" ? (
-                    <div className={`rounded-xl border p-3 text-xs leading-relaxed ${subtleBg}`}>
-                      <p className="font-extrabold mb-0.5">Note on SIM swaps:</p>
+                    <div className={`rounded-sm border-2 p-3 text-xs leading-relaxed ${subtleBg}`}>
+                      <p className="font-extrabold mb-0.5">
+                        {activeView.tactic_tag === "Linked Devices Check"
+                          ? "Good to know:"
+                          : "Note on SIM swaps:"}
+                      </p>
                       {activeView.plain_language_bullets.map((b, idx) => (
                         <p key={idx} className={mutedText}>
                           {stripLeadingStepNumber(b)}

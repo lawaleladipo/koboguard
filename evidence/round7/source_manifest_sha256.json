@@ -1,7 +1,7 @@
 {
-  "digest": "tree-sha256:be8cb2680ce6",
-  "fullTreeSha256": "be8cb2680ce6e5abe75a813fb521812b2dc2d1065b170c91390c3ef08aed2491",
-  "generatedAtUtc": "2026-12-11T01:08:05.860Z",
+  "digest": "tree-sha256:ac8836514bc0",
+  "fullTreeSha256": "ac8836514bc07274e2907217415e3758e4be35206e76447719ec0b920e8cbdd0",
+  "generatedAtUtc": "2026-12-11T23:52:31.831Z",
   "fileCount": 133,
   "excludedDirectories": [
     ".git",
@@ -61,8 +61,8 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "5fbc1ec2d331b808542ad9e4f2703e0ed9af349b2fce4bf6acf137cab1e1276e",
-      "bytes": 11807
+      "sha256": "ec06eeb677bb6d4395574179054d0ec5f983ab0cc8d28db77ab052dc7b7126b4",
+      "bytes": 13768
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -216,8 +216,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "e2a7c4e2b02b9f7f294ff8603c25a2f25fd006bebc7d786416eda2331552fb36",
-      "bytes": 165406
+      "sha256": "283a1a3aeeeb9b47eb59dc51bdb9e4c4ce78b09c3ad2f2a2a2eeffcbe5c480b1",
+      "bytes": 174017
     },
     {
       "path": "app/privacy/page.tsx",
@@ -376,8 +376,8 @@
     },
     {
       "path": "lib/everydaySafety.ts",
-      "sha256": "3aabf1a25754d2475822f32f866a4a3a18abfdbf0dd1ec140f447187773c4136",
-      "bytes": 48490
+      "sha256": "d07a8708550ee3e61504ce169972ae53f1601bf0be2c3c70c7ecd8b4b1ba30a4",
+      "bytes": 49847
     },
     {
       "path": "lib/feedbackStore.ts",
@@ -401,8 +401,8 @@
     },
     {
       "path": "lib/hybridRag.ts",
-      "sha256": "4db089ccc4bbd0d3a6749d56f28ffa86fbdfe16c8be458372a79c56ef92fc69e",
-      "bytes": 19203
+      "sha256": "b59f059e6435526abaf563f81df82e10407b44f0c6ac0d8205f3a4f1e576418b",
+      "bytes": 21039
     },
     {
       "path": "lib/imageDownscale.ts",
@@ -411,8 +411,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "e1ab9c8becb41f60b5aa6841d3afb9d7c86f07eddfdd707369ff9ec0cd2539a0",
-      "bytes": 163375
+      "sha256": "df9a9acd354cc27b50abdfe16e8670607717d312fd85f3341fb0d7794b615373",
+      "bytes": 179283
     },
     {
       "path": "lib/linkXray.ts",
@@ -551,7 +551,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "3a53bebb70d9e873ed19b795066657354df4c7d007440e5736add71e21f0a17e",
+      "sha256": "e716f9b20de35d08dc2e230aa2cdf88981265e9789cebee811745878b08e4a6c",
       "bytes": 4788
     },
     {

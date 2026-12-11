@@ -207,6 +207,26 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
     sourceTitle: "Google Workspace & CISA Guide to Viewing Full Email Headers",
     sourceUrl: "https://support.google.com/mail/answer/29436",
   },
+  {
+    id: "play-whatsapp-linked-devices-stalkerware",
+    title: "Silent WhatsApp Linked Devices, Companion Mode & Shared Backup Monitoring",
+    category: "account_hijack",
+    content:
+      "An ex-partner, acquaintance, or someone who briefly unlocked a victim's phone can link their own browser or second phone via WhatsApp Linked Devices (QR scan or 8-character phone code) and silently read messages in real time without logging the victim out. How to check and unlink: 1) On Android tap the three dots at top right, then Linked devices; on iPhone tap Settings at bottom right, then Linked Devices. Tap any unfamiliar browser (Chrome, Safari, Windows, Mac) or phone and tap Log out. If no device is listed, no WhatsApp Companion session is active; 2) Check WhatsApp Settings, Chats, Chat backup to ensure the Google or iCloud account belongs solely to the owner and enable end-to-end encrypted backup; 3) Check Telegram Settings, Devices, Terminate All Other Sessions; 4) Change the phone screen passcode, turn on WhatsApp Two-step verification PIN and App lock, check Android Notification access / unfamiliar apps in Settings, Apps, and on iPhone run Settings, Privacy & Security, Safety Check.",
+    exactTerms: [
+      "linked devices",
+      "linked her whatsapp",
+      "linked my whatsapp",
+      "reading my messages",
+      "checking her messages",
+      "unlink",
+      "whatsapp web",
+      "companion",
+      "safety check",
+    ],
+    sourceTitle: "WhatsApp Help Center. About Linked Devices & Log Out Instructions",
+    sourceUrl: "https://faq.whatsapp.com/378279804439436",
+  },
 ];
 
 // Concept synonym expansion so semantic vector search links paraphrases ("can't log in" <-> "locked out" <-> "hijack")
@@ -218,6 +238,7 @@ const CONCEPT_SYNONYMS: Array<[RegExp, string]> = [
   [/\b(forward\s+call|divert|voice\s+code|zoom\s+code|dial\s+code)\b|(\*21\*|\*67\*|\*61\*|\*62\*|\*004\*|##002#)/gi, " concept_call_forwarding_trap "],
   [/\b(shared\s+my\s+otp|entered\s+my\s+pin|lost\s+my\s+phone|block\s+my\s+account|freeze\s+my\s+bank|sim\s+swap)\b/gi, " concept_emergency_freeze "],
   [/\b(authentication-results|received-spf|spf=fail|dmarc=fail|dkim=fail|reply-to:|return-path:|\.eml|email\s+header|bec|vendor\s+bank\s+change)\b/gi, " concept_email_header_bec "],
+  [/\b(linked\s+devices?|linked\s+(?:my|her|his)\s+whatsapp|reading\s+(?:my|her|his)\s+(?:messages|chats)|checking\s+(?:my|her|his)\s+(?:messages|chats)|whatsapp\s+web|unlink|another\s+device)\b/gi, " concept_linked_devices_spying "],
 ];
 
 function tokenizeWords(text: string): string[] {

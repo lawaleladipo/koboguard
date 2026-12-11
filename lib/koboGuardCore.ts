@@ -2145,6 +2145,319 @@ async function runKoboGuardAgentUnscreened(params: {
     };
   }
 
+  const isNoLinkedDeviceFollowUp =
+    normalizedMedia.length === 0 &&
+    msgText.length <= 280 &&
+    /\bno\s+extra\s+device\s+was\s+listed\s+under\s+linked\s+devices\b|\bno\s+device\s+dey\s+there[\s\S]{0,40}\bread\b/i.test(
+      msgText
+    );
+
+  if (isNoLinkedDeviceFollowUp) {
+    const noLinkedLocalized: Record<KoboLanguage, LocalizedView> = {
+      English: {
+        headline: "Other ways someone could read messages if Linked Devices is empty",
+        tactic_tag: "Linked Devices Check",
+        plain_language_bullets: [
+          "If Linked Devices is completely empty, nobody is reading live through WhatsApp Web or a companion phone right now.",
+          "Check the four places below in case someone who knew your phone PIN used backups, notifications, or a shared cloud account.",
+        ],
+        what_to_do_next:
+          "Work through Step 1 to Step 4 below to cut off shared backups, notification apps, and cloud access.",
+        tts_spoken_summary:
+          "If Linked Devices is empty, no second WhatsApp browser or phone is connected. Next, check your WhatsApp chat backup email, check Android notification access or iPhone Safety Check, remove unknown apps, and change your phone and email passcodes.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Check your WhatsApp Chat Backup email account",
+            payload:
+              "In WhatsApp, open Settings, tap Chats, then tap Chat backup. Make sure the Google Account (Android) or iCloud account (iPhone) belongs to you alone, and turn on End-to-end encrypted backup.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Check Notification Access or iPhone Safety Check",
+            payload:
+              "On Android, open Phone Settings, search 'Notification access', and turn off any app you do not recognise. On iPhone (iOS 16+), open Settings, Privacy & Security, Safety Check, and tap Emergency Reset to stop sharing.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Check installed apps and Google or Apple devices",
+            payload:
+              "Open Phone Settings, then Apps, and uninstall any unfamiliar screen-recorder, parental-control, or backup app. Check your Google Account (myaccount.google.com, Security, Your devices) or Apple ID device list and sign out unknown devices.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Change your phone unlock PIN and email password",
+            payload:
+              "Pick a new phone screen lock PIN that nobody else knows, change your email password, and turn on WhatsApp App lock with fingerprint or Face ID.",
+          },
+        ],
+        follow_up_question: "Which app would you like to secure next?",
+      },
+      Pidgin: {
+        headline: "Other ways person fit read chat if Linked Devices empty",
+        tactic_tag: "Linked Devices Check",
+        plain_language_bullets: [
+          "If Linked Devices empty patapata, nobody dey use WhatsApp Web or second phone read your chat right now.",
+          "Check dis four places below just in case person wey know your phone PIN use backup or strange app.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 reach Step 4 below block shared backup, notification app, and cloud login.",
+        tts_spoken_summary:
+          "If Linked Devices empty, no second WhatsApp phone or browser connect. Check your WhatsApp chat backup email, check notification access or iPhone Safety Check, comot strange apps, and change your phone PIN.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Check your WhatsApp Chat Backup email",
+            payload:
+              "Inside WhatsApp, go Settings, Chats, then Chat backup. Confirm say the Google Account or iCloud na your own alone, and turn on End-to-end encrypted backup.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Check Notification Access or iPhone Safety Check",
+            payload:
+              "For Android, open Phone Settings, search 'Notification access', and off any strange app. For iPhone, go Settings, Privacy & Security, Safety Check, and tap Emergency Reset.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Comot strange apps and unknown Google or Apple devices",
+            payload:
+              "Open Phone Settings, then Apps, uninstall any app wey you no sabi. Check your Google Account or Apple ID device list sign out any phone or laptop wey no be yours.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Change your phone screen PIN and email password",
+            payload:
+              "Change your phone unlock PIN to new number wey nobody sabi, change your email password, and put fingerprint or Face ID App lock for WhatsApp.",
+          },
+        ],
+        follow_up_question: "Which app you wan check next?",
+      },
+    };
+    const activeNoLinked = noLinkedLocalized[lang];
+    const noLinkedCaseId = `kg-${crypto.randomUUID().slice(0, 10)}`;
+    registerCaseSpokenSummaries(noLinkedCaseId, noLinkedLocalized, !localOnlyPrivacyMode);
+    const totalMs = Math.max(1, Date.now() - t0);
+    recordRequestMetrics({
+      traceId: tracer.traceId,
+      caseId: noLinkedCaseId,
+      latencyMs: totalMs,
+      isError: false,
+      complexityTier: "FIXED_WORKFLOW",
+      engineSource: "linked_devices_followup_guide",
+      spans: tracer.spans,
+    });
+    return {
+      case_id: noLinkedCaseId,
+      trace_id: tracer.traceId,
+      complexity_tier: "FIXED_WORKFLOW",
+      trace_spans: tracer.spans,
+      local_only_mode: localOnlyPrivacyMode,
+      basic_check_only: false,
+      bank_warning_active: false,
+      mode: "ACCOUNT_HARDENING",
+      verdict: "GUIDANCE",
+      confidence_score: 98,
+      tactic_tag: activeNoLinked.tactic_tag,
+      impersonated_brand: null,
+      headline: activeNoLinked.headline,
+      plain_language_bullets: activeNoLinked.plain_language_bullets,
+      what_to_do_next: activeNoLinked.what_to_do_next,
+      tts_spoken_summary: activeNoLinked.tts_spoken_summary,
+      action_cards: activeNoLinked.action_cards,
+      follow_up_question: activeNoLinked.follow_up_question,
+      extracted_iocs: {
+        urls: [],
+        phone_numbers: [],
+        ussd_forwarding_targets: [],
+        bank_accounts: [],
+        apk_or_handles: [],
+      },
+      mitre_techniques: [],
+      localized: noLinkedLocalized,
+      web_sources: [
+        {
+          title: "WhatsApp Help Center. About Linked Devices",
+          url: "https://faq.whatsapp.com/378279804439436",
+        },
+      ],
+      search_queries: [],
+      link_xrays: [],
+      evidence_basis: ["Deterministic guide for secondary phone/backup/notification access checks."],
+      guardrail_status: {
+        scope: "defensive_cybersecurity",
+        prompt_injection_detected: false,
+        prompt_injection_signals: [],
+        hallucinated_iocs_filtered: false,
+      },
+      gemini_key_configured: hasGeminiKey,
+      engine_source: "linked_devices_followup_guide",
+      cache_hit: false,
+      processing_ms: totalMs,
+    };
+  }
+
+  const isLinkedDeviceCheckQuery =
+    normalizedMedia.length === 0 &&
+    msgText.length <= 420 &&
+    !/https?:\/\/|\*{1,2}(?:21|67|61|62|004|405)\*/i.test(msgText) &&
+    !/\b(?:hack\s+into|break\s+into|get\s+into|brute[\s-]*force|steal\s+(?:the\s+)?(?:otp|password|session|2fa|messages)\s+(?:of|from))\b/i.test(
+      msgText
+    ) &&
+    (/\b(?:linked\s+devices?|unlink(?:\s+it|\s+a\s+device|\s+whatsapp)?|whatsapp\s+web|companion\s+mode)\b/i.test(
+      msgText
+    ) ||
+      /\b(?:linked|link)\s+(?:my|her|his|their|someone'?s?)\s+(?:whatsapp|telegram)\b/i.test(
+        msgText
+      ) ||
+      /\b(?:reading|checking|spying\s+on|monitoring|seeing)\s+(?:my|her|his)\s+(?:whatsapp\s+)?(?:messages|chats)\b/i.test(
+        msgText
+      ) ||
+      /\bknow\s+if\s+there\s+is\s+another\s+device\b|\banother\s+device\s+(?:on|linked\s+to)\s+(?:my|her|his)\s+(?:whatsapp|telegram)\b/i.test(
+        msgText
+      ));
+
+  if (isLinkedDeviceCheckQuery) {
+    const linkedLocalized: Record<KoboLanguage, LocalizedView> = {
+      English: {
+        headline: "How to check if another device is linked to your WhatsApp and unlink it",
+        tactic_tag: "Linked Devices Check",
+        plain_language_bullets: [
+          "Logging out an unknown entry under Linked Devices cuts off its access to your WhatsApp chats immediately. If nothing is listed under Linked Devices, no second WhatsApp browser or phone is connected right now.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 right now to see every connected device and log out anything you do not recognise.",
+        tts_spoken_summary:
+          "Open WhatsApp right now. On Android, tap the three dots at the top right and tap Linked devices. On iPhone, tap Settings at the bottom right and tap Linked Devices. Tap any unfamiliar browser or phone and tap Log out. Then check your chat backup email, change your phone PIN, and turn on a six-digit WhatsApp PIN.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Check and log out WhatsApp Linked Devices (Android & iPhone)",
+            payload:
+              "On Android: open WhatsApp, tap the three dots at the top right, and tap Linked devices. On iPhone: open WhatsApp, tap Settings at the bottom right, and tap Linked Devices. Check the list (and Last active time). Tap any browser or phone you do not recognise and tap Log out.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Check WhatsApp Chat Backup email and Telegram Devices",
+            payload:
+              "In WhatsApp, open Settings, tap Chats, then tap Chat backup, and make sure the Google or iCloud account shown is yours alone (not an ex's or someone else's email). In Telegram, open Settings, tap Devices, and tap Terminate All Other Sessions.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Change your phone screen PIN and lock WhatsApp",
+            payload:
+              "Linking a device requires unlocking your phone to scan a QR code or enter an 8-character code. Set a new phone unlock PIN nobody else knows, turn on WhatsApp Two-step verification (Settings, Account, Two-step verification), and turn on WhatsApp App lock (Settings, Privacy, App lock).",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Check phone Notification Access or iPhone Safety Check",
+            payload:
+              "If someone once had your unlocked phone, check Android Settings, Notification access (turn off unfamiliar apps) or iPhone Settings, Privacy & Security, Safety Check to remove shared access.",
+          },
+        ],
+        follow_up_question: "Did you find any unfamiliar browser or phone under Linked Devices?",
+      },
+      Pidgin: {
+        headline: "How to check if another device link to your WhatsApp and comot am",
+        tactic_tag: "Linked Devices Check",
+        plain_language_bullets: [
+          "Once you tap Log out on any strange device inside Linked Devices, the person no fit see your WhatsApp message again. If nothing show inside Linked Devices, no second WhatsApp phone or browser connect right now.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 now-now see every device wey connect to your WhatsApp and log out anyone wey no be yours.",
+        tts_spoken_summary:
+          "Open WhatsApp now. For Android, tap the three dots for top right and tap Linked devices. For iPhone, tap Settings for bottom right and tap Linked Devices. Tap any browser or phone wey you no sabi and tap Log out. Then check your chat backup email, change your phone PIN, and set six-digit WhatsApp PIN.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Check and log out WhatsApp Linked Devices (Android & iPhone)",
+            payload:
+              "For Android: open WhatsApp, tap the three dots for top right, and tap Linked devices. For iPhone: open WhatsApp, tap Settings for bottom right, and tap Linked Devices. Check every browser or phone wey show there. Tap anyone wey no be your own and tap Log out.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Check WhatsApp Chat Backup email and Telegram Devices",
+            payload:
+              "Inside WhatsApp, go Settings, Chats, then Chat backup, confirm say the Google or iCloud email na your own alone (no be ex or another person email). For Telegram, go Settings, Devices, tap Terminate All Other Sessions.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Change your phone unlock PIN and lock WhatsApp",
+            payload:
+              "Person need unlock your phone before dem fit link WhatsApp. Change your phone screen PIN to new one wey nobody sabi, turn on WhatsApp Two-step verification 6-digit PIN, and put fingerprint or Face ID App lock for WhatsApp.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Check Notification Access or iPhone Safety Check",
+            payload:
+              "If the person don hold your phone before, check Android Settings, Notification access (off any strange app) or iPhone Settings, Privacy & Security, Safety Check take block shared access.",
+          },
+        ],
+        follow_up_question: "You see any strange browser or phone for Linked Devices?",
+      },
+    };
+    const activeLinked = linkedLocalized[lang];
+    const linkedCaseId = `kg-${crypto.randomUUID().slice(0, 10)}`;
+    registerCaseSpokenSummaries(linkedCaseId, linkedLocalized, !localOnlyPrivacyMode);
+    const totalMs = Math.max(1, Date.now() - t0);
+    recordRequestMetrics({
+      traceId: tracer.traceId,
+      caseId: linkedCaseId,
+      latencyMs: totalMs,
+      isError: false,
+      complexityTier: "FIXED_WORKFLOW",
+      engineSource: "linked_devices_guide",
+      spans: tracer.spans,
+    });
+    return {
+      case_id: linkedCaseId,
+      trace_id: tracer.traceId,
+      complexity_tier: "FIXED_WORKFLOW",
+      trace_spans: tracer.spans,
+      local_only_mode: localOnlyPrivacyMode,
+      basic_check_only: false,
+      bank_warning_active: false,
+      mode: "ACCOUNT_HARDENING",
+      verdict: "GUIDANCE",
+      confidence_score: 99,
+      tactic_tag: activeLinked.tactic_tag,
+      impersonated_brand: null,
+      headline: activeLinked.headline,
+      plain_language_bullets: activeLinked.plain_language_bullets,
+      what_to_do_next: activeLinked.what_to_do_next,
+      tts_spoken_summary: activeLinked.tts_spoken_summary,
+      action_cards: activeLinked.action_cards,
+      follow_up_question: activeLinked.follow_up_question,
+      extracted_iocs: {
+        urls: [],
+        phone_numbers: [],
+        ussd_forwarding_targets: [],
+        bank_accounts: [],
+        apk_or_handles: [],
+      },
+      mitre_techniques: [],
+      localized: linkedLocalized,
+      web_sources: [
+        {
+          title: "WhatsApp Help Center. About Linked Devices",
+          url: "https://faq.whatsapp.com/378279804439436",
+        },
+      ],
+      search_queries: [],
+      link_xrays: [],
+      evidence_basis: ["Deterministic WhatsApp and Telegram Linked Devices check and unlinking guide."],
+      guardrail_status: {
+        scope: "defensive_cybersecurity",
+        prompt_injection_detected: false,
+        prompt_injection_signals: [],
+        hallucinated_iocs_filtered: false,
+      },
+      gemini_key_configured: hasGeminiKey,
+      engine_source: "linked_devices_guide",
+      cache_hit: false,
+      processing_ms: totalMs,
+    };
+  }
+
   const isEmlHowToQuestion =
     normalizedMedia.length === 0 &&
     msgText.length <= 240 &&

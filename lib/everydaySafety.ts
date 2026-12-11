@@ -210,6 +210,39 @@ export function getContextualFollowUpChoices(params: {
     ];
   }
 
+  if (/unfamiliar browser or phone under linked devices|strange browser or phone for linked devices/.test(q)) {
+    if (lang === "Pidgin") {
+      return [
+        {
+          label: "Yes, I see strange device and log am out",
+          prompt: "I found an unknown device under WhatsApp Linked Devices and logged it out. What else should I lock?",
+        },
+        {
+          label: "No device dey there, how else person fit read am?",
+          prompt: "No extra device was listed under Linked Devices, could someone read my messages another way?",
+        },
+        {
+          label: "Dem don lock me comot for my WhatsApp",
+          prompt: "My account may have been taken over on WhatsApp or Telegram. Show me the recovery steps right now.",
+        },
+      ];
+    }
+    return [
+      {
+        label: "Yes, I logged out an unknown device",
+        prompt: "I found an unknown device under WhatsApp Linked Devices and logged it out. What else should I lock?",
+      },
+      {
+        label: "No extra device was listed there",
+        prompt: "No extra device was listed under Linked Devices, could someone read my messages another way?",
+      },
+      {
+        label: "I am locked out of my WhatsApp",
+        prompt: "My account may have been taken over on WhatsApp or Telegram. Show me the recovery steps right now.",
+      },
+    ];
+  }
+
   if (mode === "ACCOUNT_HARDENING" || /which app|secure next|check next/.test(q)) {
     if (lang === "Pidgin") {
       return [
