@@ -14,12 +14,14 @@ import crypto from "node:crypto";
 import type { KoboLanguage, MediaAttachment } from "@/lib/koboGuardCore";
 import { PRIVACY_NOTICE_VERSION } from "@/lib/consent";
 import { logStructuredJson } from "@/lib/observability";
+import {
+  MAX_AGENT_BODY_BYTES,
+  MAX_MEDIA_ITEMS,
+  MAX_TOTAL_BASE64_CHARS,
+} from "@/lib/uploadLimits";
 
+export { MAX_AGENT_BODY_BYTES, MAX_MEDIA_ITEMS, MAX_TOTAL_BASE64_CHARS };
 export const MAX_MESSAGE_CHARS = 8_000;
-export const MAX_MEDIA_ITEMS = 6;
-export const MAX_TOTAL_BASE64_CHARS = 16 * 1024 * 1024;
-/** Media ceiling plus room for JSON framing, message text and history. */
-export const MAX_AGENT_BODY_BYTES = MAX_TOTAL_BASE64_CHARS + 256 * 1024;
 const MAX_HISTORY_TURNS = 6;
 const MAX_HISTORY_TEXT_CHARS = 2_000;
 

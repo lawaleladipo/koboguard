@@ -27,6 +27,14 @@ import { prepareImageForUpload } from "@/lib/imageDownscale";
 import { progressMessage } from "@/lib/progressMessages";
 import { PRIVACY_NOTICE_VERSION } from "@/lib/privacyNoticeVersion";
 import {
+  MAX_AGENT_BODY_BYTES,
+  MAX_MEDIA_ITEMS,
+  MAX_RAW_UPLOAD_BYTES,
+  MAX_TOTAL_BASE64_CHARS,
+  estimateRawBytesFromBase64Length,
+  formatMegabytes,
+} from "@/lib/uploadLimits";
+import {
   KoboOMarkIcon,
   KoboSkepticalEyeHero,
   KoboWordmark,
@@ -301,7 +309,7 @@ interface AttachedMediaItem {
   previewUrl?: string;
 }
 
-const MAX_ATTACHMENTS = 6;
+const MAX_ATTACHMENTS = MAX_MEDIA_ITEMS;
 const CLOUD_CONSENT_STORAGE_KEY = "koboguard_ndpa_precheck_v2";
 
 const DEMO_SCENARIOS: Array<{
@@ -1022,26 +1030,62 @@ export default function KoboGuardPage() {
     setLanguage(nextLang);
   };
 
+  const getUploadTooLargeMessage = (chosenLang: Language = language) =>
+    chosenLang === "Pidgin"
+      ? `Attached files pass the ${formatMegabytes(MAX_RAW_UPLOAD_BYTES)} upload limit for one check. Comot one file or use shorter voice note or smaller screenshot.`
+      : `Attached files exceed the ${formatMegabytes(MAX_RAW_UPLOAD_BYTES)} total upload limit for one check. Remove a file or use a shorter voice note or smaller screenshot.`;
+
   const readAndAttachFiles = (incomingFiles: FileList | File[] | null | undefined) => {
     if (!incomingFiles) return;
     const list = Array.from(incomingFiles);
     if (list.length === 0) return;
 
+    setError(null);
     list.forEach((file, idx) => {
+      const isShrinkableImage = (file.type || "").toLowerCase().startsWith("image/");
+      if (!isShrinkableImage && file.size > MAX_RAW_UPLOAD_BYTES) {
+        setError(getUploadTooLargeMessage());
+        return;
+      }
+
       // Images are shrunk on the phone first (lib/imageDownscale.ts); other files are read as-is.
-      void prepareImageForUpload(file).then(({ dataUrl, base64, mimeType }) => {
-        const newItem: AttachedMediaItem = {
-          id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
-          name: file.name || `upload-${Date.now()}.png`,
-          base64,
-          mimeType,
-          previewUrl: mimeType.startsWith("image/") ? dataUrl : undefined,
-        };
-        setMediaFiles((prev) => {
-          if (prev.length >= MAX_ATTACHMENTS) return prev;
-          return [...prev, newItem];
+      void prepareImageForUpload(file)
+        .then(({ dataUrl, base64, mimeType }) => {
+          if (base64.length > MAX_TOTAL_BASE64_CHARS) {
+            setError(getUploadTooLargeMessage());
+            return;
+          }
+          const newItem: AttachedMediaItem = {
+            id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name || `upload-${Date.now()}.png`,
+            base64,
+            mimeType,
+            previewUrl: mimeType.startsWith("image/") ? dataUrl : undefined,
+          };
+          setMediaFiles((prev) => {
+            if (prev.length >= MAX_ATTACHMENTS) {
+              setError(
+                language === "Pidgin"
+                  ? `You fit attach at most ${MAX_ATTACHMENTS} files at once.`
+                  : `You can attach at most ${MAX_ATTACHMENTS} files at once.`
+              );
+              return prev;
+            }
+            const prevBase64Total = prev.reduce((sum, item) => sum + item.base64.length, 0);
+            if (prevBase64Total + base64.length > MAX_TOTAL_BASE64_CHARS) {
+              setError(getUploadTooLargeMessage());
+              return prev;
+            }
+            return [...prev, newItem];
+          });
+        })
+        .catch(() => {
+          setError(
+            language === "Pidgin"
+              ? "We no fit read that file. Try another screenshot or .eml file."
+              : "Could not read that file. Try another screenshot or .eml file."
+          );
         });
-      });
     });
   };
 
@@ -1279,6 +1323,12 @@ export default function KoboGuardPage() {
     }
 
     const currentAttachments = [...mediaFiles];
+    const currentBase64Total = currentAttachments.reduce((sum, m) => sum + m.base64.length, 0);
+    if (currentBase64Total > MAX_TOTAL_BASE64_CHARS) {
+      setError(getUploadTooLargeMessage(chosenLang));
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setEmptyPromptNotice(null);
@@ -1317,6 +1367,12 @@ export default function KoboGuardPage() {
           history,
         };
     let payloadBody = JSON.stringify(payloadObj);
+    if (new TextEncoder().encode(payloadBody).byteLength > MAX_AGENT_BODY_BYTES) {
+      setLoading(false);
+      setLoadingStage("");
+      setError(getUploadTooLargeMessage(chosenLang));
+      return;
+    }
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -1344,6 +1400,9 @@ export default function KoboGuardPage() {
       let sawPrelimVerdict: string | null = null;
 
       const sseRes = await postScan("/api/agent/stream");
+      if (sseRes.status === 413) {
+        throw new Error(getUploadTooLargeMessage(chosenLang));
+      }
 
       if (
         sseRes.ok &&
@@ -1388,8 +1447,24 @@ export default function KoboGuardPage() {
         }
       } else {
         const res = await postScan("/api/agent");
-        const data = await res.json();
-        if (!res.ok && data.consent_required) {
+        const rawText = await res.text();
+        if (
+          res.status === 413 ||
+          /FUNCTION_PAYLOAD_TOO_LARGE|Request Entity Too Large/i.test(rawText)
+        ) {
+          throw new Error(getUploadTooLargeMessage(chosenLang));
+        }
+        let data: Record<string, unknown> | null = null;
+        try {
+          data = JSON.parse(rawText) as Record<string, unknown>;
+        } catch {
+          throw new Error(
+            chosenLang === "Pidgin"
+              ? `Server no fit complete this check right now (${res.status}). Try smaller upload or try again.`
+              : `Could not complete this check right now (${res.status}). Try a smaller upload or try again.`
+          );
+        }
+        if (!res.ok && data?.consent_required) {
           setCloudConsentGranted(false);
           try {
             localStorage.removeItem(CLOUD_CONSENT_STORAGE_KEY);
@@ -1397,8 +1472,11 @@ export default function KoboGuardPage() {
             // ignore storage restrictions
           }
         }
-        if (!res.ok) throw new Error(data.error || `Check failed (${res.status})`);
-        finalData = data as AgentResponse;
+        if (!res.ok) {
+          const errText = typeof data?.error === "string" ? data.error : `Check failed (${res.status})`;
+          throw new Error(errText);
+        }
+        finalData = data as unknown as AgentResponse;
       }
 
       if (!finalData) {
@@ -2270,7 +2348,13 @@ export default function KoboGuardPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className={cyberMode ? "text-emerald-300" : "text-[#08553D]"}>
-                      {mediaFiles.length} of {MAX_ATTACHMENTS} file(s) attached
+                      {mediaFiles.length} of {MAX_ATTACHMENTS} file(s) attached (
+                      {formatMegabytes(
+                        estimateRawBytesFromBase64Length(
+                          mediaFiles.reduce((sum, item) => sum + item.base64.length, 0)
+                        )
+                      )}{" "}
+                      of {formatMegabytes(MAX_RAW_UPLOAD_BYTES)})
                     </span>
                     <button
                       type="button"

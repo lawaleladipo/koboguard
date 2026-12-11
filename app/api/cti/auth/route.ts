@@ -11,6 +11,7 @@ import {
   issueSignedCtiSessionCookie,
   sanitizeCtiNextRedirect,
   validateSeparateCookieSigningKey,
+  verifyCtiRequestAuth,
 } from "@/lib/ctiAuth";
 import { logStructuredJson } from "@/lib/observability";
 import { TokenBucketRateLimiter } from "@/lib/systemDesign";
@@ -19,7 +20,11 @@ import { TokenBucketRateLimiter } from "@/lib/systemDesign";
 const ctiLoginLimiter = new TokenBucketRateLimiter(5, 5 / 900);
 const ctiLoginGlobalLimiter = new TokenBucketRateLimiter(25, 25 / 900);
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = await verifyCtiRequestAuth(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: "Unauthorized endpoint." }, { status: 401 });
+  }
   return NextResponse.json({
     ok: true,
     idp: isIdpConfigured(),
@@ -46,36 +51,10 @@ export async function POST(req: NextRequest) {
   const cookieKeyCheck = validateSeparateCookieSigningKey(cookieSigningKey);
 
   const idp = isIdpConfigured();
-  if (!idp.cookieAuthEnabled) {
-    const activeIdpLabel =
-      idp.cloudflareAccess && idp.googleIap
-        ? "Cloudflare Access or Google Cloud IAP"
-        : idp.cloudflareAccess
-        ? "Cloudflare Access"
-        : idp.googleIap
-        ? "Google Cloud IAP"
-        : null;
+  if (!idp.cookieAuthEnabled || !expectedPrimary || !cookieKeyCheck.valid) {
     return NextResponse.json(
-      {
-        error: activeIdpLabel
-          ? `Cookie sign-in is disabled because ${activeIdpLabel} is configured. Sign in through ${activeIdpLabel}.`
-          : !cookieKeyCheck.valid
-          ? cookieKeyCheck.reason ??
-            "Separate KOBOGUARD_CTI_COOKIE_SIGNING_KEY (>= 32 chars, distinct from admin token and IOC salt) is required."
-          : "Shared token sign-in is disabled on this server.",
-      },
+      { error: "Token sign-in is not available on this server." },
       { status: idp.idpActive ? 403 : 503 }
-    );
-  }
-
-  if (!expectedPrimary || !cookieKeyCheck.valid) {
-    return NextResponse.json(
-      {
-        error:
-          cookieKeyCheck.reason ??
-          "CTI break-glass token or separate session-cookie signing key is not configured.",
-      },
-      { status: 503 }
     );
   }
 

@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:ef1867c6dd72",
-  "fullTreeSha256": "ef1867c6dd720322e0e3c8935d8eb503f718f90094c789d21a460a1d6680143d",
-  "generatedAtUtc": "2026-12-11T00:07:49.514Z",
-  "fileCount": 131,
+  "digest": "tree-sha256:163a07b1a8fc",
+  "fullTreeSha256": "163a07b1a8fc4da88c899662d22db01356e95b24fe1b946e445b9c65049a4b16",
+  "generatedAtUtc": "2026-12-11T00:59:26.565Z",
+  "fileCount": 133,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -46,8 +46,8 @@
     },
     {
       "path": "__tests__/phase2Security.test.ts",
-      "sha256": "d5b4f9acfde311b8147aea383bccde0e6ba6db53df300de74cd5aa4c569372fa",
-      "bytes": 15508
+      "sha256": "8f7027fd5cf99be30fbd9fa750bdbf160baa84d61141d7feaf1e9192b5daacf2",
+      "bytes": 18400
     },
     {
       "path": "__tests__/phase3Privacy.test.ts",
@@ -101,8 +101,8 @@
     },
     {
       "path": "app/api/cti/auth/route.ts",
-      "sha256": "bb013d8c9755c4e7215598816b361db2a1ec5e2a9bfdeae97532dc70f73ed567",
-      "bytes": 4950
+      "sha256": "047df20a5584a491c6ea511b0a9db49bfa0eb975ced4a09bc690765364c06ae9",
+      "bytes": 4316
     },
     {
       "path": "app/api/cti/autofill/route.ts",
@@ -151,8 +151,8 @@
     },
     {
       "path": "app/api/privacy-request/route.ts",
-      "sha256": "a0c070ec0122046f658f79876aae2916c2b7d366b0c2218566ae578d2d661d21",
-      "bytes": 3623
+      "sha256": "34e786fbe7cceae0b75615ee947f270665d1fa1edf7d15ff10e5b2e84de449f9",
+      "bytes": 3818
     },
     {
       "path": "app/api/ready/route.ts",
@@ -181,8 +181,8 @@
     },
     {
       "path": "app/cti/login/page.tsx",
-      "sha256": "df73a8a6d4208e016a7e44cf748cc2b148f84a55bbd7445620fc02d52d6edcff",
-      "bytes": 7306
+      "sha256": "cc66fc19ed0cde11ffba1dc5d3fb11a387651e53d26ab02ca4eea28f9fb773de",
+      "bytes": 932
     },
     {
       "path": "app/cti/page.tsx",
@@ -216,8 +216,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "359f7056651696b1cdc0453df1a2fcbfb75c3db1adb7c7ddee0b30c15ec0d626",
-      "bytes": 160376
+      "sha256": "732dbfe81194d60528f72a6ef299232806f88996c98f0cccbded32bb4f055a59",
+      "bytes": 163858
     },
     {
       "path": "app/privacy/page.tsx",
@@ -243,6 +243,11 @@
       "path": "components/CtiExportButtons.tsx",
       "sha256": "e4d2fedc2ab084d90489e8f97714ff34f5f70c91868800fb94a75f28727221d2",
       "bytes": 1791
+    },
+    {
+      "path": "components/CtiLoginForm.tsx",
+      "sha256": "3e9ac478d2aa55595e2ae8b6adbe3e8bc8ca0d4b9ee750e7137ec54cac18e5fc",
+      "bytes": 4760
     },
     {
       "path": "components/KoboGuardLogo.tsx",
@@ -321,8 +326,8 @@
     },
     {
       "path": "lib/agentRequest.ts",
-      "sha256": "3d38cabe3da1048f0b46d2a89fda91f1f07a872f53942c68b9bc174bc95fcec7",
-      "bytes": 9208
+      "sha256": "5be4f4f85c11de24c180a3a395dd986a96769d3f4cad84383e4dc31c68e3641f",
+      "bytes": 9151
     },
     {
       "path": "lib/alerting.ts",
@@ -505,9 +510,14 @@
       "bytes": 1533
     },
     {
+      "path": "lib/uploadLimits.ts",
+      "sha256": "2a608239e320ff39fa13c07d3b2549eda1b07046e350431fce7560221dbb933e",
+      "bytes": 1241
+    },
+    {
       "path": "middleware.ts",
-      "sha256": "7c94dce75efe2cfb25552d2259fadddfaa1c61f545bb0ecb29f919b63acd88a1",
-      "bytes": 5303
+      "sha256": "2cc0fdc3e74dc2d128646abd84d33bfa0a15d068991e80881b66c8df65938a41",
+      "bytes": 5576
     },
     {
       "path": "next-env.d.ts",
@@ -541,7 +551,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "1186011b02c1db10c581dca97f05af27235340e390e95b0e65e20ffefd4ab14d",
+      "sha256": "25a3a08ffc541956d6a619301240f2d30331d6d4bd470d15bff8bcb7ec60df9f",
       "bytes": 4788
     },
     {

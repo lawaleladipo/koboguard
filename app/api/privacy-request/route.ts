@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClientRateLimitKey } from "@/lib/clientIp";
+import { verifyCtiRequestAuth } from "@/lib/ctiAuth";
 import {
   getNdpaLaunchReadinessStatus,
   getOperationalLaunchGatesStatus,
@@ -11,15 +12,17 @@ import {
 } from "@/lib/privacyRequests";
 import { feedbackGlobalRateLimiter, feedbackRateLimiter } from "@/lib/systemDesign";
 
-
 /**
  * GET / POST /api/privacy-request. NDPA 2023 Data Subject Rights & Merchant Dispute Endpoint
- * - `GET`: Returns public NDPA launch-readiness gate status (whether DPCO sign-off and
- *   `privacy@` / `dispute@` mailboxes are verified).
- * - `POST`: Logs a bounded, PII-scrubbed objection, erasure, or indicator-dispute request with
- *   a receipt ID so users can lodge requests in-app alongside email.
+ * - `GET`: Internal launch-readiness status restricted to authenticated CTI analysts.
+ * - `POST`: Public endpoint logging a bounded, PII-scrubbed objection, erasure, or indicator-dispute
+ *   request with a receipt ID so users can lodge requests in-app alongside email.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = await verifyCtiRequestAuth(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: "Unauthorized endpoint." }, { status: 401 });
+  }
   const readiness = getNdpaLaunchReadinessStatus();
   const operational = getOperationalLaunchGatesStatus();
   return NextResponse.json({

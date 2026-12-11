@@ -356,4 +356,64 @@ describe("public route tightening and inbound header stripping", () => {
     });
     expect((await ttsPost(arbitraryTextReq)).status).toBe(422);
   });
+
+  it("rejects unauthenticated GET /api/privacy-request and GET /api/cti/auth while keeping POST /api/privacy-request public", async () => {
+    delete env.KOBOGUARD_CTI_ADMIN_TOKEN;
+    delete env.CF_ACCESS_TEAM_DOMAIN;
+    delete env.CF_ACCESS_AUD;
+
+    const { middleware } = await import("@/middleware");
+    const { GET: privacyGet } = await import("@/app/api/privacy-request/route");
+    const { GET: ctiAuthGet, POST: ctiAuthPost } = await import("@/app/api/cti/auth/route");
+    const { NextRequest } = await import("next/server");
+
+    // Middleware blocks anonymous GET on both endpoints
+    expect((await middleware(new NextRequest("http://x/api/privacy-request"))).status).toBe(401);
+    expect((await middleware(new NextRequest("http://x/api/cti/auth"))).status).toBe(401);
+
+    // Middleware still allows POST /api/privacy-request through to the route handler
+    const mwPostPrivacy = await middleware(
+      new NextRequest("http://x/api/privacy-request", {
+        method: "POST",
+        body: JSON.stringify({}),
+      })
+    );
+    expect(mwPostPrivacy.status).toBe(200);
+
+    // Route handlers also enforce 401 on GET directly (defense in depth)
+    expect((await privacyGet(new NextRequest("http://x/api/privacy-request"))).status).toBe(401);
+    expect((await ctiAuthGet(new NextRequest("http://x/api/cti/auth"))).status).toBe(401);
+
+    // Disabled POST /api/cti/auth returns a generic message without leaking IdP or env-var names
+    env.CF_ACCESS_TEAM_DOMAIN = "team.cloudflareaccess.com";
+    env.CF_ACCESS_AUD = "aud123";
+    const disabledLoginRes = await ctiAuthPost(
+      new NextRequest("http://x/api/cti/auth", {
+        method: "POST",
+        body: JSON.stringify({ token: "test" }),
+      })
+    );
+    expect(disabledLoginRes.status).toBe(403);
+    const disabledBody = JSON.stringify(await disabledLoginRes.json());
+    expect(disabledBody).not.toMatch(/Cloudflare Access|Google Cloud IAP|COOKIE_SIGNING_KEY/i);
+  });
+
+  it("keeps upload limits safely below Vercel's 4.5 MB ceiling and guards against plain-text 413 FUNCTION_PAYLOAD_TOO_LARGE", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    expect(MAX_TOTAL_BASE64_CHARS).toBeLessThanOrEqual(4_000_000);
+    expect(MAX_AGENT_BODY_BYTES).toBeLessThan(4_500_000);
+
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    expect(pageTsx).toContain("MAX_TOTAL_BASE64_CHARS");
+    expect(pageTsx).toContain("MAX_AGENT_BODY_BYTES");
+    expect(pageTsx).toContain("FUNCTION_PAYLOAD_TOO_LARGE");
+
+    const loginPage = fs.readFileSync(path.join(process.cwd(), "app/cti/login/page.tsx"), "utf-8");
+    const loginForm = fs.readFileSync(
+      path.join(process.cwd(), "components/CtiLoginForm.tsx"),
+      "utf-8"
+    );
+    expect(`${loginPage}\n${loginForm}`).not.toMatch(/Cloudflare Access|Google Cloud IAP/i);
+  });
 });

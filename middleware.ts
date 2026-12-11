@@ -15,11 +15,9 @@ const EXPLICIT_PUBLIC_API_ROUTES = new Set<string>([
   "/api/xray",
   "/api/tts",
   "/api/feedback",
-  "/api/privacy-request",
   "/api/reputation-report",
   "/api/health",
   "/api/ready", // anonymous callers get { ok } only; details need a token (see the route)
-  "/api/cti/auth",
 ]);
 
 function normalizePathname(rawPathname: string): string | null {
@@ -109,6 +107,14 @@ async function routeRequest(req: NextRequest, nonce: string, csp: string): Promi
   }
 
   if (EXPLICIT_PUBLIC_API_ROUTES.has(normPath)) {
+    return NextResponse.next({ request: { headers: cleanReqHeaders } });
+  }
+
+  if (normPath === "/api/privacy-request" && req.method === "POST") {
+    return NextResponse.next({ request: { headers: cleanReqHeaders } });
+  }
+
+  if (normPath === "/api/cti/auth" && (req.method === "POST" || req.method === "DELETE")) {
     return NextResponse.next({ request: { headers: cleanReqHeaders } });
   }
 
