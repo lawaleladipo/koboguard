@@ -293,7 +293,8 @@ MANDATORY SAFETY, WORDING & GROUNDING RULES:
    - Distinguish app controls accurately: WhatsApp uses a 6-digit Two-Step Verification PIN; Telegram uses a Two-Step Verification password and recovery email. A SIM card PIN only stops someone from using your stolen SIM in another phone. It does NOT stop an operator SIM swap (warn users that sudden unexplained loss of mobile network signal is a SIM-swap sign requiring an immediate call to their mobile operator from another phone).
    - Absence from OpenPhish, a benign page title, or unknown (.ng / null) RDAP domain age is neutral and MUST NEVER move a verdict toward NO_RED_FLAGS.
    - Never call an unverified message "SAFE". Use "NO_RED_FLAGS" ("No red flags found. Confirm in your bank app"). Treat Credit > Available Balance alone as SUSPICIOUS (since liens or overdrafts exist) unless paired with refund coercion or phishing links.
-   - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and standard informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" (note that "NO_RED_FLAGS" already reminds the user to confirm settled funds inside their official banking app, so never over-flag a clean Amt <= Avail Bal bank notification or routine chat as "SUSPICIOUS").
+   - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and standard informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" (note that "NO_RED_FLAGS" already reminds the user to confirm settled funds inside their official banking app, so never over-flag a clean Amt <= Avail Bal bank notification or routine chat as "SUSPICIOUS"). Bank SMS alerts that append a standard bank promo footer (such as UBA "Loan? Dial *919*28#") are NOT *21*/*67*/*61*/*62* call-forwarding traps, though you must never repeat bank USSD codes inside action_cards.
+   - If the user says they received a bank SMS alert for an account they DO NOT have or DO NOT recognise (or if a masked account alert is unexpected), grade it "SUSPICIOUS", explain plainly that a recycled SIM number or mistyped phone number on another customer's bank profile (or a setup for a "mistaken transfer" call-back scam) is the usual cause, warn them never to dial codes in the SMS or send money or OTPs to anyone calling about a mistaken transfer, and advise checking BVN-linked accounts in their own bank app.
    - Generate text ONLY in the single requested targetLanguage (do not duplicate multiple languages). Keep bullets plain without leading numbers ("1.", "Step 1:").
 4. STRICT USSD & CALL-FORWARDING SCOPE:
    - NEVER output bank-specific USSD shortcodes in DIAL_USSD, CHECKLIST_STEP, or bullets because unconfirmed bank shortcodes have been removed for safety. Direct users to freeze cards inside their official banking app or call the 24-hour number printed on the back of their debit card (or open 'Bank freeze guide').
@@ -1043,6 +1044,15 @@ export function synthesizeWithLiveInternetIntel(params: {
     );
   const hasUnsolicitedSmsPassword =
     /\b(?:account\s+is\s+ready|welcome\s+to)\b[\s\S]{0,140}\bpassword\s*:/i.test(low);
+  const hasUnrecognisedAccountAlert =
+    /\b(?:account\s+i\s+(?:do\s+not|don'?t)\s+(?:have|own|recognise|recognize)|not\s+my\s+(?:bank\s+)?account|i\s+(?:do\s+not|don'?t)\s+(?:have|own)\s+(?:an?\s+|any\s+)?(?:uba|opay|palmpay|gtb|gtbank|zenith|access|first\s*bank|kuda|fcmb|fidelity|stanbic|sterling|wema|union|moniepoint)?\s*account|do\s+not\s+bank\s+with)\b/i.test(
+      low
+    );
+  if (hasUnrecognisedAccountAlert) {
+    flags.push(
+      "Bank SMS received for an account you do not own: often caused by a recycled SIM number, a mistyped phone number on another customer's profile, or bait for a mistaken-transfer refund call."
+    );
+  }
 
   let risk = Math.max(maxDomainRisk, maxEmailRisk);
   if (
@@ -1067,6 +1077,7 @@ export function synthesizeWithLiveInternetIntel(params: {
   if (fakeAlertMismatch) risk += 32;
   if (hasCardPreAuthHold) risk = Math.max(risk, 32);
   if (hasUnsolicitedSmsPassword) risk = Math.max(risk, 30);
+  if (hasUnrecognisedAccountAlert) risk = Math.max(risk, 32);
   if (hasCoercion) risk += 28;
   if (params.promptInjectionDetected) risk = Math.max(risk, 45);
   if (hasCoerciveAccountDemand) {
@@ -1190,6 +1201,7 @@ export function synthesizeWithLiveInternetIntel(params: {
     fakeAlertMismatch ||
       hasCardPreAuthHold ||
       hasUnsolicitedSmsPassword ||
+      hasUnrecognisedAccountAlert ||
       params.promptInjectionDetected ||
       maxDomainRisk >= 28 ||
       maxEmailRisk >= 25 ||
@@ -3495,15 +3507,17 @@ async function runKoboGuardAgentUnscreened(params: {
     hasOpenRouterKey &&
     (preferredProvider === "openrouter" || preferredProvider === "auto") &&
     (activeOrSlug === DEFAULT_OPENROUTER_MODEL || activeOrSlug.endsWith(":free"));
-  // Gate 3 Latency Guarantee (`p95 <= 5,000ms` on funded Cloud AI; `< 10,000ms` on binary media; `12,500ms` on free community router):
+  // Anchor the Cloud AI waterfall budget AFTER pre-LLM OCR / DNS / RDAP finishes so cold-start OCR
+  // never starves OpenRouter, Groq, or Gemini to 0ms!
+  const cloudWaterfallStartMs = Date.now();
   const CLOUD_WATERFALL_BUDGET_MS = usingFreeOpenRouterRouter
-    ? 12_500
+    ? 13_500
     : hasBinaryMediaAttachment
-    ? 8_800
-    : 4_450;
-  const PER_MODEL_ATTEMPT_TIMEOUT_MS = hasBinaryMediaAttachment ? 4_200 : 2_650;
+    ? 9_500
+    : 4_800;
+  const PER_MODEL_ATTEMPT_TIMEOUT_MS = hasBinaryMediaAttachment ? 4_600 : 2_800;
   const remainingRequestMs = () =>
-    Math.max(0, CLOUD_WATERFALL_BUDGET_MS - (Date.now() - t0));
+    Math.max(0, CLOUD_WATERFALL_BUDGET_MS - (Date.now() - cloudWaterfallStartMs));
 
   // ================= TIER HELPER: GOOGLE GEMINI (`@google/genai`) =================
   const tryGeminiTier = async (): Promise<AgentResponse | null> => {
@@ -3591,22 +3605,48 @@ async function runKoboGuardAgentUnscreened(params: {
 
           const innerBudget = Math.min(PER_MODEL_ATTEMPT_TIMEOUT_MS, remainingRequestMs());
           if (innerBudget < 1_200) break;
-          interaction = await withTimeout(
-            v1Client.interactions.create({
-              model: candidateModel,
-              store: false,
-              system_instruction: KOBOGUARD_SYSTEM_PROMPT,
-              input: interactionInput as never,
-              generation_config: { thinking_level: "low", temperature: 0.1 } as never,
-              response_format: {
-                type: "text",
-                mime_type: "application/json",
-                schema: GEMINI_RESPONSE_SCHEMA,
-              } as never,
-            }),
-            innerBudget,
-            candidateModel
-          );
+          try {
+            interaction = await withTimeout(
+              v1Client.interactions.create({
+                model: candidateModel,
+                store: false,
+                system_instruction: KOBOGUARD_SYSTEM_PROMPT,
+                input: interactionInput as never,
+                generation_config: { thinking_level: "low", temperature: 0.1 } as never,
+                response_format: {
+                  type: "text",
+                  mime_type: "application/json",
+                  schema: GEMINI_RESPONSE_SCHEMA,
+                } as never,
+              }),
+              innerBudget,
+              candidateModel
+            );
+          } catch {
+            const fallbackGenBudget = Math.min(PER_MODEL_ATTEMPT_TIMEOUT_MS, remainingRequestMs());
+            if (fallbackGenBudget < 1_100) throw new Error("Gemini budget exhausted");
+            const genParts = contentBlocks.map((b) => {
+              if (b.type === "image" || b.type === "audio") {
+                return { inlineData: { data: String(b.data ?? ""), mimeType: String(b.mime_type ?? "image/jpeg") } };
+              }
+              return { text: String(b.text ?? "") };
+            });
+            const genResp = await withTimeout(
+              v1Client.models.generateContent({
+                model: candidateModel,
+                contents: [{ role: "user", parts: genParts }],
+                config: {
+                  systemInstruction: KOBOGUARD_SYSTEM_PROMPT,
+                  temperature: 0.1,
+                  responseMimeType: "application/json",
+                  responseSchema: GEMINI_RESPONSE_SCHEMA as never,
+                },
+              }),
+              fallbackGenBudget,
+              `${candidateModel}:generateContent`
+            );
+            interaction = { output_text: genResp.text ?? "" } as never;
+          }
           usedModel = candidateModel;
           geminiBreaker.recordSuccess();
           waterfallAttempts.push({
@@ -3684,7 +3724,7 @@ Respond ONLY with a valid raw JSON object (no markdown fences) containing:
     }
     emitStage("llm_inference", "Checking message details with Cloud AI...");
     const orStart = Date.now();
-    const elapsedBeforeOr = orStart - t0;
+    const elapsedBeforeOr = orStart - cloudWaterfallStartMs;
     const isFreeSlug =
       activeOrSlug === DEFAULT_OPENROUTER_MODEL || activeOrSlug.endsWith(":free");
     // Reserve >= 2,800ms of CLOUD_WATERFALL_BUDGET_MS so Groq LPU / Gemini always catch free-queue congestion spikes
@@ -3751,7 +3791,7 @@ Respond ONLY with a valid raw JSON object (no markdown fences) containing:
     }
     emitStage("llm_inference", "Checking message details with high-speed backup AI...");
     const groqStart = Date.now();
-    const elapsedBeforeGroq = groqStart - t0;
+    const elapsedBeforeGroq = groqStart - cloudWaterfallStartMs;
     const targetGroqCap = hasBinaryMediaAttachment || usingFreeOpenRouterRouter
       ? 3_600
       : elapsedBeforeGroq < 1_500

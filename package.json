@@ -5,7 +5,7 @@
   "description": "KòbòGuard AI. Multilingual Nigerian Fintech Scam Triage & WhatsApp/Telegram Hijack Rescue",
   "scripts": {
     "dev": "NODE_OPTIONS='--use-system-ca --use-env-proxy' next dev --port 3000",
-    "prebuild": "node scripts/stamp-sw-build-id.mjs",
+    "prebuild": "node scripts/stamp-sw-build-id.mjs && node scripts/ensure-ocr-data.mjs",
     "build": "next build",
     "start": "NODE_OPTIONS='--use-system-ca --use-env-proxy' next start --port 3000",
     "test": "vitest run",

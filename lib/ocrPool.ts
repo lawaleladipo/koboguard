@@ -37,23 +37,34 @@ function maxQueue(): number {
 }
 
 function resolveOcrDataDir(): { cachePath: string; readOnly: boolean } {
-  const baked = process.env.KOBOGUARD_OCR_DATA_DIR?.trim();
-  if (baked && fs.existsSync(path.join(baked, "eng.traineddata"))) {
-    return { cachePath: baked, readOnly: true };
-  }
-  const localDir = path.join(process.cwd(), ".ocr-cache");
-  try {
-    fs.mkdirSync(localDir, { recursive: true });
-    return { cachePath: localDir, readOnly: false };
-  } catch {
-    const tmpDir = path.join("/tmp", "koboguard-ocr-cache");
-    try {
-      fs.mkdirSync(tmpDir, { recursive: true });
-    } catch {
-      // ignore
+  const candidates = [
+    process.env.KOBOGUARD_OCR_DATA_DIR?.trim(),
+    path.join(process.cwd(), "ocr-data"),
+  ].filter((d): d is string => Boolean(d));
+
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, "eng.traineddata"))) {
+      return { cachePath: dir, readOnly: true };
     }
-    return { cachePath: tmpDir, readOnly: false };
   }
+
+  if (!process.env.VERCEL) {
+    const localDir = path.join(process.cwd(), ".ocr-cache");
+    try {
+      fs.mkdirSync(localDir, { recursive: true });
+      return { cachePath: localDir, readOnly: false };
+    } catch {
+      // Fall through to /tmp
+    }
+  }
+
+  const tmpDir = path.join("/tmp", "koboguard-ocr-cache");
+  try {
+    fs.mkdirSync(tmpDir, { recursive: true });
+  } catch {
+    // ignore
+  }
+  return { cachePath: tmpDir, readOnly: false };
 }
 
 interface Slot {
@@ -81,20 +92,30 @@ export function ocrPoolStats() {
 async function ensureWorker(slot: Slot): Promise<TesseractWorker> {
   if (slot.worker) return slot.worker;
   const { cachePath, readOnly } = resolveOcrDataDir();
-  slot.worker = await withTimeout(
-    createWorker("eng", 1, {
-      cachePath,
-      ...(readOnly ? { cacheMethod: "readOnly" } : {}),
-      // Route tesseract.js Worker error messages into the in-flight recognize() promise
-      // instead of tesseract's default `throw Error(err)` (which crashes Node with an uncaught exception).
-      errorHandler: (err: unknown) => {
-        slot.onError?.(err);
-      },
-    }),
-    INIT_TIMEOUT_MS,
-    "tesseract-init"
-  );
-  return slot.worker;
+  const initFailure = new Promise<never>((_, reject) => {
+    slot.onError = (err) => reject(err instanceof Error ? err : new Error(String(err)));
+  });
+  try {
+    slot.worker = await withTimeout(
+      Promise.race([
+        createWorker("eng", 1, {
+          cachePath,
+          ...(readOnly ? { cacheMethod: "readOnly" } : {}),
+          // Route tesseract.js Worker error messages into the in-flight promise
+          // instead of tesseract's default `throw Error(err)` (which crashes Node with an uncaught exception).
+          errorHandler: (err: unknown) => {
+            slot.onError?.(err);
+          },
+        }),
+        initFailure,
+      ]),
+      INIT_TIMEOUT_MS,
+      "tesseract-init"
+    );
+    return slot.worker;
+  } finally {
+    slot.onError = null;
+  }
 }
 
 async function discardWorker(slot: Slot): Promise<void> {

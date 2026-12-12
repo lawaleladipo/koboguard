@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:ac8836514bc0",
-  "fullTreeSha256": "ac8836514bc07274e2907217415e3758e4be35206e76447719ec0b920e8cbdd0",
-  "generatedAtUtc": "2026-12-11T23:52:31.831Z",
-  "fileCount": 133,
+  "digest": "tree-sha256:70ddab6ad754",
+  "fullTreeSha256": "70ddab6ad7544c94b918295d5893b0cec571c74e3730f7ffe58a4d0a9eae978a",
+  "generatedAtUtc": "2026-12-12T00:39:27.150Z",
+  "fileCount": 134,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -36,8 +36,8 @@
     },
     {
       "path": "__tests__/koboguard.test.ts",
-      "sha256": "c6e6ec0b59e5085b70ec23a3f1f734e6db1956e352ad1e6e829a8c858e06200a",
-      "bytes": 43935
+      "sha256": "0897e21fcd874564fd5c233840b461ec94ee73b8acdc244c905526d3e4682508",
+      "bytes": 44713
     },
     {
       "path": "__tests__/phase1Safety.test.ts",
@@ -66,8 +66,8 @@
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
-      "sha256": "c19d6248289ea47971a3af2ed1ca152f9709a01841f12d5f97f2f24161e03e4c",
-      "bytes": 90133
+      "sha256": "1ba61710bd3230ec23bf68a44e4f6d6e96ef6018caa130942ae8c0dbdf0fa83d",
+      "bytes": 90142
     },
     {
       "path": "__tests__/setup/offlineDns.ts",
@@ -216,8 +216,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "283a1a3aeeeb9b47eb59dc51bdb9e4c4ce78b09c3ad2f2a2a2eeffcbe5c480b1",
-      "bytes": 174017
+      "sha256": "066c92d49af101eb4cead5f2330db266a80c4c36ffeacd71ccee8a6b01d12485",
+      "bytes": 171806
     },
     {
       "path": "app/privacy/page.tsx",
@@ -401,8 +401,8 @@
     },
     {
       "path": "lib/hybridRag.ts",
-      "sha256": "b59f059e6435526abaf563f81df82e10407b44f0c6ac0d8205f3a4f1e576418b",
-      "bytes": 21039
+      "sha256": "1a3c78ee84c9bab7c97a6b9f9a5dcd00232c33d837d31945ccb9fa42689192dd",
+      "bytes": 22816
     },
     {
       "path": "lib/imageDownscale.ts",
@@ -411,8 +411,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "df9a9acd354cc27b50abdfe16e8670607717d312fd85f3341fb0d7794b615373",
-      "bytes": 179283
+      "sha256": "40cfdd213f39bd9b90b8dff88b6ed9c2bbc653b97d274f3a1fc8c22999cfe58a",
+      "bytes": 182119
     },
     {
       "path": "lib/linkXray.ts",
@@ -436,8 +436,8 @@
     },
     {
       "path": "lib/ocrPool.ts",
-      "sha256": "9f344506122122269d6b7f57f1a9c82001884356d8f9028135ca9ce94bc08437",
-      "bytes": 5748
+      "sha256": "5ffbb8073353e84fdb8eb332b81ccb9d70cfda46c43ce3dd3c7d63bfccb69973",
+      "bytes": 6230
     },
     {
       "path": "lib/openRouterClient.ts",
@@ -526,8 +526,8 @@
     },
     {
       "path": "next.config.ts",
-      "sha256": "70a9c65293a5b4910a32143ae76d32035994379babdf622c9d86fc577f42513d",
-      "bytes": 2356
+      "sha256": "b1a7ddf5f9ac9138d5449a508e02d4d0bdd0bb87ef64a0245099a3f24c388404",
+      "bytes": 3146
     },
     {
       "path": "package-lock.json",
@@ -536,8 +536,8 @@
     },
     {
       "path": "package.json",
-      "sha256": "d61ba206faeddc92e28b499537ed572998420d24c4260ca82d800aec30f7ca8f",
-      "bytes": 1740
+      "sha256": "091fa003c47fa1ec2cdd3885b8f9b12ebd7f3d048bea31a334d4a55a5d0a7849",
+      "bytes": 1776
     },
     {
       "path": "postcss.config.mjs",
@@ -551,7 +551,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "e716f9b20de35d08dc2e230aa2cdf88981265e9789cebee811745878b08e4a6c",
+      "sha256": "a8aa5d31a4afb0f5f2d2c2589f2570758aeb6d4de7ee517d6b3d663ad01498e8",
       "bytes": 4788
     },
     {
@@ -578,6 +578,11 @@
       "path": "scripts/egress-firewall.sh",
       "sha256": "427ba75659d95b758fa45a09b850291884f59810bf92d035670ab9a3876217d0",
       "bytes": 1878
+    },
+    {
+      "path": "scripts/ensure-ocr-data.mjs",
+      "sha256": "e73c7d54b4e7de0058f5bcbc00d5938b7b465e9dddd3c665a445d7ca1e00990e",
+      "bytes": 1510
     },
     {
       "path": "scripts/feedback-triage.mjs",

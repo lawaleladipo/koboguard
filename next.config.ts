@@ -38,6 +38,29 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   skipMiddlewareUrlNormalize: true,
   serverExternalPackages: ["tesseract.js"],
+  outputFileTracingIncludes: {
+    "/api/agent": [
+      "./node_modules/tesseract.js-core/**/*.wasm",
+      "./node_modules/tesseract.js-core/**/*.js",
+      "./node_modules/tesseract.js/**/*",
+      "./node_modules/wasm-feature-detect/**/*",
+      "./ocr-data/**/*",
+    ],
+    "/api/agent/stream": [
+      "./node_modules/tesseract.js-core/**/*.wasm",
+      "./node_modules/tesseract.js-core/**/*.js",
+      "./node_modules/tesseract.js/**/*",
+      "./node_modules/wasm-feature-detect/**/*",
+      "./ocr-data/**/*",
+    ],
+    "/api/webhooks/telegram": [
+      "./node_modules/tesseract.js-core/**/*.wasm",
+      "./node_modules/tesseract.js-core/**/*.js",
+      "./node_modules/tesseract.js/**/*",
+      "./node_modules/wasm-feature-detect/**/*",
+      "./ocr-data/**/*",
+    ],
+  },
   async headers() {
     return [
       {

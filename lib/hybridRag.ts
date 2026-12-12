@@ -227,6 +227,25 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
     sourceTitle: "WhatsApp Help Center. About Linked Devices & Log Out Instructions",
     sourceUrl: "https://faq.whatsapp.com/378279804439436",
   },
+  {
+    id: "play-unrecognised-account-sms-and-promo-ussd",
+    title: "Bank SMS Alerts for an Unrecognised Account & Bank Promo USSD Footers (*919# / *737# / *901#)",
+    category: "payment_fraud",
+    content:
+      "1) Bank SMS alerts for an account you do not own (such as 'Ac:2XX..71X' when you have no account at that bank): In Nigeria this usually happens when your mobile SIM number was recycled from a previous subscriber or mistyped on another customer's SMS alert profile, or when someone tries to link your phone number or set up a 'mistaken transfer' refund scam. Never dial any code in the SMS and never send money or share an OTP if a caller claims they transferred money by mistake. Check accounts linked to your BVN inside your own bank app, and contact the bank named in the SMS through its official website to remove your phone number from the stranger's alert profile. 2) Bank SMS promo footers (for example UBA 'Loan? Dial *919*28#'): Nigerian banks append marketing footers to standard SMS alerts; these are bank menu codes rather than *21*/*67*/*61*/*62* call-forwarding codes, though users should still ignore unrequested loan prompts and never rely on SMS text as proof of payment.",
+    exactTerms: [
+      "*919*",
+      "loan? dial",
+      "account i do not have",
+      "account i don't have",
+      "not my account",
+      "don't have an account",
+      "recycled sim",
+      "txn:cr",
+    ],
+    sourceTitle: "Central Bank of Nigeria (CBN) Consumer Protection & BVN Account Guidance",
+    sourceUrl: "https://www.cbn.gov.ng/",
+  },
 ];
 
 // Concept synonym expansion so semantic vector search links paraphrases ("can't log in" <-> "locked out" <-> "hijack")
@@ -239,6 +258,7 @@ const CONCEPT_SYNONYMS: Array<[RegExp, string]> = [
   [/\b(shared\s+my\s+otp|entered\s+my\s+pin|lost\s+my\s+phone|block\s+my\s+account|freeze\s+my\s+bank|sim\s+swap)\b/gi, " concept_emergency_freeze "],
   [/\b(authentication-results|received-spf|spf=fail|dmarc=fail|dkim=fail|reply-to:|return-path:|\.eml|email\s+header|bec|vendor\s+bank\s+change)\b/gi, " concept_email_header_bec "],
   [/\b(linked\s+devices?|linked\s+(?:my|her|his)\s+whatsapp|reading\s+(?:my|her|his)\s+(?:messages|chats)|checking\s+(?:my|her|his)\s+(?:messages|chats)|whatsapp\s+web|unlink|another\s+device)\b/gi, " concept_linked_devices_spying "],
+  [/\b(account\s+i\s+(?:do\s+not|don'?t)\s+(?:have|own|recognise|recognize)|not\s+my\s+(?:bank\s+)?account|do\s+not\s+bank\s+with|don'?t\s+have\s+an?\s+account|\*919\*)\b/gi, " concept_unrecognised_account_sms "],
 ];
 
 function tokenizeWords(text: string): string[] {

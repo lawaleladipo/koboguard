@@ -21,7 +21,6 @@ import {
   getContextualFollowUpChoices,
   truncateUrlMiddle,
 } from "@/lib/everydaySafety";
-import { NO_GOOGLE_OR_GROQ_LIMITATIONS } from "@/lib/ndpaPrivacy";
 import { CHECK_INCOMPLETE_CONFIDENCE, getCheckIncompleteCopy } from "@/lib/checkIncomplete";
 import { prepareImageForUpload } from "@/lib/imageDownscale";
 import { progressMessage } from "@/lib/progressMessages";
@@ -3298,43 +3297,10 @@ export default function KoboGuardPage() {
                 )}
 
                 {result.offline_network_fallback ? (
-                  <div className="rounded-xl bg-amber-50 border border-amber-500 px-3 py-2.5 text-xs text-slate-900 space-y-1">
+                  <div className="rounded-sm bg-amber-50 border border-amber-500 px-3 py-2 text-xs text-slate-900">
                     <p className="font-semibold">
-                      <strong>Server unreachable. Offline basic check only:</strong> Your browser
-                      could not connect to KòbòGuard&apos;s server, so only on-device pattern rules
-                      ran. Cloud AI, live link checks, and ledger checks could not run. Confirm any
+                      Offline check only. Your phone could not reach the server, so confirm any
                       transfer inside your official bank app.
-                    </p>
-                    <p className="text-xs">{NO_GOOGLE_OR_GROQ_LIMITATIONS[language]}</p>
-                  </div>
-                ) : result.cloud_ai_fallback_used ? (
-                  <div className="rounded-xl bg-amber-50 border border-amber-500 px-3 py-2.5 text-xs text-slate-900 space-y-1">
-                    <p className="font-semibold">
-                      <strong>
-                        Cloud AI was not used for this check. On our in-sample test set, local
-                        basic checks caught only about half (56%, 14 of 25) of scams:
-                      </strong>{" "}
-                      External AI providers did not run (or were blocked by pre-launch NDPA gates),
-                      so only local rule, domain, and email-header checks ran. Always confirm
-                      transfers inside your official bank app.
-                    </p>
-                    <p className="text-xs">
-                      {result.local_check_limitations ?? NO_GOOGLE_OR_GROQ_LIMITATIONS[language]}
-                    </p>
-                  </div>
-                ) : result.basic_check_only ? (
-                  <div className="rounded-xl bg-amber-50 border border-amber-400 px-3 py-2.5 text-xs text-slate-900 space-y-1">
-                    <p className="font-semibold">
-                      <strong>
-                        Basic check only (caught about half (56%, 14 of 25) of scams on our
-                        in-sample test set):
-                      </strong>{" "}
-                      Checked with KòbòGuard&apos;s local rule, domain, and keyed-hash checks
-                      without Google, OpenRouter, or Groq AI. Always confirm transfers inside your
-                      official bank app.
-                    </p>
-                    <p className="text-xs">
-                      {result.local_check_limitations ?? NO_GOOGLE_OR_GROQ_LIMITATIONS[language]}
                     </p>
                   </div>
                 ) : null}

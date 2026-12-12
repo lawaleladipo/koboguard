@@ -1039,4 +1039,18 @@ describe("AI Engineering (5 Pages) & System Design Part 2 Primitives", () => {
     expect(geminiBreaker.allowRequest()).toBe(false);
     geminiBreaker.recordSuccess();
   });
+
+  it("flags bank SMS alerts received for an account the user does not own and retrieves the unrecognised-account playbook", async () => {
+    const res = await runKoboGuardAgent({
+      message:
+        "I got this alert from an account I do not have:\nTxn:CR\nAC:2XX..71X\nAmt:NGN 100.00\nDes:TNF-OGUNGBADE, AYOBAMI TOLULASE/ .\nDate:22-09-2026 23:03\nBal:NGN 100.00\nLoan? Dial *919*28#",
+      preferredProvider: "deterministic",
+    });
+    expect(res.verdict).toBe("SUSPICIOUS");
+    expect(res.rag_playbooks?.some((p) => p.id === "play-unrecognised-account-sms-and-promo-ussd")).toBe(
+      true
+    );
+    expect(res.action_cards.some((c) => c.payload.includes("919"))).toBe(false);
+    expect(res.action_cards.some((c) => c.payload.includes("002"))).toBe(false);
+  });
 });

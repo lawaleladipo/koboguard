@@ -1907,8 +1907,8 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       const dpiaMd = fs.readFileSync(`${process.cwd()}/docs/NDPA_DPIA_DRAFT.md`, "utf-8");
       expect(pageTsx).not.toContain("KOBOGUARD_SOURCE_DIGEST");
       expect(pageTsx).not.toMatch(/Build:\s*\{/);
-      expect(pageTsx).toContain("about half (56%, 14 of 25) of scams");
-      expect(pageTsx).toContain("in-sample test set");
+      expect(pageTsx).not.toContain("Cloud AI was not used for this check");
+      expect(pageTsx).not.toContain("in-sample test set");
       expect(pageTsx).not.toContain("Cloud AI protection:");
       expect(pageTsx).not.toContain("Review Cloud AI notice");
       for (const proc of ["Google", "OpenRouter", "Groq", "Cloudflare", "Upstash", "Supabase"]) {

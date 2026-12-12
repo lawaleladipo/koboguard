@@ -4,6 +4,7 @@ out/
 coverage/
 data/
 .ocr-cache/
+ocr-data/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
