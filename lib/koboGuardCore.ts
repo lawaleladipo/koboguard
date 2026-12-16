@@ -3207,10 +3207,61 @@ async function runKoboGuardAgentUnscreened(params: {
       recordStrippedUngroundedIocs(groundedStats.strippedCount);
     }
 
-    const normalizedParsedVerdict =
-      (parsed.verdict as string) === "SAFE"
-        ? ("NO_RED_FLAGS" as AgentVerdict)
-        : (parsed.verdict as AgentVerdict);
+    const normalizeModelVerdict = (raw: unknown): AgentVerdict | null => {
+      if (typeof raw !== "string" || !raw.trim()) return null;
+      const v = raw.trim().toUpperCase();
+      if (v === "SCAM_DETECTED" || /\b(?:SCAM|PHISH|FRAUD|MALICIOUS|DANGER)\b/.test(v)) {
+        return "SCAM_DETECTED";
+      }
+      if (v === "ACTIVE_HIJACK" || /\b(?:HIJACK|TAKEOVER|COMPROMISED)\b/.test(v)) {
+        return "ACTIVE_HIJACK";
+      }
+      if (v === "SUSPICIOUS" || /\b(?:SUSPICIOUS|CAUTION|WARNING|UNVERIFIED|DOUBTFUL)\b/.test(v)) {
+        return "SUSPICIOUS";
+      }
+      if (v === "NO_RED_FLAGS" || v === "SAFE" || /\b(?:LEGITIMATE|BENIGN|CLEAN|NO_RED_FLAG)\b/.test(v)) {
+        return "NO_RED_FLAGS";
+      }
+      if (v === "GUIDANCE" || /\b(?:GUIDANCE|GUIDE|INFO)\b/.test(v)) {
+        return "GUIDANCE";
+      }
+      return null;
+    };
+
+    const normalizeModelMode = (raw: unknown): AgentMode | null => {
+      if (typeof raw !== "string" || !raw.trim()) return null;
+      const m = raw.trim().toUpperCase();
+      if (m === "ACCOUNT_HIJACK_RESCUE" || /\b(?:HIJACK|TAKEOVER|RESCUE)\b/.test(m)) {
+        return "ACCOUNT_HIJACK_RESCUE";
+      }
+      if (m === "ACCOUNT_HARDENING" || /\b(?:HARDEN|SECURE|GUIDE)\b/.test(m)) {
+        return "ACCOUNT_HARDENING";
+      }
+      if (m === "PHISHING_TRIAGE") {
+        return "PHISHING_TRIAGE";
+      }
+      return null;
+    };
+
+    const normalizeModelActionCards = (raw: unknown, fallbackCards: ActionCard[]): ActionCard[] => {
+      if (!Array.isArray(raw) || raw.length === 0) return [...fallbackCards];
+      const validTypes = new Set(["DIAL_USSD", "COPY_BROADCAST", "CHECKLIST_STEP", "NEXT_QUESTION"]);
+      const cleaned: ActionCard[] = [];
+      for (const item of raw.slice(0, 5)) {
+        if (!item || typeof item !== "object") continue;
+        const rec = item as Record<string, unknown>;
+        const rawType = typeof rec.type === "string" ? rec.type.trim().toUpperCase() : "CHECKLIST_STEP";
+        const type = (validTypes.has(rawType) ? rawType : "CHECKLIST_STEP") as ActionCard["type"];
+        const label = typeof rec.label === "string" ? rec.label.trim() : "";
+        const payload = typeof rec.payload === "string" ? rec.payload.trim() : label;
+        if (label && payload) {
+          cleaned.push({ type, label, payload });
+        }
+      }
+      return cleaned.length > 0 ? cleaned : [...fallbackCards];
+    };
+
+    const normalizedParsedVerdict = normalizeModelVerdict(parsed.verdict);
 
     let finalVerdict: AgentVerdict =
       baseline.verdict === "SCAM_DETECTED" || baseline.verdict === "ACTIVE_HIJACK"
@@ -3228,7 +3279,7 @@ async function runKoboGuardAgentUnscreened(params: {
     const finalMode: AgentMode =
       baseline.mode === "ACCOUNT_HIJACK_RESCUE"
         ? "ACCOUNT_HIJACK_RESCUE"
-        : ((parsed.mode as AgentMode) || baseline.mode);
+        : normalizeModelMode(parsed.mode) || baseline.mode;
 
     const mergedLocalized: Record<KoboLanguage, LocalizedView> = {
       English: sanitizeLocalizedView(baseline.localized.English, piiRedaction.placeholderMap),
@@ -3236,9 +3287,10 @@ async function runKoboGuardAgentUnscreened(params: {
     };
 
     if (typeof parsed.headline === "string" && parsed.headline) {
-      const cards: ActionCard[] = Array.isArray(parsed.action_cards)
-        ? [...(parsed.action_cards as ActionCard[])]
-        : [...baseline.localized[lang].action_cards];
+      const cards: ActionCard[] = normalizeModelActionCards(
+        parsed.action_cards,
+        baseline.localized[lang].action_cards
+      );
       if (
         (finalMode === "ACCOUNT_HIJACK_RESCUE" ||
           verifiedIocs.ussd_forwarding_targets.length > 0) &&
@@ -3291,7 +3343,14 @@ async function runKoboGuardAgentUnscreened(params: {
     ]);
     const mergedQueries = Array.from(new Set([...extraQueries, ...liveIntel.searchQueries]));
 
-    const rawConf = Number(parsed.confidence_score) || baseline.confidenceScore;
+    const rawConfNum = Number(parsed.confidence_score);
+    const scaledConf =
+      Number.isFinite(rawConfNum) && rawConfNum > 0
+        ? rawConfNum <= 1
+          ? Math.round(rawConfNum * 100)
+          : Math.round(rawConfNum)
+        : baseline.confidenceScore;
+    const rawConf = scaledConf || baseline.confidenceScore;
     const calibratedConf =
       finalVerdict === "NO_RED_FLAGS"
         ? Math.min(85, Math.max(68, rawConf))
@@ -3513,9 +3572,9 @@ async function runKoboGuardAgentUnscreened(params: {
   const CLOUD_WATERFALL_BUDGET_MS = usingFreeOpenRouterRouter
     ? 13_500
     : hasBinaryMediaAttachment
-    ? 9_500
-    : 4_800;
-  const PER_MODEL_ATTEMPT_TIMEOUT_MS = hasBinaryMediaAttachment ? 4_600 : 2_800;
+    ? 11_500
+    : 9_500;
+  const PER_MODEL_ATTEMPT_TIMEOUT_MS = hasBinaryMediaAttachment ? 5_400 : 4_200;
   const remainingRequestMs = () =>
     Math.max(0, CLOUD_WATERFALL_BUDGET_MS - (Date.now() - cloudWaterfallStartMs));
 
@@ -3605,7 +3664,31 @@ async function runKoboGuardAgentUnscreened(params: {
 
           const innerBudget = Math.min(PER_MODEL_ATTEMPT_TIMEOUT_MS, remainingRequestMs());
           if (innerBudget < 1_200) break;
+          const genParts = contentBlocks.map((b) => {
+            if (b.type === "image" || b.type === "audio") {
+              return { inlineData: { data: String(b.data ?? ""), mimeType: String(b.mime_type ?? "image/jpeg") } };
+            }
+            return { text: String(b.text ?? "") };
+          });
           try {
+            const genResp = await withTimeout(
+              v1Client.models.generateContent({
+                model: candidateModel,
+                contents: [{ role: "user", parts: genParts }],
+                config: {
+                  systemInstruction: KOBOGUARD_SYSTEM_PROMPT,
+                  temperature: 0.1,
+                  responseMimeType: "application/json",
+                  responseSchema: GEMINI_RESPONSE_SCHEMA as never,
+                },
+              }),
+              innerBudget,
+              `${candidateModel}:generateContent`
+            );
+            interaction = { output_text: genResp.text ?? "" } as never;
+          } catch {
+            const fallbackInterBudget = Math.min(PER_MODEL_ATTEMPT_TIMEOUT_MS, remainingRequestMs());
+            if (fallbackInterBudget < 1_200) throw new Error("Gemini budget exhausted");
             interaction = await withTimeout(
               v1Client.interactions.create({
                 model: candidateModel,
@@ -3619,33 +3702,9 @@ async function runKoboGuardAgentUnscreened(params: {
                   schema: GEMINI_RESPONSE_SCHEMA,
                 } as never,
               }),
-              innerBudget,
+              fallbackInterBudget,
               candidateModel
             );
-          } catch {
-            const fallbackGenBudget = Math.min(PER_MODEL_ATTEMPT_TIMEOUT_MS, remainingRequestMs());
-            if (fallbackGenBudget < 1_100) throw new Error("Gemini budget exhausted");
-            const genParts = contentBlocks.map((b) => {
-              if (b.type === "image" || b.type === "audio") {
-                return { inlineData: { data: String(b.data ?? ""), mimeType: String(b.mime_type ?? "image/jpeg") } };
-              }
-              return { text: String(b.text ?? "") };
-            });
-            const genResp = await withTimeout(
-              v1Client.models.generateContent({
-                model: candidateModel,
-                contents: [{ role: "user", parts: genParts }],
-                config: {
-                  systemInstruction: KOBOGUARD_SYSTEM_PROMPT,
-                  temperature: 0.1,
-                  responseMimeType: "application/json",
-                  responseSchema: GEMINI_RESPONSE_SCHEMA as never,
-                },
-              }),
-              fallbackGenBudget,
-              `${candidateModel}:generateContent`
-            );
-            interaction = { output_text: genResp.text ?? "" } as never;
           }
           usedModel = candidateModel;
           geminiBreaker.recordSuccess();
@@ -3728,14 +3787,14 @@ Respond ONLY with a valid raw JSON object (no markdown fences) containing:
     const isFreeSlug =
       activeOrSlug === DEFAULT_OPENROUTER_MODEL || activeOrSlug.endsWith(":free");
     // Reserve >= 2,800ms of CLOUD_WATERFALL_BUDGET_MS so Groq LPU / Gemini always catch free-queue congestion spikes
-    const maxFreeBudget = Math.max(2_500, remainingRequestMs() - 2_800);
+    const maxFreeBudget = Math.max(2_200, remainingRequestMs() - 3_200);
     const targetOrCap = isFreeSlug
-      ? Math.min(8_500, maxFreeBudget)
+      ? Math.min(5_200, maxFreeBudget)
       : hasBinaryMediaAttachment
-      ? 4_200
+      ? 4_600
       : elapsedBeforeOr < 1_200
-      ? 2_600
-      : 2_200;
+      ? 3_200
+      : 2_600;
     const orBudget = Math.min(targetOrCap, remainingRequestMs());
     const requestedOrSlug = activeOrSlug;
     const orImages = (sendRawMediaToCloud ? normalizedMedia : [])
@@ -3793,10 +3852,10 @@ Respond ONLY with a valid raw JSON object (no markdown fences) containing:
     const groqStart = Date.now();
     const elapsedBeforeGroq = groqStart - cloudWaterfallStartMs;
     const targetGroqCap = hasBinaryMediaAttachment || usingFreeOpenRouterRouter
-      ? 3_600
-      : elapsedBeforeGroq < 1_500
-      ? 2_400
-      : 1_550;
+      ? 4_600
+      : elapsedBeforeGroq < 2_500
+      ? 4_200
+      : 3_400;
     const groqBudget = Math.min(targetGroqCap, remainingRequestMs());
     try {
       const groqRes = await callGroqChatCompletion({
@@ -3833,35 +3892,37 @@ Respond ONLY with a valid raw JSON object (no markdown fences) containing:
     return null;
   };
 
-  // Modality- & Capacity-Aware 3-Tier Cloud AI Waterfall:
-  // - Raw untranscribed binary audio (`audioAttachment && !hasGroqKey`) or explicit `preferredProvider === "gemini"`:
-  //     Gemini (`@google/genai`) -> OpenRouter (`openrouter/free`) -> Groq LPU
-  // - Default Cloud AI (`openrouter/free` via https://openrouter.ai/openrouter/free, supporting text & vision):
-  //     OpenRouter (`openrouter/free`, `data_collection: "deny"`) -> Groq LPU -> Gemini
-  const requiresNativeAudioGeminiFirst =
-    Boolean(audioAttachment && !hasGroqKey && sendRawMediaToCloud) || preferredProvider === "gemini";
-  const preferOpenRouterFirst =
-    preferredProvider === "openrouter" || (preferredProvider === "auto" && hasOpenRouterKey);
+  // Modality- & Latency-Aware 3-Tier Cloud AI Waterfall:
+  // - Funded/pinned OpenRouter slug (`openai/gpt-4o-mini`, etc.) or explicit caller override:
+  //     OpenRouter -> Gemini -> Groq
+  // - Fast low-latency default (when OpenRouter is set to the shared `openrouter/free` queue):
+  //     Gemini (`models.generateContent`, ~2s, strict JSON schema) -> Groq LPU (`gpt-oss-120b`, ~2.5s) -> OpenRouter (`openrouter/free` backup)
+  const isUnpinnedFreeOpenRouter =
+    activeOrSlug === DEFAULT_OPENROUTER_MODEL || activeOrSlug.endsWith(":free");
+  const preferFundedOpenRouterFirst =
+    params.preferredProvider === "openrouter" ||
+    (preferredProvider === "openrouter" && !isUnpinnedFreeOpenRouter);
+  const preferGroqFirst = preferredProvider === "groq" || (!hasGeminiKey && hasGroqKey);
 
-  if (requiresNativeAudioGeminiFirst) {
-    const m1 = await tryGeminiTier();
-    if (m1) return m1;
-    const o2 = await tryOpenRouterTier();
-    if (o2) return o2;
-    const g3 = await tryGroqTier();
-    if (g3) return g3;
-  } else if (preferOpenRouterFirst) {
+  if (preferFundedOpenRouterFirst) {
     const o1 = await tryOpenRouterTier();
     if (o1) return o1;
-    const g2 = await tryGroqTier();
-    if (g2) return g2;
-    const m3 = await tryGeminiTier();
-    if (m3) return m3;
-  } else {
+    const m2 = await tryGeminiTier();
+    if (m2) return m2;
+    const g3 = await tryGroqTier();
+    if (g3) return g3;
+  } else if (preferGroqFirst) {
     const g1 = await tryGroqTier();
     if (g1) return g1;
     const m2 = await tryGeminiTier();
     if (m2) return m2;
+    const o3 = await tryOpenRouterTier();
+    if (o3) return o3;
+  } else {
+    const m1 = await tryGeminiTier();
+    if (m1) return m1;
+    const g2 = await tryGroqTier();
+    if (g2) return g2;
     const o3 = await tryOpenRouterTier();
     if (o3) return o3;
   }

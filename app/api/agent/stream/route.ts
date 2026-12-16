@@ -56,12 +56,15 @@ export async function POST(req: NextRequest) {
       }
     );
   }
-  const sharedRate = await checkUpstashWindowRateLimit({
-    scope: "api-agent",
-    actorKey: actor,
-    maxRequests: 35,
-    windowSeconds: 60,
-  });
+  const [sharedRate, read] = await Promise.all([
+    checkUpstashWindowRateLimit({
+      scope: "api-agent",
+      actorKey: actor,
+      maxRequests: 35,
+      windowSeconds: 60,
+    }),
+    readJsonBodyCapped(req),
+  ]);
   const rate = sharedRate ?? apiRateLimiter.allow(actor, 1);
   if (!rate.allowed) {
     return new Response(
@@ -76,7 +79,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const read = await readJsonBodyCapped(req);
   if (!read.ok) {
     return new Response(JSON.stringify({ error: read.error }), {
       status: read.status,

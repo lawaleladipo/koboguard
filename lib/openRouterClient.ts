@@ -263,7 +263,7 @@ export async function callGroqChatCompletion(params: {
         body: JSON.stringify({
           model,
           temperature: 0.1,
-          max_tokens: 650,
+          max_tokens: model.includes("gpt-oss") ? 1100 : 650,
           ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
           messages: [
             { role: "system", content: params.systemPrompt },

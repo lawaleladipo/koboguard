@@ -289,4 +289,80 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
     expect(pageTsx).toContain("Someone may have linked my WhatsApp or is reading my messages");
   });
+
+  it("normalises free-form model verdicts, 0..1 float confidences, and malformed action cards while pre-warming Turnstile and pinning dub1", async () => {
+    const vercelJson = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "vercel.json"), "utf-8")
+    ) as { regions?: string[] };
+    expect(vercelJson.regions).toEqual(["dub1"]);
+
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    expect(pageTsx).toContain("prewarmTurnstileIfNeeded");
+    expect(pageTsx).toContain("hasFreshHumanPassHint");
+    expect(pageTsx).toContain("openInstantGuideResult");
+
+    vi.resetModules();
+    const prevGem = process.env.GEMINI_API_KEY;
+    const prevGq = process.env.GROQ_API_KEY;
+    const prevOr = process.env.OPENROUTER_API_KEY;
+    const prevEnforce = process.env.KOBOGUARD_ENFORCE_LAUNCH_GATES;
+    try {
+      process.env.GEMINI_API_KEY = "";
+      process.env.GROQ_API_KEY = "gsk_test_norm";
+      process.env.OPENROUTER_API_KEY = "";
+      process.env.KOBOGUARD_ENFORCE_LAUNCH_GATES = "false";
+
+      vi.doMock("@/lib/openRouterClient", async (orig) => ({
+        ...(await orig<typeof import("@/lib/openRouterClient")>()),
+        callGroqChatCompletion: vi.fn(async () => ({
+          model: "openai/gpt-oss-120b",
+          latencyMs: 420,
+          outputText: JSON.stringify({
+            refuse_offensive_request: false,
+            mode: "phishing",
+            verdict: "scam",
+            confidence_score: 0.94,
+            tactic_tag: "Fake Grant Fee",
+            headline: "Fake grant message asking for a processing fee",
+            plain_language_bullets: [
+              "Genuine grants never ask for an upfront unlock fee.",
+              "Do not send money to the account in the message.",
+            ],
+            what_to_do_next: "Ignore the message and confirm inside your official bank app.",
+            tts_spoken_summary: "Fake grant fee scam detected. Do not pay any processing fee.",
+            action_cards: [
+              { type: "UNKNOWN_TYPE", label: "Step 1: Do not pay any fee" },
+              null,
+            ],
+            follow_up_question: "Did you already send any money?",
+            extracted_iocs: { urls: [], phone_numbers: [], ussd_forwarding_targets: [], bank_accounts: [], apk_or_handles: [] },
+          }),
+        })),
+      }));
+
+      const { runKoboGuardAgent: runMocked } = await import("@/lib/koboGuardCore");
+      const out = await runMocked({
+        message: "Congratulations! Pay N5,000 processing fee today to unlock your N250,000 empowerment grant.",
+        targetLanguage: "English",
+        localOnlyPrivacyMode: false,
+      });
+      expect(out.verdict).toBe("SCAM_DETECTED");
+      expect(out.confidence_score).toBe(94);
+      expect(out.cloud_ai_fallback_used).toBeUndefined();
+      expect(out.action_cards[0]).toMatchObject({
+        type: "CHECKLIST_STEP",
+        label: "Step 1: Do not pay any fee",
+      });
+    } finally {
+      vi.doUnmock("@/lib/openRouterClient");
+      if (prevGem !== undefined) process.env.GEMINI_API_KEY = prevGem;
+      else delete process.env.GEMINI_API_KEY;
+      if (prevGq !== undefined) process.env.GROQ_API_KEY = prevGq;
+      else delete process.env.GROQ_API_KEY;
+      if (prevOr !== undefined) process.env.OPENROUTER_API_KEY = prevOr;
+      else delete process.env.OPENROUTER_API_KEY;
+      if (prevEnforce !== undefined) process.env.KOBOGUARD_ENFORCE_LAUNCH_GATES = prevEnforce;
+      else delete process.env.KOBOGUARD_ENFORCE_LAUNCH_GATES;
+    }
+  });
 });

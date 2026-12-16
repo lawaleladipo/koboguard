@@ -31,12 +31,15 @@ import { apiRateLimiter, shardRing } from "@/lib/systemDesign";
 export async function POST(req: NextRequest) {
   const reqStartMs = Date.now();
   const actor = getClientRateLimitKey(req);
-  const sharedRate = await checkUpstashWindowRateLimit({
-    scope: "api-agent",
-    actorKey: actor,
-    maxRequests: 35,
-    windowSeconds: 60,
-  });
+  const [sharedRate, read] = await Promise.all([
+    checkUpstashWindowRateLimit({
+      scope: "api-agent",
+      actorKey: actor,
+      maxRequests: 35,
+      windowSeconds: 60,
+    }),
+    readJsonBodyCapped(req),
+  ]);
   const rate = sharedRate ?? apiRateLimiter.allow(actor, 1);
   if (!rate.allowed) {
     return NextResponse.json(
@@ -62,7 +65,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const read = await readJsonBodyCapped(req);
   if (!read.ok) return NextResponse.json({ error: read.error }, { status: read.status });
 
   const human = await verifyHumanOrChallenge({

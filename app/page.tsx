@@ -61,9 +61,52 @@ import {
 
 type Language = "English" | "Pidgin";
 
-// Cloudflare Turnstile bot check (lib/humanCheck.ts). Only used when the server asks for it
-// (403 `human_check_required`); one pass then covers ~30 minutes of scans.
+// Cloudflare Turnstile bot check (lib/humanCheck.ts). Preloaded on user interaction and
+// solved before the first upload on non-localhost origins so screenshots never upload twice.
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+const HUMAN_PASS_UNTIL_STORAGE_KEY = "koboguard_hp_until_v1";
+const HUMAN_PASS_HINT_TTL_MS = 27 * 60 * 1000;
+
+function isLocalDevHost(): boolean {
+  if (typeof window === "undefined") return false;
+  const h = window.location.hostname;
+  return h === "localhost" || h === "127.0.0.1" || h === "::1";
+}
+
+function hasFreshHumanPassHint(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = sessionStorage.getItem(HUMAN_PASS_UNTIL_STORAGE_KEY);
+    const until = raw ? Number(raw) : 0;
+    return Number.isFinite(until) && until > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function markHumanPassFresh(): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(HUMAN_PASS_UNTIL_STORAGE_KEY, String(Date.now() + HUMAN_PASS_HINT_TTL_MS));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearHumanPassHint(): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(HUMAN_PASS_UNTIL_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function prewarmTurnstileIfNeeded(): void {
+  if (typeof window === "undefined") return;
+  if (!TURNSTILE_SITE_KEY || isLocalDevHost() || hasFreshHumanPassHint()) return;
+  void loadTurnstile().catch(() => null);
+}
 
 interface TurnstileApi {
   render: (
@@ -773,6 +816,122 @@ function buildOfflineLinkedDevicesResponse(): AgentResponse {
   };
 }
 
+function buildOfflineNoLinkedDevicesFollowUpResponse(): AgentResponse {
+  const mkView = (lang: Language): LocalizedView => {
+    if (lang === "Pidgin") {
+      return {
+        headline: "Other ways person fit read chat if Linked Devices empty",
+        tactic_tag: "Linked Devices Check",
+        plain_language_bullets: [
+          "If Linked Devices empty patapata, nobody dey use WhatsApp Web or second phone read your chat right now.",
+          "Check dis four places below just in case person wey know your phone PIN use backup or strange app.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 reach Step 4 below block shared backup, notification app, and cloud login.",
+        tts_spoken_summary:
+          "If Linked Devices empty, no second WhatsApp phone or browser connect. Check your WhatsApp chat backup email, check notification access or iPhone Safety Check, comot strange apps, and change your phone PIN.",
+        action_cards: [
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 1: Check your WhatsApp Chat Backup email",
+            payload:
+              "Inside WhatsApp, go Settings, Chats, then Chat backup. Confirm say the Google Account or iCloud na your own alone, and turn on End-to-end encrypted backup.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Check Notification Access or iPhone Safety Check",
+            payload:
+              "For Android, open Phone Settings, search 'Notification access', and off any strange app. For iPhone, go Settings, Privacy & Security, Safety Check, and tap Emergency Reset.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Comot strange apps and unknown Google or Apple devices",
+            payload:
+              "Open Phone Settings, then Apps, uninstall any app wey you no sabi. Check your Google Account or Apple ID device list sign out any phone or laptop wey no be yours.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Change your phone screen PIN and email password",
+            payload:
+              "Change your phone unlock PIN to new number wey nobody sabi, change your email password, and put fingerprint or Face ID App lock for WhatsApp.",
+          },
+        ],
+        follow_up_question: "Which app you wan check next?",
+      };
+    }
+
+    return {
+      headline: "Other ways someone could read messages if Linked Devices is empty",
+      tactic_tag: "Linked Devices Check",
+      plain_language_bullets: [
+        "If Linked Devices is completely empty, nobody is reading live through WhatsApp Web or a companion phone right now.",
+        "Check the four places below in case someone who knew your phone PIN used backups, notifications, or a shared cloud account.",
+      ],
+      what_to_do_next:
+        "Work through Step 1 to Step 4 below to cut off shared backups, notification apps, and cloud access.",
+      tts_spoken_summary:
+        "If Linked Devices is empty, no second WhatsApp browser or phone is connected. Next, check your WhatsApp chat backup email, check Android notification access or iPhone Safety Check, remove unknown apps, and change your phone and email passcodes.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Check your WhatsApp Chat Backup email account",
+          payload:
+            "In WhatsApp, open Settings, tap Chats, then tap Chat backup. Make sure the Google Account (Android) or iCloud account (iPhone) belongs to you alone, and turn on End-to-end encrypted backup.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 2: Check Notification Access or iPhone Safety Check",
+          payload:
+            "On Android, open Phone Settings, search 'Notification access', and turn off any app you do not recognise. On iPhone (iOS 16+), open Settings, Privacy & Security, Safety Check, and tap Emergency Reset to stop sharing.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 3: Check installed apps and Google or Apple devices",
+          payload:
+            "Open Phone Settings, then Apps, and uninstall any unfamiliar screen-recorder, parental-control, or backup app. Check your Google Account (myaccount.google.com, Security, Your devices) or Apple ID device list and sign out unknown devices.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 4: Change your phone unlock PIN and email password",
+          payload:
+            "Pick a new phone screen lock PIN that nobody else knows, change your email password, and turn on WhatsApp App lock with fingerprint or Face ID.",
+        },
+      ],
+      follow_up_question: "Which app would you like to secure next?",
+    };
+  };
+
+  const en = mkView("English");
+  return {
+    case_id: `offline-nolinked-${Date.now().toString(36)}`,
+    mode: "ACCOUNT_HARDENING",
+    verdict: "GUIDANCE",
+    confidence_score: 98,
+    local_only_mode: true,
+    tactic_tag: en.tactic_tag,
+    impersonated_brand: null,
+    headline: en.headline,
+    plain_language_bullets: en.plain_language_bullets,
+    what_to_do_next: en.what_to_do_next,
+    tts_spoken_summary: en.tts_spoken_summary,
+    action_cards: en.action_cards,
+    follow_up_question: en.follow_up_question,
+    extracted_iocs: {
+      urls: [],
+      phone_numbers: [],
+      ussd_forwarding_targets: [],
+      bank_accounts: [],
+      apk_or_handles: [],
+    },
+    localized: {
+      English: en,
+      Pidgin: mkView("Pidgin"),
+    },
+    evidence_basis: ["On-device guide for secondary phone, backup, and notification access checks."],
+    engine_source: "On-Device Guide",
+  };
+}
+
 /**
  * On-Device Offline Basic Verdict Fallback (`buildClientOfflineBasicVerdict`):
  * Runs right in the browser whenever `fetch` fails (`Failed to fetch` when mobile data drops or
@@ -1196,6 +1355,7 @@ export default function KoboGuardPage() {
     const list = Array.from(incomingFiles);
     if (list.length === 0) return;
 
+    prewarmTurnstileIfNeeded();
     setError(null);
     list.forEach((file, idx) => {
       const isShrinkableImage = (file.type || "").toLowerCase().startsWith("image/");
@@ -1299,6 +1459,7 @@ export default function KoboGuardPage() {
     if (!pending || decision === "cancel") return;
 
     setCloudConsentGranted(true);
+    prewarmTurnstileIfNeeded();
     try {
       localStorage.setItem(CLOUD_CONSENT_STORAGE_KEY, `granted:${PRIVACY_NOTICE_VERSION}`);
     } catch {
@@ -1385,76 +1546,37 @@ export default function KoboGuardPage() {
     }
   };
 
-  const openEmergencyHijackRescue = async () => {
+  const openInstantGuideResult = (built: AgentResponse) => {
     stopAudio();
     setError(null);
+    setEmptyPromptNotice(null);
     setCheckedSteps({});
     setCheckedAccountSteps({});
     setExpandedLinks({});
     setFeedbackSent(null);
     setFeedbackError(null);
+    setReputationReported(false);
+    setReportedIndicatorNotes({});
+    setShowShareConfirmBox(false);
+    setShowMistakeNoteBox(false);
+    setMistakeNote("");
+    setShowFreeTextReply(false);
+    setPreliminaryVerdict(null);
     setWasDowngradedFromPreliminary(false);
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setResult(buildOfflineHijackResponse());
-      return;
-    }
-    try {
-      await runAnalysis(
-        "My account may have been taken over on WhatsApp or Telegram. Show me the recovery steps right now.",
-        language,
-        "hijack_fallback"
-      );
-    } catch {
-      setResult(buildOfflineHijackResponse());
-    }
+    setResult(built);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const openCalmSecurityGuide = async () => {
-    stopAudio();
-    setError(null);
-    setCheckedSteps({});
-    setCheckedAccountSteps({});
-    setExpandedLinks({});
-    setFeedbackSent(null);
-    setFeedbackError(null);
-    setWasDowngradedFromPreliminary(false);
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setResult(buildOfflineSecureAccountResponse());
-      return;
-    }
-    try {
-      await runAnalysis(
-        "I want to secure my account and protect my WhatsApp, Telegram, and SIM card.",
-        language,
-        "secure_fallback"
-      );
-    } catch {
-      setResult(buildOfflineSecureAccountResponse());
-    }
+  const openEmergencyHijackRescue = () => {
+    openInstantGuideResult(buildOfflineHijackResponse());
   };
 
-  const openLinkedDevicesGuide = async () => {
-    stopAudio();
-    setError(null);
-    setCheckedSteps({});
-    setCheckedAccountSteps({});
-    setExpandedLinks({});
-    setFeedbackSent(null);
-    setFeedbackError(null);
-    setWasDowngradedFromPreliminary(false);
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setResult(buildOfflineLinkedDevicesResponse());
-      return;
-    }
-    try {
-      await runAnalysis(
-        "Someone may have linked my WhatsApp and is checking my messages. Show me how to check Linked Devices and unlink it.",
-        language,
-        "linked_devices_fallback"
-      );
-    } catch {
-      setResult(buildOfflineLinkedDevicesResponse());
-    }
+  const openCalmSecurityGuide = () => {
+    openInstantGuideResult(buildOfflineSecureAccountResponse());
+  };
+
+  const openLinkedDevicesGuide = () => {
+    openInstantGuideResult(buildOfflineLinkedDevicesResponse());
   };
 
   const runAnalysis = async (
@@ -1463,6 +1585,29 @@ export default function KoboGuardPage() {
     offlineFallbackKind?: "hijack_fallback" | "secure_fallback" | "linked_devices_fallback"
   ) => {
     const query = (overridePrompt ?? inputText).trim();
+    if (
+      mediaFiles.length === 0 &&
+      /\bno\s+extra\s+device\s+was\s+listed\s+under\s+linked\s+devices\b/i.test(query)
+    ) {
+      openInstantGuideResult(buildOfflineNoLinkedDevicesFollowUpResponse());
+      return;
+    }
+    if (
+      mediaFiles.length === 0 &&
+      /^I want to secure my account and protect my WhatsApp, Telegram, and SIM card\.?$/i.test(query)
+    ) {
+      openInstantGuideResult(buildOfflineSecureAccountResponse());
+      return;
+    }
+    if (
+      mediaFiles.length === 0 &&
+      /^My account may have been taken over on WhatsApp or Telegram\.\s*Show me the recovery steps right now\.?$/i.test(
+        query
+      )
+    ) {
+      openInstantGuideResult(buildOfflineHijackResponse());
+      return;
+    }
     if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
       setResult(null);
       setError(null);
@@ -1559,10 +1704,20 @@ export default function KoboGuardPage() {
       "Idempotency-Key": `kobo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     };
 
-    // POSTs a scan; if the server asks for the bot check, runs Turnstile once and retries.
+    // POSTs a scan; pre-solves Turnstile before uploading when no fresh pass cookie exists so
+    // screenshots never upload twice, and falls back to a 403 retry if the pass expired or IP changed.
+    let preSolvedTurnstile = false;
     const postScan = async (url: string): Promise<Response> => {
+      if (!preSolvedTurnstile && TURNSTILE_SITE_KEY && !isLocalDevHost() && !hasFreshHumanPassHint()) {
+        preSolvedTurnstile = true;
+        setLoadingStage(progressMessage("human_check", chosenLang));
+        const token = await getTurnstileToken(turnstileContainerRef.current, TURNSTILE_SITE_KEY);
+        payloadBody = JSON.stringify({ ...payloadObj, turnstileToken: token });
+        setLoadingStage(progressMessage("accepted", chosenLang));
+      }
       let res = await fetch(url, { method: "POST", headers, body: payloadBody });
       if (res.status === 403) {
+        clearHumanPassHint();
         const j = (await res.clone().json().catch(() => null)) as {
           human_check_required?: boolean;
           turnstile_site_key?: string;
@@ -1575,6 +1730,9 @@ export default function KoboGuardPage() {
           setLoadingStage(progressMessage("accepted", chosenLang));
           res = await fetch(url, { method: "POST", headers, body: payloadBody });
         }
+      }
+      if (res.ok) {
+        markHumanPassFresh();
       }
       return res;
     };
@@ -2546,6 +2704,7 @@ export default function KoboGuardPage() {
                 ref={textareaRef}
                 rows={4}
                 value={inputText}
+                onFocus={() => prewarmTurnstileIfNeeded()}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder={
                   language === "Pidgin"

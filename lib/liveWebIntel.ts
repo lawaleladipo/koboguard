@@ -839,6 +839,7 @@ export async function gatherLiveInternetIntel(params: {
   }
 
   const domainsToInspect = Array.from(domainTargets.entries()).slice(0, 5);
+  const shouldCheckOpenPhish = domainsToInspect.length > 0 || unrolledResults.length > 0;
   const [domainIntels, openPhish] = await Promise.all([
     Promise.all(
       domainsToInspect.map(([host, ctx]) =>
@@ -864,7 +865,9 @@ export async function gatherLiveInternetIntel(params: {
         } satisfies DomainLiveIntel))
       )
     ),
-    getLiveOpenPhishSet(900),
+    shouldCheckOpenPhish
+      ? getLiveOpenPhishSet(900)
+      : Promise.resolve({ urls: new Set<string>(), hosts: new Set<string>(), rawList: [] as string[] }),
   ]);
   const linkXrays: LinkXrayResult[] = unrolledResults.map((ur) => {
     let finalDomain = "";

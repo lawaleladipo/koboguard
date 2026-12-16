@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:70ddab6ad754",
-  "fullTreeSha256": "70ddab6ad7544c94b918295d5893b0cec571c74e3730f7ffe58a4d0a9eae978a",
-  "generatedAtUtc": "2026-12-12T00:39:27.150Z",
-  "fileCount": 134,
+  "digest": "tree-sha256:c5d75b9987f8",
+  "fullTreeSha256": "c5d75b9987f8e3b9d2a7e9bf349ac951dac6709aeaf74802414c93661dbacaaf",
+  "generatedAtUtc": "2026-12-16T21:32:31.182Z",
+  "fileCount": 135,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -61,8 +61,8 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "ec06eeb677bb6d4395574179054d0ec5f983ab0cc8d28db77ab052dc7b7126b4",
-      "bytes": 13768
+      "sha256": "4a8baafe6ba6ed449a1826ee834922ee2f1d60c453f9027dfb7041ef1389a8f0",
+      "bytes": 17292
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -91,13 +91,13 @@
     },
     {
       "path": "app/api/agent/route.ts",
-      "sha256": "f037fd7d372950f478ace23108f5273a66f73eea9596340a1af801c43241b659",
-      "bytes": 5897
+      "sha256": "db9cdcf6b32e5bb676c33d95c4608df969901b0c9ee938d7e0c78bd06136bfa5",
+      "bytes": 5922
     },
     {
       "path": "app/api/agent/stream/route.ts",
-      "sha256": "c1b372d5009bec60714ba4a614fd4c8485c85b7a4ef0ac6318c3bdfe4b19aa42",
-      "bytes": 9112
+      "sha256": "bec7010529d174b62d8915d53cc48d506436a049d570a7f278692a276dce2bfc",
+      "bytes": 9137
     },
     {
       "path": "app/api/cti/auth/route.ts",
@@ -216,8 +216,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "066c92d49af101eb4cead5f2330db266a80c4c36ffeacd71ccee8a6b01d12485",
-      "bytes": 171806
+      "sha256": "00230e55a296a5dda9ed42c9371286a79185104dcbbf1fb4e9a26c1dc5bd2589",
+      "bytes": 179249
     },
     {
       "path": "app/privacy/page.tsx",
@@ -411,8 +411,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "40cfdd213f39bd9b90b8dff88b6ed9c2bbc653b97d274f3a1fc8c22999cfe58a",
-      "bytes": 182119
+      "sha256": "10e1db9e619f26905495761e6408e40ec1060a08d5c2c57ad9727143fdd8b3b2",
+      "bytes": 184702
     },
     {
       "path": "lib/linkXray.ts",
@@ -421,8 +421,8 @@
     },
     {
       "path": "lib/liveWebIntel.ts",
-      "sha256": "46543f79e29786167b5ef5428bcae5ed755f0f4ef29f6b3a54336d606f49f52a",
-      "bytes": 36822
+      "sha256": "ed045f2f6d6995cea42ecd61671617a7ac7cceaef0f8f9265c8b4ef647f05c3a",
+      "bytes": 37045
     },
     {
       "path": "lib/ndpaPrivacy.ts",
@@ -441,8 +441,8 @@
     },
     {
       "path": "lib/openRouterClient.ts",
-      "sha256": "b42ddb48e7ac96277e7c54e68e381d81a7294a188824f8c856738d4b8ed1bcf5",
-      "bytes": 12441
+      "sha256": "1bad433cefcbbea96df33d985c3aaa2cbf54e9b04f8f726560c4d5d560038bf4",
+      "bytes": 12476
     },
     {
       "path": "lib/outputSafety.ts",
@@ -551,7 +551,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "a8aa5d31a4afb0f5f2d2c2589f2570758aeb6d4de7ee517d6b3d663ad01498e8",
+      "sha256": "8a8278e8583c52ed815d76064e7790ea5f6fd56f77ec4b473f273316bcf70baa",
       "bytes": 4788
     },
     {
@@ -688,6 +688,11 @@
       "path": "tsconfig.json",
       "sha256": "ffa9958fbac36455b22081929715801810dbc6d53107cdfbbfdbd5fd364cc246",
       "bytes": 720
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "0bdd8108f86f403d1fd7310415a0e98cea4090f5e059d3e1b616a2d06160f8d1",
+      "bytes": 80
     },
     {
       "path": "vitest.config.ts",
