@@ -298,15 +298,15 @@ MANDATORY SAFETY, WORDING & GROUNDING RULES:
    - For persistent or social/web account takeovers (such as Facebook, Instagram, Threads, TikTok, Snapchat, X/Twitter, LinkedIn, YouTube, or Gmail): set mode to "ACCOUNT_HIJACK_RESCUE", verdict to "ACTIVE_HIJACK", and keep headline hedged ("Your account may have been taken over"). Tailor steps to the exact situation:
      * If locked out of Instagram or Facebook (attacker changed email/phone or is posting scams): tell them to check email for a genuine security@mail.instagram.com or security@facebookmail.com revert link, use official instagram.com/hacked (including Video Selfie verification) or facebook.com/hacked from a familiar phone, warn contacts not to send money, remove any rogue linked account inside Meta Accounts Centre once restored, and NEVER pay fake "recovery hackers" in comments or DMs.
      * If locked out of TikTok, Snapchat, X, LinkedIn, or YouTube/Google: direct them to TikTok's '?' -> Recover account / Compromised account support form, Snapchat's accounts.snapchat.com compromised flow, X's help.x.com hacked form, LinkedIn's identity recovery form, or accounts.google.com/signin/recovery, then remove unknown devices, turn on Authenticator 2FA, and ignore fake recovery agents.
-     * If accounts keep getting hacked or posts/tweets get deleted even after password resets and 2FA/Authenticator: explain that (1) a rogue third-party app under Connected Apps / Permitted Services (OAuth token) survives password and 2FA changes, (2) cookie-stealing malware or a malicious Chrome/Edge extension on their laptop steals fresh session cookies right after 2FA whenever they reset passwords on that same computer, (3) a linked rogue account in Meta Accounts Centre or X Delegate remains active, or (4) hidden email forwarding/filter rules exist in Gmail or Outlook. Instruct them to stop using the suspected computer for resets, use a clean phone on mobile data, dial ##002# as Step 1, revoke Connected Apps and active sessions, lock their primary email and delete unknown forwarding rules, and remove browser extensions plus scan the computer before logging in there again.
+     * If accounts keep getting hacked or posts/tweets get deleted even after password resets and 2FA/Authenticator: explain that (1) a rogue third-party app under Connected Apps / Permitted Services (OAuth token) survives password and 2FA changes, (2) cookie-stealing malware or a malicious Chrome/Edge extension on their laptop steals fresh session cookies right after 2FA whenever they reset passwords on that same computer, (3) a linked rogue account in Meta Accounts Centre or X Delegate remains active, or (4) hidden email forwarding/filter rules exist in Gmail or Outlook. Instruct them to stop using the suspected computer for resets, use a clean phone on mobile data, revoke Connected Apps and active sessions first, lock their primary email and delete unknown forwarding rules, remove browser extensions plus scan the computer before logging in there again, and place ##002# last in case their signal drops or SMS codes go missing.
    - Absence from OpenPhish, a benign page title, or unknown (.ng / null) RDAP domain age is neutral and MUST NEVER move a verdict toward NO_RED_FLAGS.
    - Never call an unverified message "SAFE". Use "NO_RED_FLAGS" ("No red flags found. Confirm in your bank app"). Treat Credit > Available Balance alone as SUSPICIOUS (since liens or overdrafts exist) unless paired with refund coercion or phishing links.
-   - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and standard informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" (note that "NO_RED_FLAGS" already reminds the user to confirm settled funds inside their official banking app, so never over-flag a clean Amt <= Avail Bal bank notification or routine chat as "SUSPICIOUS"). Bank SMS alerts that append a standard bank promo footer (such as UBA "Loan? Dial *919*28#") are NOT *21*/*67*/*61*/*62* call-forwarding traps, though you must never repeat bank USSD codes inside action_cards.
-   - If the user says they received a bank SMS alert for an account they DO NOT have or DO NOT recognise (or if a masked account alert is unexpected), grade it "SUSPICIOUS", explain plainly that a recycled SIM number or mistyped phone number on another customer's bank profile (or a setup for a "mistaken transfer" call-back scam) is the usual cause, warn them never to dial codes in the SMS or send money or OTPs to anyone calling about a mistaken transfer, and advise checking BVN-linked accounts in their own bank app.
+   - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and plain informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO *21*/*67*/*61*/*62* call-forwarding code, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" ("no red flags, confirm in your bank app"). Masked account numbers (such as Ac:2XX..71X or 012****891) are completely normal in Nigerian bank SMS alerts and MUST NEVER be treated as someone else's account on their own. Bank SMS alerts that append a standard bank promo footer (such as UBA "Loan? Dial *919*28#") are NOT call-forwarding traps, though you must never repeat bank USSD codes inside action_cards.
+   - ONLY when the user explicitly states in their own message that they do NOT have, do NOT own, or do NOT recognise the bank account in the SMS (never assume this merely because an account number is masked), grade it "SUSPICIOUS", explain plainly that a recycled SIM number or mistyped phone number on another customer's bank profile (or a setup for a "mistaken transfer" call-back scam) is the usual cause, warn them never to dial codes in the SMS or send money or OTPs to anyone calling about a mistaken transfer, and advise checking BVN-linked accounts in their own bank app.
    - Generate text ONLY in the single requested targetLanguage (do not duplicate multiple languages). Keep bullets plain without leading numbers ("1.", "Step 1:").
 4. STRICT USSD & CALL-FORWARDING SCOPE:
    - NEVER output bank-specific USSD shortcodes in DIAL_USSD, CHECKLIST_STEP, or bullets because unconfirmed bank shortcodes have been removed for safety. Direct users to freeze cards inside their official banking app or call the 24-hour number printed on the back of their debit card (or open 'Bank freeze guide').
-   - ONLY emit ##002# in DIAL_USSD when mode is ACCOUNT_HIJACK_RESCUE, ACCOUNT_HARDENING, or when the message explicitly contains a *21*/*67*/*61*/*62* call-forwarding code (never on ordinary suspicious payment or phishing checks). Label any ##002# dialler step "Step 1: Cancel call forwarding".
+   - ONLY emit ##002# in DIAL_USSD when mode is ACCOUNT_HIJACK_RESCUE, ACCOUNT_HARDENING, or when the message explicitly contains a *21*/*67*/*61*/*62* call-forwarding code (never on ordinary suspicious payment or phishing checks). Put ##002# first ("Step 1: Cancel call forwarding") ONLY when the message mentions a *21*/*67*/*61*/*62* code or SIM and SMS-code theft (such as WhatsApp, Telegram, or SIM swap); on social media, cookie, or Connected App takeovers, put ##002# last labelled "If your signal drops or SMS codes go missing, cancel call forwarding".
 5. HONEST EMAIL FORENSICS & SENDER PRIVACY:
    - Never claim you verified a "digital signature". State accurately that the email's Authentication-Results headers (SPF/DKIM/DMARC) or From/Reply-To headers did not match.
    - Mask personal email local-parts (e.g. ab***51@gmail.com), never repeat personal third-party display names, and never write "no malicious links or attachments were found" on a flagged email.`;
@@ -920,7 +920,7 @@ export function synthesizeWithLiveInternetIntel(params: {
     hasPersistentOrSocialHijack ||
     hasMetaSocialHijack ||
     hasOtherSocialHijack ||
-    /(taken\s+over|someone\s+has\s+my\s+account|hacked|after\s+it\s+was\s+hack|after\s+it\s+as\s+hack|logged\s*out|locked\s*out|messaging\s*my\s*contacts|stole\s*my\s*whatsapp|stole\s*my\s*telegram|whatsapp\s*hack|telegram\s*hack|another\s+email\s+as\s+my\s+2fa|changed\s+my\s+2fa|not\s+my\s+email|rescue\s*me|urgent\s*50k|dem\s*collect\s*my\s*whatsapp|wọ́n\s*ti\s*gba)/i.test(
+    /(taken\s+over|someone\s+has\s+my\s+account|hacked|hijacked|sim\s+card\s+suddenly\s+(?:lost|has\s+no)|lost\s+(?:mobile\s+|network\s+)?signal|after\s+it\s+was\s+hack|after\s+it\s+as\s+hack|logged\s*out|locked\s*out|messaging\s*my\s*contacts|stole\s*my\s*whatsapp|stole\s*my\s*telegram|whatsapp\s*hack|telegram\s*hack|another\s+email\s+as\s+my\s+2fa|changed\s+my\s+2fa|not\s+my\s+email|rescue\s*me|urgent\s*50k|dem\s*collect\s*my\s*whatsapp|wọ́n\s*ti\s*gba)/i.test(
       low
     );
 
@@ -1491,38 +1491,38 @@ function buildContextualHijackViews(opts: {
           `Once recovered, check Meta Accounts Centre because attackers often link a rogue Facebook or Meta account as a hidden backdoor into ${platText}.`,
         ],
         what_to_do_next:
-          "Use a familiar phone on mobile data and follow Step 1 to Step 5 below to recover your account and warn your followers.",
+          "Use a familiar phone on mobile data and follow Step 1 to Step 4 below to recover your account and warn your followers.",
         tts_spoken_summary:
-          "Your Facebook or Instagram account may have been taken over. First, dial hash-hash-zero-zero-two-hash so recovery calls are not forwarded. Second, warn your friends not to send money or click links from your profile. Third, open instagram dot com slash hacked and choose Video Selfie verification, or open facebook dot com slash hacked from a phone you have used before. Once back in, remove any strange linked account inside Meta Accounts Centre and never pay fake recovery agents.",
+          "Your Facebook or Instagram account may have been taken over. First, warn your friends not to send money or click links from your profile. Second, open instagram dot com slash hacked and choose Video Selfie verification, or open facebook dot com slash hacked from a phone you have used before. Once back in, remove any strange linked account inside Meta Accounts Centre, lock your email with Authenticator two-factor authentication, and never pay fake recovery agents.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "COPY_BROADCAST",
-            label: "Step 2: Copy message for your contacts",
+            label: "Step 1: Copy message for your contacts",
             payload:
               "I think my Facebook or Instagram account may have been accessed. Please ignore any money, investment, or code messages from my profile until you speak to me by phone.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Use official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
+            label: "Step 2: Use official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
             payload:
               "On Instagram: open instagram.com/hacked (or tap 'Forgot password?', then 'Can't reset your password?' in the app) and select 'Take a Video Selfie' so Meta matches your face to your profile photos and restores access to a fresh email. On Facebook: open facebook.com/hacked from a phone or browser you have used to log in before.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Remove backdoors in Meta Accounts Centre and log out sessions",
+            label: "Step 3: Remove backdoors in Meta Accounts Centre and log out sessions",
             payload:
-              "Once back inside, open Settings, Accounts Centre: tap 'Accounts' to remove any unknown Facebook or Meta account linked by the attacker, tap 'Password and security' -> 'Where you're logged in' to log out unknown devices, check 'Apps and websites', and check Facebook Page Access if you run a business page.",
+              "Once back inside, open Settings, Accounts Centre: tap 'Accounts' to remove any unknown Facebook or Meta account linked by the attacker, tap 'Password and security', 'Where you're logged in' to log out unknown devices, check 'Apps and websites', and check Facebook Page Access if you run a business page.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Lock your email and switch 2FA to an Authenticator app",
+            label: "Step 4: Lock your email and switch 2FA to an Authenticator app",
             payload:
               "Change your email password on a clean phone, check Gmail or Outlook Forwarding rules, and turn on Two-Factor Authentication using an Authenticator app (Google Authenticator or Authy) rather than SMS alone.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question: "Can you still open the account, or did the attacker lock you out?",
@@ -1536,38 +1536,38 @@ function buildContextualHijackViews(opts: {
           `Once you enter back, check Meta Accounts Centre because hacker dey link strange Facebook or Meta account take enter ${platText} back.`,
         ],
         what_to_do_next:
-          "Use the phone wey you dey use open am before follow Step 1 reach Step 5 below.",
+          "Use the phone wey you dey use open am before follow Step 1 reach Step 4 below.",
         tts_spoken_summary:
-          "Person fit don enter your Facebook or Instagram. First, dial hash-hash-zero-zero-two-hash. Second, warn your friends make nobody send money or press link for your page. Third, open instagram dot com slash hacked do Video Selfie verification, or open facebook dot com slash hacked for your normal phone. Comot strange linked account for Meta Accounts Centre and no pay any fake recovery hacker.",
+          "Person fit don enter your Facebook or Instagram. First, warn your friends make nobody send money or press link for your page. Second, open instagram dot com slash hacked do Video Selfie verification, or open facebook dot com slash hacked for your normal phone. Comot strange linked account for Meta Accounts Centre, lock your email, and no pay any fake recovery hacker.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "COPY_BROADCAST",
-            label: "Step 2: Copy message for your contacts",
+            label: "Step 1: Copy message for your contacts",
             payload:
               "I think person fit don enter my Facebook or Instagram account. Abeg ignore any money, crypto, or code message from my page until you call hear my voice.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Open official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
+            label: "Step 2: Open official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
             payload:
               "For Instagram: open instagram.com/hacked (or tap 'Forgot password?', then 'Can't reset your password?') and do 'Take a Video Selfie' make Meta match your face with your pictures. For Facebook: open facebook.com/hacked on top the phone wey you dey use login before.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Comot strange account for Meta Accounts Centre and unknown devices",
+            label: "Step 3: Comot strange account for Meta Accounts Centre and unknown devices",
             payload:
               "Once you enter back, go Settings, Accounts Centre: tap 'Accounts' comot any strange Facebook or Meta account wey hacker join, tap 'Where you're logged in' log out unknown devices, and check Facebook Page Access if you get business page.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Lock your email and turn on Authenticator 2FA",
+            label: "Step 4: Lock your email and turn on Authenticator 2FA",
             payload:
               "Change your email password for clean phone, check email Forwarding rules, and turn on Two-Factor Authentication with Authenticator app.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question: "You still fit open the account, abi dem don lock you comot?",
@@ -1590,38 +1590,38 @@ function buildContextualHijackViews(opts: {
           "Once recovered, revoke unknown Connected Apps and remembered devices so the attacker cannot re-enter.",
         ],
         what_to_do_next:
-          "Follow Step 1 to Step 5 below on a clean phone to recover access, warn contacts, and remove unknown devices.",
+          "Follow Step 1 to Step 4 below on a clean phone to recover access, warn contacts, and remove unknown devices.",
         tts_spoken_summary:
-          `Your ${platText} account may have been taken over. Dial hash-hash-zero-zero-two-hash first, warn your contacts not to send money, submit the official compromised-account recovery form from your usual phone, then remove unknown devices and connected apps and turn on Authenticator two-step verification.`,
+          `Your ${platText} account may have been taken over. Warn your contacts not to send money, submit the official compromised-account recovery form from your usual phone, then remove unknown devices and connected apps and turn on Authenticator two-step verification.`,
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "COPY_BROADCAST",
-            label: "Step 2: Copy message for your contacts",
+            label: "Step 1: Copy message for your contacts",
             payload:
               "I think my social media account may have been accessed. Please ignore any money, link, or code requests from my profile until you speak to me by phone.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Submit the official platform recovery form from your usual phone",
+            label: "Step 2: Submit the official platform recovery form from your usual phone",
             payload:
-              "TikTok: tap '?' on the login screen -> 'Recover account' (or Support -> Report a problem -> Account and profile -> Compromised account). Snapchat: open accounts.snapchat.com -> 'I think my account was compromised'. X: open help.x.com hacked-account form. LinkedIn: open linkedin.com/help identity recovery. YouTube/Google: open accounts.google.com/signin/recovery.",
+              "TikTok: tap '?' on the login screen, 'Recover account' (or Support, Report a problem, Account and profile, Compromised account). Snapchat: open accounts.snapchat.com, 'I think my account was compromised'. X: open help.x.com hacked-account form. LinkedIn: open linkedin.com/help identity recovery. YouTube/Google: open accounts.google.com/signin/recovery.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Remove unknown devices and third-party Connected Apps",
+            label: "Step 3: Remove unknown devices and third-party Connected Apps",
             payload:
-              "TikTok: Settings and privacy -> Security and permissions -> Manage devices & Manage app permissions. Snapchat: Two-Factor Authentication -> Forget Devices. X: Apps and sessions -> Connected apps & Log out all other sessions. LinkedIn: End all sessions & Permitted services.",
+              "TikTok: Settings and privacy, Security and permissions, Manage devices & Manage app permissions. Snapchat: Two-Factor Authentication, Forget Devices. X: Apps and sessions, Connected apps & Log out all other sessions. LinkedIn: End all sessions & Permitted services.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Secure your email inbox and enable Authenticator 2FA",
+            label: "Step 4: Secure your email inbox and enable Authenticator 2FA",
             payload:
               "Reset your email password from a clean phone, delete unknown Gmail or Outlook forwarding rules, and turn on 2-step verification with an Authenticator app.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question: "Can you still open the account, or did the attacker lock you out?",
@@ -1635,38 +1635,38 @@ function buildContextualHijackViews(opts: {
           "Once you enter back, comot strange Connected Apps and unknown devices sharp-sharp.",
         ],
         what_to_do_next:
-          "Follow Step 1 reach Step 5 below for clean phone take recover your account and comot strange devices.",
+          "Follow Step 1 reach Step 4 below for clean phone take recover your account and comot strange devices.",
         tts_spoken_summary:
-          `Person fit don enter your ${platText} account. Dial hash-hash-zero-zero-two-hash first, warn your people make nobody send money, fill the official recovery form for your normal phone, and comot strange devices plus Connected Apps.`,
+          `Person fit don enter your ${platText} account. Warn your people make nobody send money, fill the official recovery form for your normal phone, and comot strange devices plus Connected Apps.`,
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "COPY_BROADCAST",
-            label: "Step 2: Copy message for your contacts",
+            label: "Step 1: Copy message for your contacts",
             payload:
               "I think person fit don enter my social media account. Abeg ignore any money, link, or code message from my page until you call hear my voice.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Use official recovery form on top your normal phone",
+            label: "Step 2: Use official recovery form on top your normal phone",
             payload:
-              "TikTok: tap '?' for login screen -> 'Recover account'. Snapchat: go accounts.snapchat.com -> 'Compromised account'. X: go help.x.com hacked form. LinkedIn: go linkedin.com/help identity recovery. YouTube/Google: go accounts.google.com/signin/recovery.",
+              "TikTok: tap '?' for login screen, 'Recover account'. Snapchat: go accounts.snapchat.com, 'Compromised account'. X: go help.x.com hacked form. LinkedIn: go linkedin.com/help identity recovery. YouTube/Google: go accounts.google.com/signin/recovery.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Comot unknown devices and Connected Apps",
+            label: "Step 3: Comot unknown devices and Connected Apps",
             payload:
-              "TikTok: Security and permissions -> Manage devices & Manage app permissions. Snapchat: Forget Devices. X: Connected apps & Log out all sessions. LinkedIn: End all sessions & Permitted services.",
+              "TikTok: Security and permissions, Manage devices & Manage app permissions. Snapchat: Forget Devices. X: Connected apps & Log out all sessions. LinkedIn: End all sessions & Permitted services.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Lock your email and turn on Authenticator 2FA",
+            label: "Step 4: Lock your email and turn on Authenticator 2FA",
             payload:
               "Change your email password for clean phone, check email Forwarding rules, and turn on 2-step verification with Authenticator app.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question: "You still fit open the account, abi dem don lock you comot?",
@@ -1689,38 +1689,38 @@ function buildContextualHijackViews(opts: {
           "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.",
         ],
         what_to_do_next:
-          "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 5 below in order.",
+          "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 4 below in order.",
         tts_spoken_summary:
-          "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, dial hash-hash-zero-zero-two-hash first, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
+          "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "CHECKLIST_STEP",
-            label: "Step 2: Revoke Connected Apps, Accounts Centre links, and all sessions",
+            label: "Step 1: Revoke Connected Apps, Accounts Centre links, and all sessions",
             payload:
               "Using your phone: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and tap Log out of all other sessions under Sessions). On Instagram open Settings, Accounts Centre, remove unknown linked accounts, and log out unknown devices under Where you're logged in. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Lock your primary email and delete forwarding rules (from your phone)",
+            label: "Step 2: Lock your primary email and delete forwarding rules (from your phone)",
             payload:
               "From a clean phone (not your laptop), change your Gmail or Outlook password, sign out all other email devices, and check Forwarding and Filters/Rules to delete any rule forwarding or trashing security alerts.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Remove browser extensions and scan your laptop before logging in there",
+            label: "Step 3: Remove browser extensions and scan your laptop before logging in there",
             payload:
               "On your laptop, open Chrome, Edge, or Brave extensions and remove every extension you do not strictly need, sign out of browser profile sync, and run a full malware scan before signing back into any account on that computer.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Rotate passwords from your clean phone with an Authenticator app",
+            label: "Step 4: Rotate passwords from your clean phone with an Authenticator app",
             payload:
               "Only after revoking Connected Apps and logging out all sessions, set fresh unique passwords from your clean phone and regenerate your 2FA backup codes.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question:
@@ -1735,38 +1735,38 @@ function buildContextualHijackViews(opts: {
           "Check Instagram Accounts Centre, X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
         ],
         what_to_do_next:
-          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 5 below.",
+          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 4 below.",
         tts_spoken_summary:
-          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone dial hash-hash-zero-zero-two-hash, comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
+          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "CHECKLIST_STEP",
-            label: "Step 2: Comot Connected Apps, Accounts Centre links, and all sessions",
+            label: "Step 1: Comot Connected Apps, Accounts Centre links, and all sessions",
             payload:
               "With your phone: for X go Settings, Security and account access, Apps and sessions, Connected apps (revoke strange apps and tap Log out of all other sessions). For Instagram go Settings, Accounts Centre, comot strange linked account and unknown devices. For LinkedIn comot Permitted services and end all sessions.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Lock your main email and delete forwarding rules (for phone)",
+            label: "Step 2: Lock your main email and delete forwarding rules (for phone)",
             payload:
               "Use clean phone (no be laptop) change your Gmail or Outlook password, sign out all devices, and check Forwarding plus Filters/Rules delete any strange rule.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Comot browser extensions and scan your laptop",
+            label: "Step 3: Comot browser extensions and scan your laptop",
             payload:
               "For your laptop, comot strange Chrome or Edge extensions, sign out browser sync, and run full virus scan before you login any account for dat computer again.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Set new passwords from your clean phone",
+            label: "Step 4: Set new passwords from your clean phone",
             payload:
               "After you don comot Connected Apps and all sessions, use your clean phone set new password and fresh Authenticator backup codes.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question:
