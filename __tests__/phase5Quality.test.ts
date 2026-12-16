@@ -661,5 +661,36 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     expect(liLockoutChips[0].prompt).toContain("LinkedIn account");
     expect(liLockoutChips[1].prompt).toBe("Show me how to secure my LinkedIn account.");
     expect(liLockoutChips[2].prompt).toContain("My LinkedIn account keeps getting hacked");
+
+    // 4. X-only follow-up stays focused on X, explains why session theft bypasses 2FA, and leads with signing out of all sessions
+    const xFollowUp = await runKoboGuardAgent({
+      message: xLaptopChips[1].prompt,
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(xFollowUp.plain_language_bullets[0]).toContain(
+      "stolen login sessions and connected apps bypass your password and 2FA"
+    );
+    expect(xFollowUp.action_cards[0].label).toBe(
+      "Step 1: Sign out of all sessions and revoke Connected Apps"
+    );
+    expect(xFollowUp.action_cards[0].payload).not.toContain("LinkedIn");
+    expect(xFollowUp.action_cards[0].payload).not.toContain("Instagram");
+    expect(xFollowUp.follow_up_question).toContain("X");
+
+    // 5. Link-free Pidgin view never mentions a non-existent link, and Case ID / "(stops silent post deletion)" clutter are gone
+    expect(explicitStrangerAlert.localized?.Pidgin.plain_language_bullets.join(" ")).not.toContain(
+      "suspicious link"
+    );
+    expect(explicitStrangerAlert.localized?.Pidgin.what_to_do_next).not.toContain(
+      "No press dat link"
+    );
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    const hardeningTs = fs.readFileSync(
+      path.join(process.cwd(), "lib/socialHardeningGuides.ts"),
+      "utf-8"
+    );
+    expect(pageTsx).not.toContain("Case {result.case_id}");
+    expect(hardeningTs).not.toContain("(stops silent post deletion)");
   });
 });

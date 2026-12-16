@@ -91,7 +91,7 @@ export default async function RootLayout({
         {children}
         <PwaInstaller />
         <VisitorBeacon />
-        <Analytics />
+        {Boolean(process.env.VERCEL) && <Analytics />}
       </body>
     </html>
   );

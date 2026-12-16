@@ -1376,16 +1376,16 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       cloud_ai_fallback_used: true,
     });
     expect(fallbackMd).toContain(
-      "Cloud AI was not used for this check. Showing a local basic check instead."
+      "AI check was unavailable, so a basic check ran instead."
     );
 
-    // 7. Phone & Account Lookup Anti-Oracle Rate Limit (`10 / 10 min` per client) + Device Uniformity + Softened NIBSS Note
+    // 7. Phone & Account Lookup Anti-Oracle Rate Limit (`10 / 10 min` per client) + Device Uniformity + Short Plain Ledger Note
     clearReputationStateForTesting();
     const deviceA = inspectBankAccountsInText("08091234567", { clientKey: "client-a" });
     const deviceB = inspectBankAccountsInText("08091234567", { clientKey: "client-b" });
     expect(deviceA[0].priorReportState).toBe(deviceB[0].priorReportState);
     expect(deviceA[0].communityNote).toBe(deviceB[0].communityNote);
-    expect(deviceA[0].communityNote).toContain("We have not found a public bank or NIBSS");
+    expect(deviceA[0].communityNote).toBe("No reports yet. That doesn't mean it's safe.");
 
     clearReputationStateForTesting();
     for (let i = 0; i < REPUTATION_LOOKUP_PER_CLIENT_PER_10MIN; i += 1) {
@@ -1547,11 +1547,10 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
       process.env.GROQ_API_KEY = savedGq;
     }
 
-    // 3. Fallback local-limitations text (`NO_GOOGLE_OR_GROQ_LIMITATIONS` including 51% post-freeze recall & what local check catches/misses)
-    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).toContain("56%, 14 of 25");
-    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).toContain("in-sample test set");
-    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).toContain("*21*");
-    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).toContain("voice notes");
+    // 3. Fallback local-limitations text (`NO_GOOGLE_OR_GROQ_LIMITATIONS` plain wording without internal test-set jargon)
+    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).not.toContain("56%");
+    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).not.toContain("in-sample test set");
+    expect(NO_GOOGLE_OR_GROQ_LIMITATIONS.English).toContain("Confirm any transfer inside your official bank app.");
 
     const prevG = process.env.GEMINI_API_KEY;
     const prevO = process.env.OPENROUTER_API_KEY;
@@ -1565,10 +1564,10 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
         localOnlyPrivacyMode: false,
       });
       expect(fb.cloud_ai_fallback_used).toBe(true);
-      expect(fb.local_check_limitations).toContain("56%, 14 of 25");
+      expect(fb.local_check_limitations).not.toContain("56%");
       const tgText = formatForTelegramMarkdown(fb);
-      expect(tgText).toContain("Cloud AI was not used for this check");
-      expect(tgText).toContain("56%, 14 of 25");
+      expect(tgText).toContain("AI check was unavailable, so a basic check ran instead.");
+      expect(tgText).not.toContain("56%");
     } finally {
       process.env.GEMINI_API_KEY = prevG;
       process.env.OPENROUTER_API_KEY = prevO;

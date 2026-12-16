@@ -57,10 +57,13 @@ export const OFFICIAL_RECOVERY_DOMAINS: ReadonlySet<string> = new Set([
   "instagram.com",
   "www.instagram.com",
   "help.instagram.com",
+  "accountscenter.instagram.com",
   "facebook.com",
   "www.facebook.com",
   "m.facebook.com",
+  "accountscenter.facebook.com",
   "accountscentre.meta.com",
+  "accountscenter.meta.com",
   "accounts.snapchat.com",
   "help.snapchat.com",
   "support.tiktok.com",
@@ -162,9 +165,20 @@ function sanitizeOfficialHostAndPath(
     return { rewritten: "facebook.com/hacked", allowed: true };
   }
 
-  if (hostLower === "accountscentre.meta.com") {
-    if (!cleanPath) return { rewritten: null, allowed: true };
-    return { rewritten: "accountscentre.meta.com", allowed: true };
+  if (
+    hostLower === "accountscenter.instagram.com" ||
+    hostLower === "accountscenter.facebook.com" ||
+    hostLower === "accountscentre.meta.com" ||
+    hostLower === "accountscenter.meta.com"
+  ) {
+    const targetCenter =
+      hostLower === "accountscenter.facebook.com"
+        ? "accountscenter.facebook.com"
+        : "accountscenter.instagram.com";
+    if (!cleanPath && (hostLower === "accountscenter.instagram.com" || hostLower === "accountscenter.facebook.com")) {
+      return { rewritten: null, allowed: true };
+    }
+    return { rewritten: targetCenter, allowed: true };
   }
 
   return { rewritten: null, allowed: true };
@@ -180,14 +194,21 @@ function screenLinksInSentence(
   let s = sentence;
   const prefersInstagram = /\binstagram|\big\b|\bthreads\b/i.test(s);
 
-  // 1. Replace known-bad / hallucinated "scentreset" or meta.com recovery links immediately
+  // 1. Replace known-bad / hallucinated "scentreset" (e.g. accounts.scentreset.meta.com) or meta.com links
   const scentResetRx =
     /(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)*(?:scentreset[a-zA-Z0-9.-]*(?:\/[^\s<>()"']*)?|(?:facebook|fb|instagram|meta)\.com\/[^\s<>()"']*scentreset[^\s<>()"']*)/gi;
   s = s.replace(scentResetRx, (match) => {
     const { core, trailing } = splitTrailingUrlPunctuation(match);
     const useIg = /instagram/i.test(core) || prefersInstagram;
+    const isAccountsCenterIntent =
+      /^((?:https?:\/\/)?accounts?\.|accountscentr)/i.test(core) ||
+      /\.meta\.com\b/i.test(core) ||
+      /accounts\s+cent(?:re|er)/i.test(s);
     report.repairs += 1;
     report.reasons.push(`${field}: replaced hallucinated Meta URL (${core})`);
+    if (isAccountsCenterIntent) {
+      return `${useIg ? "accountscenter.instagram.com" : "accountscenter.facebook.com"}${trailing}`;
+    }
     return `${useIg ? "instagram.com/hacked" : "facebook.com/hacked"}${trailing}`;
   });
 
@@ -328,7 +349,7 @@ const BRITISH_SPELLING_REWRITES: Array<[RegExp, string]> = [
   [/\borganization\b/gi, "organisation"],
   [/\bbehavior\b/gi, "behaviour"],
   [/\bcolor\b/gi, "colour"],
-  [/\bcenter\b/gi, "centre"],
+  [/(?<![./])\bcenter\b(?![./])/gi, "centre"],
   [/\bdefenses\b/gi, "defences"],
   [/\bdefense\b/gi, "defence"],
 ];

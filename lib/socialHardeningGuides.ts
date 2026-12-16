@@ -670,7 +670,7 @@ export const HARDENING_GUIDES_BY_PLATFORM: Record<
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 2: Revoke unfamiliar Connected apps (stops silent post deletion)",
+          label: "Step 2: Revoke unfamiliar Connected apps",
           payload:
             "In Security and account access, tap Apps and sessions, then tap Connected apps. Open each app and tap Revoke app permissions on anything you do not recognise.",
         },
