@@ -405,9 +405,11 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
       mode: "ACCOUNT_HIJACK_RESCUE",
       lang: "English",
     });
-    expect(
-      rescueChoices.some((c) => c.label === "Instagram, X, LinkedIn or Email (even with 2FA)")
-    ).toBe(true);
+    expect(rescueChoices.some((c) => c.label === "Facebook or Instagram")).toBe(true);
+    expect(rescueChoices.some((c) => c.label === "TikTok, Snapchat, X or LinkedIn")).toBe(true);
+    expect(rescueChoices.some((c) => c.label === "Hacked even with 2FA / password reset")).toBe(
+      true
+    );
     expect(rescueChoices.every((c) => !/^(?:yes|no)\b/i.test(c.label))).toBe(true);
 
     const persistentChoices = getContextualFollowUpChoices({
@@ -417,5 +419,55 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     });
     expect(persistentChoices.length).toBe(3);
     expect(persistentChoices.every((c) => !/^(?:yes|no)\b/i.test(c.label))).toBe(true);
+
+    // Facebook & Instagram locked-out recovery (instagram.com/hacked Video Selfie + Meta Accounts Centre)
+    const metaHijack = await runKoboGuardAgent({
+      message:
+        "Someone hacked my Facebook and Instagram account, changed my email, and is posting crypto scams to my followers.",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(metaHijack.mode).toBe("ACCOUNT_HIJACK_RESCUE");
+    expect(metaHijack.verdict).toBe("ACTIVE_HIJACK");
+    expect(metaHijack.impersonated_brand).toBe("Facebook & Instagram");
+    expect(
+      metaHijack.rag_playbooks?.some((p) => p.id === "play-facebook-instagram-meta-hijack")
+    ).toBe(true);
+    expect(JSON.stringify(metaHijack.action_cards)).toContain("instagram.com/hacked");
+    expect(JSON.stringify(metaHijack.action_cards)).toContain("facebook.com/hacked");
+    expect(JSON.stringify(metaHijack.action_cards)).toContain("Accounts Centre");
+
+    // TikTok & Snapchat compromised account recovery
+    const tiktokHijack = await runKoboGuardAgent({
+      message: "Dem don hack my TikTok and Snapchat account and lock me out.",
+      preferredProvider: "deterministic",
+      targetLanguage: "Pidgin",
+    });
+    expect(tiktokHijack.mode).toBe("ACCOUNT_HIJACK_RESCUE");
+    expect(tiktokHijack.verdict).toBe("ACTIVE_HIJACK");
+    expect(
+      tiktokHijack.rag_playbooks?.some((p) => p.id === "play-tiktok-snapchat-social-hijack")
+    ).toBe(true);
+    expect(JSON.stringify(tiktokHijack.action_cards)).toContain("Recover account");
+    expect(JSON.stringify(tiktokHijack.action_cards)).toContain("accounts.snapchat.com");
+
+    // Preventive social media security hardening + lookalike Instagram phishing domain detection
+    const socialHarden = await runKoboGuardAgent({
+      message: "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(socialHarden.mode).toBe("ACCOUNT_HARDENING");
+    expect(socialHarden.verdict).toBe("GUIDANCE");
+    expect(JSON.stringify(socialHarden.action_cards)).toContain("Authenticator");
+
+    const igPhish = await runKoboGuardAgent({
+      message:
+        "Copyright warning: Your Instagram page will be suspended within 2 hours. Verify your password immediately at https://instagrarn-verify.xyz/appeal",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(igPhish.verdict).toBe("SCAM_DETECTED");
+    expect(igPhish.impersonated_brand).toBe("Instagram");
   });
 });

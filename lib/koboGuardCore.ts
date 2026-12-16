@@ -291,7 +291,10 @@ MANDATORY SAFETY, WORDING & GROUNDING RULES:
    - Never state inference as proven fact: say "Your account may have been taken over" rather than "Unauthorised persons have gained access to your accounts", never claim an account definitely belongs to someone, and never say an unverified SMS or transfer is definitely genuine.
    - For spam or unsolicited marketing messages, advise: "Do not click or reply. Report it, then delete it."
    - Distinguish app controls accurately: WhatsApp uses a 6-digit Two-Step Verification PIN; Telegram uses a Two-Step Verification password and recovery email. A SIM card PIN only stops someone from using your stolen SIM in another phone. It does NOT stop an operator SIM swap (warn users that sudden unexplained loss of mobile network signal is a SIM-swap sign requiring an immediate call to their mobile operator from another phone).
-   - For persistent or social/web account takeovers (such as X/Twitter, Instagram, LinkedIn, Facebook, or Gmail getting hacked repeatedly or posts/tweets getting deleted even after changing passwords and turning on 2FA or an Authenticator app): set mode to "ACCOUNT_HIJACK_RESCUE", verdict to "ACTIVE_HIJACK", and keep headline hedged ("Your account may have been taken over"). Explain plainly why password and 2FA resets failed: (1) a rogue third-party app under Connected Apps / Permitted Services (OAuth token) survives password and 2FA changes and can keep deleting tweets or posts, (2) cookie-stealing malware or a malicious Chrome/Edge browser extension on their laptop steals fresh logged-in session cookies right after 2FA whenever they reset passwords on that same computer, (3) a linked rogue account in Meta Accounts Centre or X Delegate, or (4) hidden email forwarding/filter rules in Gmail or Outlook. Instruct them to stop resetting passwords on the suspected computer, use a clean phone on mobile data, dial ##002# as Step 1, revoke all Connected Apps and active sessions (X Apps and sessions -> Connected apps; Instagram Accounts Centre; LinkedIn Permitted services), reset their primary email password and delete unknown email forwarding/filter rules, and remove unfamiliar browser extensions plus run a malware scan on the computer before logging in there again.
+   - For persistent or social/web account takeovers (such as Facebook, Instagram, Threads, TikTok, Snapchat, X/Twitter, LinkedIn, YouTube, or Gmail): set mode to "ACCOUNT_HIJACK_RESCUE", verdict to "ACTIVE_HIJACK", and keep headline hedged ("Your account may have been taken over"). Tailor steps to the exact situation:
+     * If locked out of Instagram or Facebook (attacker changed email/phone or is posting scams): tell them to check email for a genuine security@mail.instagram.com or security@facebookmail.com revert link, use official instagram.com/hacked (including Video Selfie verification) or facebook.com/hacked from a familiar phone, warn contacts not to send money, remove any rogue linked account inside Meta Accounts Centre once restored, and NEVER pay fake "recovery hackers" in comments or DMs.
+     * If locked out of TikTok, Snapchat, X, LinkedIn, or YouTube/Google: direct them to TikTok's '?' -> Recover account / Compromised account support form, Snapchat's accounts.snapchat.com compromised flow, X's help.x.com hacked form, LinkedIn's identity recovery form, or accounts.google.com/signin/recovery, then remove unknown devices, turn on Authenticator 2FA, and ignore fake recovery agents.
+     * If accounts keep getting hacked or posts/tweets get deleted even after password resets and 2FA/Authenticator: explain that (1) a rogue third-party app under Connected Apps / Permitted Services (OAuth token) survives password and 2FA changes, (2) cookie-stealing malware or a malicious Chrome/Edge extension on their laptop steals fresh session cookies right after 2FA whenever they reset passwords on that same computer, (3) a linked rogue account in Meta Accounts Centre or X Delegate remains active, or (4) hidden email forwarding/filter rules exist in Gmail or Outlook. Instruct them to stop using the suspected computer for resets, use a clean phone on mobile data, dial ##002# as Step 1, revoke Connected Apps and active sessions, lock their primary email and delete unknown forwarding rules, and remove browser extensions plus scan the computer before logging in there again.
    - Absence from OpenPhish, a benign page title, or unknown (.ng / null) RDAP domain age is neutral and MUST NEVER move a verdict toward NO_RED_FLAGS.
    - Never call an unverified message "SAFE". Use "NO_RED_FLAGS" ("No red flags found. Confirm in your bank app"). Treat Credit > Available Balance alone as SUSPICIOUS (since liens or overdrafts exist) unless paired with refund coercion or phishing links.
    - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and standard informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" (note that "NO_RED_FLAGS" already reminds the user to confirm settled funds inside their official banking app, so never over-flag a clean Amt <= Avail Bal bank notification or routine chat as "SUSPICIOUS"). Bank SMS alerts that append a standard bank promo footer (such as UBA "Loan? Dial *919*28#") are NOT *21*/*67*/*61*/*62* call-forwarding traps, though you must never repeat bank USSD codes inside action_cards.
@@ -519,6 +522,11 @@ function detectBrandLookalike(host: string, fullTextLow: string): string | null 
     { key: "nimc", label: "NIMC (NIN)", official: ["nimc.gov.ng"] },
     { key: "telegram", label: "Telegram", official: ["telegram.org", "t.me"] },
     { key: "whatsapp", label: "WhatsApp", official: ["whatsapp.com", "wa.me"] },
+    { key: "instagram", label: "Instagram", official: ["instagram.com"] },
+    { key: "facebook", label: "Facebook", official: ["facebook.com", "fb.com", "meta.com"] },
+    { key: "tiktok", label: "TikTok", official: ["tiktok.com"] },
+    { key: "snapchat", label: "Snapchat", official: ["snapchat.com"] },
+    { key: "linkedin", label: "LinkedIn", official: ["linkedin.com"] },
   ];
 
   const normHost = host ? normalizeHomoglyphs(host) : "";
@@ -729,6 +737,16 @@ export function synthesizeWithLiveInternetIntel(params: {
         "telegram.org",
         "whatsapp.com",
         "apple.com",
+        "instagram.com",
+        "facebook.com",
+        "fb.com",
+        "meta.com",
+        "tiktok.com",
+        "snapchat.com",
+        "linkedin.com",
+        "x.com",
+        "twitter.com",
+        "youtube.com",
       ].some((off) => host === off || host.endsWith(`.${off}`));
 
       if (!isOfficialBrand) {
@@ -853,23 +871,51 @@ export function synthesizeWithLiveInternetIntel(params: {
       low
     );
 
+  const hasBypass2faOrCookieCue =
+    /\b(?:stealing\s+(?:your|my)\s+cookies|session\s+cookie|tweets?\s+(?:got\s+|were\s+)?deleted|articles\s+and\s+posts,?\s+deleted|keeps\s+(?:getting\s+hacked|happening)|mfa|authenticator|2\s*factor|2fa|cookies?|connected\s+apps?|browser\s+extensions?|even\s+after\s+(?:changing|resetting)\s+my\s+password)\b/i.test(
+      low
+    );
+
+  const hasMetaPlatformMention = /\b(?:instagram|\big\b|facebook|\bfb\b|threads|accounts\s+cent(?:re|er)|meta\s+business)\b/i.test(
+    low
+  );
+  const hasOtherSocialPlatformMention =
+    /\b(?:tiktok|snapchat|\bsnap\b|twitter|x\.com|\btweets?\b|linkedin|youtube|social\s+media)\b/i.test(
+      low
+    );
+
+  const hasGeneralHijackVerb =
+    /(taken\s+over|someone\s+has\s+my|hacked|compromised|after\s+it\s+was\s+hack|after\s+it\s+as\s+hack|logged\s*out|locked\s*(?:me\s+)?out|changed\s+my\s+(?:email|password|phone|number)|posting\s+(?:scam|crypto|bitcoin|forex)|messaging\s*my\s*(?:contacts|followers|friends)|stole\s*my|rescue\s*me|urgent\s*50k|dem\s*(?:don\s*)?(?:collect|hack)\s*my|wọ́n\s*ti\s*gba)/i.test(
+      low
+    );
+
   const hasPersistentOrSocialHijack =
     !hasTelegramRogueEmailScreen &&
     !hasWhatsAppAccountInReview &&
-    (/\b(?:stealing\s+(?:your|my)\s+cookies|session\s+cookie|tweets?\s+(?:got\s+|were\s+)?deleted|articles\s+and\s+posts,?\s+deleted|keeps\s+getting\s+hacked)\b/i.test(
-      low
-    ) ||
-      (/\b(?:hacked|compromised|taken\s+over|unauthorized\s+access|unauthorised\s+access|deleted\s+my\s+(?:posts?|tweets?))\b/i.test(
-        low
-      ) &&
-        /\b(?:linkedin|instagram|\big\b|twitter|x\.com|\btweets?\b|facebook|gmail|outlook|mfa|authenticator|2\s*factor|2fa|cookies?|connected\s+apps?|browser\s+extensions?|keeps\s+happening)\b/i.test(
-          low
-        )));
+    hasBypass2faOrCookieCue &&
+    (hasGeneralHijackVerb || hasMetaPlatformMention || hasOtherSocialPlatformMention);
+
+  const hasMetaSocialHijack =
+    !hasTelegramRogueEmailScreen &&
+    !hasWhatsAppAccountInReview &&
+    !hasPersistentOrSocialHijack &&
+    hasMetaPlatformMention &&
+    hasGeneralHijackVerb;
+
+  const hasOtherSocialHijack =
+    !hasTelegramRogueEmailScreen &&
+    !hasWhatsAppAccountInReview &&
+    !hasPersistentOrSocialHijack &&
+    !hasMetaSocialHijack &&
+    hasOtherSocialPlatformMention &&
+    hasGeneralHijackVerb;
 
   const isHijackOrTakeover =
     hasTelegramRogueEmailScreen ||
     hasWhatsAppAccountInReview ||
     hasPersistentOrSocialHijack ||
+    hasMetaSocialHijack ||
+    hasOtherSocialHijack ||
     /(taken\s+over|someone\s+has\s+my\s+account|hacked|after\s+it\s+was\s+hack|after\s+it\s+as\s+hack|logged\s*out|locked\s*out|messaging\s*my\s*contacts|stole\s*my\s*whatsapp|stole\s*my\s*telegram|whatsapp\s*hack|telegram\s*hack|another\s+email\s+as\s+my\s+2fa|changed\s+my\s+2fa|not\s+my\s+email|rescue\s*me|urgent\s*50k|dem\s*collect\s*my\s*whatsapp|wọ́n\s*ti\s*gba)/i.test(
       low
     );
@@ -927,10 +973,14 @@ export function synthesizeWithLiveInternetIntel(params: {
     }
 
     const detectedPlatforms: string[] = [];
-    if (/\blinkedin\b/i.test(low)) detectedPlatforms.push("LinkedIn");
+    if (/\b(?:facebook|fb)\b/i.test(low)) detectedPlatforms.push("Facebook");
     if (/\b(?:instagram|ig)\b/i.test(low)) detectedPlatforms.push("Instagram");
+    if (/\bthreads\b/i.test(low)) detectedPlatforms.push("Threads");
+    if (/\btiktok\b/i.test(low)) detectedPlatforms.push("TikTok");
+    if (/\b(?:snapchat|snap)\b/i.test(low)) detectedPlatforms.push("Snapchat");
     if (/\b(?:twitter|x\.com|tweets?)\b/i.test(low)) detectedPlatforms.push("X (Twitter)");
-    if (/\bfacebook\b/i.test(low)) detectedPlatforms.push("Facebook");
+    if (/\blinkedin\b/i.test(low)) detectedPlatforms.push("LinkedIn");
+    if (/\byoutube\b/i.test(low)) detectedPlatforms.push("YouTube");
     if (/\b(?:gmail|google\s+account|outlook)\b/i.test(low)) detectedPlatforms.push("Email");
 
     const rogueEmail = params.liveIntel.extractedEmails[0] ?? null;
@@ -951,6 +1001,10 @@ export function synthesizeWithLiveInternetIntel(params: {
           ? "WhatsApp Compromise / Post-Hijack Account Review Lock"
           : hasPersistentOrSocialHijack
           ? "Persistent Account Takeover (Session Cookies or Connected Apps)"
+          : hasMetaSocialHijack
+          ? "Facebook & Instagram Account Recovery"
+          : hasOtherSocialHijack
+          ? `${detectedPlatforms[0] ?? "Social Media"} Account Recovery`
           : hasCallForwardUssd
           ? "Active Account Hijack (MMI Call-Forwarding OTP Trap)"
           : "Active WhatsApp / Telegram Account Takeover",
@@ -972,10 +1026,34 @@ export function synthesizeWithLiveInternetIntel(params: {
         hasTelegramRogueEmailScreen,
         hasWhatsAppAccountInReview,
         hasPersistentOrSocialHijack,
+        hasMetaSocialHijack,
+        hasOtherSocialHijack,
         detectedPlatforms,
         rogueEmail,
         rogueDomainReason: rogueDomainIntel?.riskReasons[0] ?? null,
       }),
+    };
+  }
+
+  const isSocialHardeningRequest =
+    !suspiciousDomainFound &&
+    apkOrHandles.size === 0 &&
+    !params.promptInjectionDetected &&
+    /\b(?:secure|protect|lock(?:\s+down)?|harden)\b[\s\S]{0,60}\b(?:facebook|instagram|tiktok|snapchat|social\s+media|linkedin|twitter|x\s+account)\b/i.test(
+      low
+    );
+
+  if (isSocialHardeningRequest) {
+    return {
+      mode: "ACCOUNT_HARDENING",
+      verdict: "GUIDANCE",
+      confidenceScore: 99,
+      tacticTag: "Social Media Account Security Guide",
+      impersonatedBrand: null,
+      mitre: [],
+      iocs,
+      flags: [],
+      localized: buildSocialHardeningViews(),
     };
   }
 
@@ -1362,10 +1440,210 @@ function buildContextualHijackViews(opts: {
   hasTelegramRogueEmailScreen: boolean;
   hasWhatsAppAccountInReview: boolean;
   hasPersistentOrSocialHijack?: boolean;
+  hasMetaSocialHijack?: boolean;
+  hasOtherSocialHijack?: boolean;
   detectedPlatforms?: string[];
   rogueEmail: string | null;
   rogueDomainReason: string | null;
 }): Record<KoboLanguage, LocalizedView> {
+  if (opts.hasMetaSocialHijack) {
+    const platText =
+      opts.detectedPlatforms && opts.detectedPlatforms.length > 0
+        ? opts.detectedPlatforms.join(" or ")
+        : "Facebook or Instagram";
+    return {
+      English: {
+        headline: "Your account may have been taken over",
+        tactic_tag: "Facebook & Instagram Account Recovery",
+        plain_language_bullets: [
+          `Check your email inbox immediately for a message from security@mail.instagram.com or security@facebookmail.com about an email change, and tap 'Secure my account' or 'Revert this change' if still active.`,
+          "Never pay anyone in comments, DMs, or Telegram claiming to be an 'ethical hacker' or 'Meta recovery agent'. Every single one is an advance-fee scam.",
+          `Once recovered, check Meta Accounts Centre because attackers often link a rogue Facebook or Meta account as a hidden backdoor into ${platText}.`,
+        ],
+        what_to_do_next:
+          "Use a familiar phone on mobile data and follow Step 1 to Step 5 below to recover your account and warn your followers.",
+        tts_spoken_summary:
+          "Your Facebook or Instagram account may have been taken over. First, dial hash-hash-zero-zero-two-hash so recovery calls are not forwarded. Second, warn your friends not to send money or click links from your profile. Third, open instagram dot com slash hacked and choose Video Selfie verification, or open facebook dot com slash hacked from a phone you have used before. Once back in, remove any strange linked account inside Meta Accounts Centre and never pay fake recovery agents.",
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "COPY_BROADCAST",
+            label: "Step 2: Copy message for your contacts",
+            payload:
+              "I think my Facebook or Instagram account may have been accessed. Please ignore any money, investment, or code messages from my profile until you speak to me by phone.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Use official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
+            payload:
+              "On Instagram: open instagram.com/hacked (or tap 'Forgot password?', then 'Can't reset your password?' in the app) and select 'Take a Video Selfie' so Meta matches your face to your profile photos and restores access to a fresh email. On Facebook: open facebook.com/hacked from a phone or browser you have used to log in before.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Remove backdoors in Meta Accounts Centre and log out sessions",
+            payload:
+              "Once back inside, open Settings, Accounts Centre: tap 'Accounts' to remove any unknown Facebook or Meta account linked by the attacker, tap 'Password and security' -> 'Where you're logged in' to log out unknown devices, check 'Apps and websites', and check Facebook Page Access if you run a business page.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Lock your email and switch 2FA to an Authenticator app",
+            payload:
+              "Change your email password on a clean phone, check Gmail or Outlook Forwarding rules, and turn on Two-Factor Authentication using an Authenticator app (Google Authenticator or Authy) rather than SMS alone.",
+          },
+        ],
+        follow_up_question: "Can you still open the account, or did the attacker lock you out?",
+      },
+      Pidgin: {
+        headline: "Person fit don collect your account",
+        tactic_tag: "Facebook & Instagram Account Recovery",
+        plain_language_bullets: [
+          "Check your email inbox sharp-sharp for message from security@mail.instagram.com or security@facebookmail.com say dem change your email, and tap 'Secure my account' or 'Revert this change'.",
+          "Abeg NEVER pay anybody for comment, DM, or Telegram wey claim say e fit recover hacked Instagram or Facebook. All of dem na scam!",
+          `Once you enter back, check Meta Accounts Centre because hacker dey link strange Facebook or Meta account take enter ${platText} back.`,
+        ],
+        what_to_do_next:
+          "Use the phone wey you dey use open am before follow Step 1 reach Step 5 below.",
+        tts_spoken_summary:
+          "Person fit don enter your Facebook or Instagram. First, dial hash-hash-zero-zero-two-hash. Second, warn your friends make nobody send money or press link for your page. Third, open instagram dot com slash hacked do Video Selfie verification, or open facebook dot com slash hacked for your normal phone. Comot strange linked account for Meta Accounts Centre and no pay any fake recovery hacker.",
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "COPY_BROADCAST",
+            label: "Step 2: Copy message for your contacts",
+            payload:
+              "I think person fit don enter my Facebook or Instagram account. Abeg ignore any money, crypto, or code message from my page until you call hear my voice.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Open official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
+            payload:
+              "For Instagram: open instagram.com/hacked (or tap 'Forgot password?', then 'Can't reset your password?') and do 'Take a Video Selfie' make Meta match your face with your pictures. For Facebook: open facebook.com/hacked on top the phone wey you dey use login before.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Comot strange account for Meta Accounts Centre and unknown devices",
+            payload:
+              "Once you enter back, go Settings, Accounts Centre: tap 'Accounts' comot any strange Facebook or Meta account wey hacker join, tap 'Where you're logged in' log out unknown devices, and check Facebook Page Access if you get business page.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Lock your email and turn on Authenticator 2FA",
+            payload:
+              "Change your email password for clean phone, check email Forwarding rules, and turn on Two-Factor Authentication with Authenticator app.",
+          },
+        ],
+        follow_up_question: "You still fit open the account, abi dem don lock you comot?",
+      },
+    };
+  }
+
+  if (opts.hasOtherSocialHijack) {
+    const platText =
+      opts.detectedPlatforms && opts.detectedPlatforms.length > 0
+        ? opts.detectedPlatforms.join(", ")
+        : "TikTok, Snapchat, X, or LinkedIn";
+    return {
+      English: {
+        headline: "Your account may have been taken over",
+        tactic_tag: `${platText} Account Recovery`,
+        plain_language_bullets: [
+          `Use only the official ${platText} recovery form from a phone you have previously used to log in, and check your email for any 'email or phone changed' revert link.`,
+          "Never pay anyone in comments, DMs, or Telegram claiming they can recover hacked TikTok, Snapchat, X, or LinkedIn accounts. They are advance-fee scammers.",
+          "Once recovered, revoke unknown Connected Apps and remembered devices so the attacker cannot re-enter.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 to Step 5 below on a clean phone to recover access, warn contacts, and remove unknown devices.",
+        tts_spoken_summary:
+          `Your ${platText} account may have been taken over. Dial hash-hash-zero-zero-two-hash first, warn your contacts not to send money, submit the official compromised-account recovery form from your usual phone, then remove unknown devices and connected apps and turn on Authenticator two-step verification.`,
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "COPY_BROADCAST",
+            label: "Step 2: Copy message for your contacts",
+            payload:
+              "I think my social media account may have been accessed. Please ignore any money, link, or code requests from my profile until you speak to me by phone.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Submit the official platform recovery form from your usual phone",
+            payload:
+              "TikTok: tap '?' on the login screen -> 'Recover account' (or Support -> Report a problem -> Account and profile -> Compromised account). Snapchat: open accounts.snapchat.com -> 'I think my account was compromised'. X: open help.x.com hacked-account form. LinkedIn: open linkedin.com/help identity recovery. YouTube/Google: open accounts.google.com/signin/recovery.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Remove unknown devices and third-party Connected Apps",
+            payload:
+              "TikTok: Settings and privacy -> Security and permissions -> Manage devices & Manage app permissions. Snapchat: Two-Factor Authentication -> Forget Devices. X: Apps and sessions -> Connected apps & Log out all other sessions. LinkedIn: End all sessions & Permitted services.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Secure your email inbox and enable Authenticator 2FA",
+            payload:
+              "Reset your email password from a clean phone, delete unknown Gmail or Outlook forwarding rules, and turn on 2-step verification with an Authenticator app.",
+          },
+        ],
+        follow_up_question: "Can you still open the account, or did the attacker lock you out?",
+      },
+      Pidgin: {
+        headline: "Person fit don collect your account",
+        tactic_tag: `${platText} Account Recovery`,
+        plain_language_bullets: [
+          `Use only official ${platText} recovery form for the phone wey you dey use login before, and check your email for any 'email changed' revert link.`,
+          "Abeg NEVER pay anybody wey claim say e fit recover hacked TikTok, Snapchat, X, or LinkedIn account. Na pure scam!",
+          "Once you enter back, comot strange Connected Apps and unknown devices sharp-sharp.",
+        ],
+        what_to_do_next:
+          "Follow Step 1 reach Step 5 below for clean phone take recover your account and comot strange devices.",
+        tts_spoken_summary:
+          `Person fit don enter your ${platText} account. Dial hash-hash-zero-zero-two-hash first, warn your people make nobody send money, fill the official recovery form for your normal phone, and comot strange devices plus Connected Apps.`,
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "COPY_BROADCAST",
+            label: "Step 2: Copy message for your contacts",
+            payload:
+              "I think person fit don enter my social media account. Abeg ignore any money, link, or code message from my page until you call hear my voice.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Use official recovery form on top your normal phone",
+            payload:
+              "TikTok: tap '?' for login screen -> 'Recover account'. Snapchat: go accounts.snapchat.com -> 'Compromised account'. X: go help.x.com hacked form. LinkedIn: go linkedin.com/help identity recovery. YouTube/Google: go accounts.google.com/signin/recovery.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Comot unknown devices and Connected Apps",
+            payload:
+              "TikTok: Security and permissions -> Manage devices & Manage app permissions. Snapchat: Forget Devices. X: Connected apps & Log out all sessions. LinkedIn: End all sessions & Permitted services.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Lock your email and turn on Authenticator 2FA",
+            payload:
+              "Change your email password for clean phone, check email Forwarding rules, and turn on 2-step verification with Authenticator app.",
+          },
+        ],
+        follow_up_question: "You still fit open the account, abi dem don lock you comot?",
+      },
+    };
+  }
+
   if (opts.hasPersistentOrSocialHijack) {
     const platText =
       opts.detectedPlatforms && opts.detectedPlatforms.length > 0
@@ -1815,6 +2093,87 @@ function buildBankProtectionViews(): Record<KoboLanguage, LocalizedView> {
         },
       ],
       follow_up_question: "You don check recent transactions inside your official bank app?",
+    },
+  };
+}
+
+function buildSocialHardeningViews(): Record<KoboLanguage, LocalizedView> {
+  return {
+    English: {
+      headline: "Lock Down Your Facebook, Instagram, TikTok, X & LinkedIn",
+      tactic_tag: "Social Media Security Guide",
+      plain_language_bullets: [
+        "Most social media takeovers happen through SMS SIM swaps, fake verification-badge or copyright links, rogue Connected Apps, or shared email passwords.",
+      ],
+      what_to_do_next:
+        "Complete Step 1 through Step 4 below to protect your social media accounts.",
+      tts_spoken_summary:
+        "Follow these four steps to lock your social media accounts: use an Authenticator app instead of SMS codes, check Meta Accounts Centre and Connected Apps across Instagram, Facebook, TikTok, X, and LinkedIn, remove unknown logged-in devices, and secure your main email inbox with a unique password.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Switch 2FA from SMS to an Authenticator app",
+          payload:
+            "On Instagram, Facebook, TikTok, Snapchat, X, and LinkedIn, turn on Two-Factor Authentication using Google Authenticator or Authy (instead of SMS alone) and save your backup codes offline.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 2: Audit Meta Accounts Centre and Connected Apps",
+          payload:
+            "On Instagram and Facebook open Settings, Accounts Centre -> Accounts (confirm only your own accounts are linked) and Apps and websites. On X check Apps and sessions -> Connected apps; on TikTok check Manage app permissions; on LinkedIn check Permitted services.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 3: Log out unfamiliar devices across all apps",
+          payload:
+            "Check Where you're logged in (Instagram/Facebook), Manage devices (TikTok), Sessions (X), and Where you're signed in (LinkedIn) and log out every old browser or device.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 4: Keep clear profile photos for selfie recovery & lock your email",
+          payload:
+            "Keep at least two clear photos of your face on Instagram (or in your private archive) so Meta Video Selfie recovery works if you ever lose access, and use a unique password + 2FA on your main Gmail or Outlook inbox.",
+        },
+      ],
+      follow_up_question: "Which app would you like to secure next?",
+    },
+    Pidgin: {
+      headline: "Lock Your Facebook, Instagram, TikTok, X & LinkedIn Well-Well",
+      tactic_tag: "Social Media Security Guide",
+      plain_language_bullets: [
+        "Most social media hack dey pass through fake blue-tick or copyright link, SIM swap, strange Connected Apps, or weak email password.",
+      ],
+      what_to_do_next:
+        "Follow Step 1 reach Step 4 below take lock all your social media pages.",
+      tts_spoken_summary:
+        "Follow dis four steps lock your social media: use Authenticator app instead of ordinary SMS code, check Meta Accounts Centre and Connected Apps, comot unknown devices, and put strong separate password plus two-step for your main email.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Use Authenticator app for 2FA (no be SMS alone)",
+          payload:
+            "For Instagram, Facebook, TikTok, Snapchat, X, and LinkedIn, turn on Two-Factor Authentication with Google Authenticator or Authy and save your backup codes.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 2: Check Meta Accounts Centre and Connected Apps",
+          payload:
+            "For Instagram and Facebook go Settings, Accounts Centre -> Accounts (make sure strange account no join) and Apps and websites. For X check Connected apps; for TikTok check Manage app permissions; for LinkedIn check Permitted services.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 3: Log out strange devices for every app",
+          payload:
+            "Check Where you're logged in (IG/FB), Manage devices (TikTok), Sessions (X), and Where you're signed in (LinkedIn) log out old phones or browsers.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 4: Lock your main email with separate password",
+          payload:
+            "Put unique password plus 2FA for your Gmail or Outlook, and keep clear picture of your face for Instagram archive so Video Selfie recovery go work if anything happen.",
+        },
+      ],
+      follow_up_question: "Which app you wan check next?",
     },
   };
 }

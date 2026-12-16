@@ -269,6 +269,48 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
     sourceTitle: "CISA & NIST Guidance on Session Token Theft and OAuth Application Access",
     sourceUrl: "https://www.cisa.gov/Topics/Cybersecurity-Best-Practices",
   },
+  {
+    id: "play-facebook-instagram-meta-hijack",
+    title: "Facebook, Instagram & Meta Accounts Centre Hacked / Locked-Out Recovery (instagram.com/hacked & Video Selfie)",
+    category: "account_hijack",
+    content:
+      "When an attacker hijacks an Instagram, Facebook, or Threads account (changing the victim's email/phone and posting fake crypto/investment stories or DMing friends for money): 1) Check your email inbox immediately for a genuine alert from security@mail.instagram.com or security@facebookmail.com saying your email address was changed, and tap 'Secure my account' or 'Revert this change' if the link is still active. 2) For Instagram locked-out recovery: open instagram.com/hacked (or in the Instagram app tap 'Forgot password?', then 'Can't reset your password?', then choose 'Take a Video Selfie' so Meta matches your face against your profile photos and restores access to a fresh email). 3) For Facebook or Facebook Page recovery: open facebook.com/hacked from a phone or browser you have previously used to log into Facebook; once inside, also check Page Setup, Page Access / Meta Business Suite if you manage a business page. 4) Remove Meta Accounts Centre backdoors: once back in, open Settings, Accounts Centre (accountscentre.meta.com), check 'Accounts' to remove any unknown Facebook, Instagram, or Meta account linked by the hacker, log out unknown devices under 'Where you're logged in', check 'Apps and websites', and switch 2FA to an Authenticator app. 5) Never pay DMs, comments, or Telegram channels claiming to be 'ethical hackers' or 'Meta recovery agents' (100% are secondary advance-fee scams).",
+    exactTerms: [
+      "instagram.com/hacked",
+      "facebook.com/hacked",
+      "instagram hacked",
+      "my ig",
+      "facebook hacked",
+      "my fb",
+      "accounts centre",
+      "accounts center",
+      "video selfie",
+      "threads",
+      "meta business",
+    ],
+    sourceTitle: "Instagram & Facebook Official Hacked Account Recovery Help Centre",
+    sourceUrl: "https://help.instagram.com/368191326593075",
+  },
+  {
+    id: "play-tiktok-snapchat-social-hijack",
+    title: "TikTok, Snapchat, X, LinkedIn & YouTube Account Takeover Recovery & Hardening",
+    category: "account_hijack",
+    content:
+      "Official recovery and lock-down steps for other major social platforms: 1) TikTok: on the login screen tap the '?' help icon at top right, choose 'Recover account', and search your username/phone/email (or in-app open Profile, Menu, Settings and privacy, Support, Report a problem, Account and profile, Hacking / Compromised account); once inside open Security and permissions, Manage devices (remove unknown devices), Manage app permissions, and turn on 2-step verification with Authenticator + email. 2) Snapchat: open accounts.snapchat.com or help.snapchat.com and select 'I think my account was compromised'; once recovered open Settings, Two-Factor Authentication, Forget Devices and enable Authentication App. 3) X (Twitter): if locked out use help.x.com/forms/account-access/regain-access/hacked-or-compromised; once inside revoke unfamiliar Connected apps and log out all other sessions. 4) LinkedIn: if locked out submit identity recovery at linkedin.com/help/linkedin/ask/TS-RHA; once inside end all other sessions and remove Permitted services. 5) YouTube / Google: recover via accounts.google.com/signin/recovery on a familiar device/Wi-Fi, then check myaccount.google.com Security, Your devices and Third-party apps. Never pay third-party 'account recovery' scammers.",
+    exactTerms: [
+      "tiktok",
+      "snapchat",
+      "snap",
+      "youtube",
+      "social media",
+      "hacked",
+      "locked out",
+      "changed my email",
+      "recover account",
+    ],
+    sourceTitle: "TikTok, Snapchat & Google Official Compromised Account Recovery Guides",
+    sourceUrl: "https://support.tiktok.com/en/log-in-troubleshoot/log-in/my-account-has-been-hacked",
+  },
 ];
 
 // Concept synonym expansion so semantic vector search links paraphrases ("can't log in" <-> "locked out" <-> "hijack")
@@ -283,6 +325,7 @@ const CONCEPT_SYNONYMS: Array<[RegExp, string]> = [
   [/\b(linked\s+devices?|linked\s+(?:my|her|his)\s+whatsapp|reading\s+(?:my|her|his)\s+(?:messages|chats)|checking\s+(?:my|her|his)\s+(?:messages|chats)|whatsapp\s+web|unlink|another\s+device)\b/gi, " concept_linked_devices_spying "],
   [/\b(account\s+i\s+(?:do\s+not|don'?t)\s+(?:have|own|recognise|recognize)|not\s+my\s+(?:bank\s+)?account|do\s+not\s+bank\s+with|don'?t\s+have\s+an?\s+account|\*919\*)\b/gi, " concept_unrecognised_account_sms "],
   [/\b(cookies?|session\s+hijack|infostealer|browser\s+extension|connected\s+apps?|oauth|authenticator|\bmfa\b|2\s*factor|linkedin|instagram|\big\b|x\.com|twitter|tweets?\s+(?:got\s+)?deleted|posts?,?\s+deleted|keeps\s+(?:getting\s+hacked|happening)|forwarding\s+rules?)\b/gi, " concept_persistent_cookie_oauth_hijack concept_account_hijack "],
+  [/\b(facebook|\bfb\b|instagram|\big\b|threads|tiktok|snapchat|\bsnap\b|youtube|social\s+media|video\s+selfie|accounts?\s+cent(?:re|er))\b/gi, " concept_social_media_hijack concept_account_hijack "],
 ];
 
 function tokenizeWords(text: string): string[] {

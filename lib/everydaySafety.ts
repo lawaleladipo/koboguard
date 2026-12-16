@@ -248,12 +248,20 @@ export function getContextualFollowUpChoices(params: {
       return [
         { label: "WhatsApp", prompt: "Show me how to lock my WhatsApp 6-digit PIN and linked devices." },
         { label: "Telegram", prompt: "Show me how to set my Telegram Two-Step password and recovery email." },
+        {
+          label: "Facebook, Instagram & social media",
+          prompt: "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+        },
         { label: "My SIM and bank app", prompt: "Show me how to protect my SIM card and bank app from fraud." },
       ];
     }
     return [
       { label: "WhatsApp", prompt: "Show me how to turn on WhatsApp Two-Step PIN and check Linked Devices." },
       { label: "Telegram", prompt: "Show me how to set a Telegram Two-Step password and recovery email." },
+      {
+        label: "Facebook, Instagram & social media",
+        prompt: "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+      },
       { label: "My SIM and bank app", prompt: "Show me how to protect my SIM card and banking app." },
     ];
   }
@@ -340,30 +348,83 @@ export function getContextualFollowUpChoices(params: {
     ];
   }
 
+  if (/still open the account|still fit open the account/.test(q)) {
+    if (lang === "Pidgin") {
+      return [
+        {
+          label: "Dem don lock me comot and change my email",
+          prompt:
+            "The attacker locked me out of my social media account and changed my email and phone number.",
+        },
+        {
+          label: "I still fit open am right now",
+          prompt:
+            "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+        },
+        {
+          label: "E still dey hack even with 2FA",
+          prompt:
+            "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+        },
+      ];
+    }
+    return [
+      {
+        label: "The attacker locked me out and changed my email",
+        prompt:
+          "The attacker locked me out of my social media account and changed my email and phone number.",
+      },
+      {
+        label: "I can still open the account right now",
+        prompt:
+          "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+      },
+      {
+        label: "It keeps getting hacked even with 2FA",
+        prompt:
+          "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+      },
+    ];
+  }
+
   if (mode === "ACCOUNT_HIJACK_RESCUE" || /which account|locked out/.test(q)) {
     if (lang === "Pidgin") {
       return [
         { label: "My WhatsApp account", prompt: "I am locked out of my WhatsApp account right now." },
         { label: "My Telegram account", prompt: "I am locked out of my Telegram account right now." },
         {
-          label: "Instagram, X, LinkedIn or Email (even with 2FA)",
+          label: "Facebook or Instagram",
+          prompt: "My Facebook or Instagram account was hacked and I need to recover it.",
+        },
+        {
+          label: "TikTok, Snapchat, X or LinkedIn",
+          prompt: "My TikTok, Snapchat, X, or LinkedIn account was hacked and I need to recover it.",
+        },
+        {
+          label: "Hacked even with 2FA / password reset",
           prompt:
             "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
         },
         { label: "My bank app too", prompt: "Someone may also have access to my bank account or OTPs." },
-        { label: "I still dey inside my account", prompt: "I still have access to my app and want to remove the intruder." },
       ];
     }
     return [
       { label: "My WhatsApp account", prompt: "Yes, I am currently locked out of my WhatsApp account." },
       { label: "My Telegram account", prompt: "Yes, I am currently locked out of my Telegram account." },
       {
-        label: "Instagram, X, LinkedIn or Email (even with 2FA)",
+        label: "Facebook or Instagram",
+        prompt: "My Facebook or Instagram account was hacked and I need to recover it.",
+      },
+      {
+        label: "TikTok, Snapchat, X or LinkedIn",
+        prompt: "My TikTok, Snapchat, X, or LinkedIn account was hacked and I need to recover it.",
+      },
+      {
+        label: "Hacked even with 2FA / password reset",
         prompt:
           "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
       },
       { label: "My bank app too", prompt: "I am worried my bank account or OTPs were exposed too." },
-      { label: "I still have access to my account", prompt: "No, I still have access and want to remove unfamiliar devices." },
     ];
   }
 
