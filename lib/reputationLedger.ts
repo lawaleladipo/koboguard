@@ -807,10 +807,9 @@ function summarizeCombinedPriorReport(
 
   return {
     state: "no_prior_reports",
-    badge: "No multi-day warning on file",
+    badge: "No reports yet",
     warningActive: false,
-    detailText:
-      "No active multi-day warning in this server's local ledger. (We have not found a public bank or NIBSS API for reported fraud accounts, so 'no warning on file' never guarantees safety.)",
+    detailText: "No reports yet. That doesn't mean it's safe.",
   };
 }
 
@@ -908,11 +907,11 @@ export function inspectBankAccountsInText(
       let priorState: PriorReportState = isLookupRateLimited ? "rate_limited" : "no_prior_reports";
       let priorBadge = isLookupRateLimited
         ? "Lookup rate limit reached"
-        : "No multi-day warning on file";
+        : "No reports yet";
       let warningActive = false;
       let communityNote = isLookupRateLimited
         ? rateLimitMessage
-        : `Local ledger check: Checked typed phone ${normalizedE164} and guessed 10-digit candidate ${guessed10}. No active multi-day warning in this server's local ledger. (We have not found a public bank or NIBSS fraud-account API.)`;
+        : `Checked typed phone ${normalizedE164} and guessed 10-digit candidate ${guessed10}. No reports yet. That doesn't mean it's safe.`;
 
       if (!isLookupRateLimited) {
         const phonePrior = summarizeCombinedPriorReport(

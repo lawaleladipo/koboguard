@@ -145,9 +145,9 @@ export function getOperationalLaunchGatesStatus(): OperationalLaunchGatesStatus 
 
 export const NO_GOOGLE_OR_GROQ_LIMITATIONS = {
   English:
-    "What this fallback basic check can and cannot catch: On our in-sample test set, non-AI rules alone caught only about half (56%, 14 of 25) of scam messages. It checks for *21* call-forwarding codes, balance-mismatch figures, risky email headers/attachments, and known flagged links, and it cannot transcribe voice notes, catch visual screenshot edits missed by OCR, or spot wording-only scams without known patterns. Always confirm every transfer inside your official bank app.",
+    "Our AI check could not run right now, so only basic rule, link, and email header checks ran. Basic checks can miss wording-only scams and edited screenshots. Confirm any transfer inside your official bank app.",
   Pidgin:
-    "Wetin dis fallback basic check fit catch and wetin e no fit catch: For our in-sample test set, local check alone catch only about half (56%, 14 out of 25) of scam messages. E dey check *21* call-divert code, balance mismatch number, bad email header/attachment, and known scam link, and e no fit read voice note, e no fit see photoshop screenshot edit if OCR miss am, and e fit miss sweet-mouth scam message wey no carry known code/link. Always confirm money inside your official bank app.",
+    "Our AI check no fit run right now, so na only basic rule, link, and email check run. Basic check fit miss sweet-mouth scam message or edited screenshot. Always confirm money inside your official bank app.",
 } as const;
 
 export function getRetentionWindowMs(): number {

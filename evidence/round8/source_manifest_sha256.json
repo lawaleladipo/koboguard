@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:3b29679352ad",
-  "fullTreeSha256": "3b29679352ad3b7ef78d40b6963b4e51d9235db0c44bf0adf43b65e2d6935df6",
-  "generatedAtUtc": "2026-12-16T23:22:48.396Z",
-  "fileCount": 139,
+  "digest": "tree-sha256:8665807527bf",
+  "fullTreeSha256": "8665807527bf0e0e11ce7eba6a50329ff0f1c3fa701eb6dc0b56b9f3f686ce92",
+  "generatedAtUtc": "2026-12-16T23:50:44.339Z",
+  "fileCount": 140,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -41,8 +41,8 @@
     },
     {
       "path": "__tests__/phase1Safety.test.ts",
-      "sha256": "6640ca38fc2e91b89f4fac9f597fcfbd3e37dfa0553201d0197eba4f5b4e7a5f",
-      "bytes": 14143
+      "sha256": "25e1d884ec4a018813892fe4095cbe58e04b07eba3c2fdd11e7218d3f9add0e8",
+      "bytes": 14242
     },
     {
       "path": "__tests__/phase2Security.test.ts",
@@ -61,13 +61,18 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "4f6548948d3facdd9138e5fa72faffc1e117ab8245261b7078eede5cdad4cf2f",
-      "bytes": 31034
+      "sha256": "bdf6a35f81151ce185f5340e669c6ef799af113c3cdf6f69137872fc06fa11b6",
+      "bytes": 32531
+    },
+    {
+      "path": "__tests__/phase6Fixes.test.ts",
+      "sha256": "3939243541ac1767ef18908359c62a1cc104270436a66dbabeb29bedb1b0a475",
+      "bytes": 5165
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
-      "sha256": "1ba61710bd3230ec23bf68a44e4f6d6e96ef6018caa130942ae8c0dbdf0fa83d",
-      "bytes": 90142
+      "sha256": "5e42bd0eb187325d37bad683c4ccca66156a156b087cb264e7794cdd3f5bde51",
+      "bytes": 90082
     },
     {
       "path": "__tests__/setup/offlineDns.ts",
@@ -206,8 +211,8 @@
     },
     {
       "path": "app/layout.tsx",
-      "sha256": "07529027b2ead325c77c93f50ae9e689c028028a7832a1ebf3776c1fa1929064",
-      "bytes": 3377
+      "sha256": "a3e14d01ebaf7fb25079891d39a54954110754ae0c37478802b7ebd75639704b",
+      "bytes": 3410
     },
     {
       "path": "app/manifest.ts",
@@ -221,8 +226,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "1dd30b4339d5e9659572c4b03456eb177b4d0aafdc6da4554f8e2807753d625c",
-      "bytes": 207989
+      "sha256": "003fdd06a7419b2c2bb2a07efcf6f96d6da1957f985d44cd538b11b2bccc5a0c",
+      "bytes": 209898
     },
     {
       "path": "app/privacy/page.tsx",
@@ -386,8 +391,8 @@
     },
     {
       "path": "lib/everydaySafety.ts",
-      "sha256": "9a3494c64d4fb997bfe5affd9216f08581202d846655b2bcad5b5e55fdfd5408",
-      "bytes": 55702
+      "sha256": "790918bb74f6c37c393fd88c78aa9cbe73b95f684aac892ff59c3ff22b05be52",
+      "bytes": 56395
     },
     {
       "path": "lib/feedbackStore.ts",
@@ -411,8 +416,8 @@
     },
     {
       "path": "lib/hybridRag.ts",
-      "sha256": "51ac1526b9e28bd6d2e0ec2b1e9bfa0455df2f726c8742b17a0a164026697ffb",
-      "bytes": 29728
+      "sha256": "b723b4d2b3388747a70b85ba8e685a51c2ffb2c4cabe8a7886e98c000bc4ee0b",
+      "bytes": 29764
     },
     {
       "path": "lib/imageDownscale.ts",
@@ -421,8 +426,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "f0c5d0581082b84d1405f6ba7de4b4444febb397eae11217d972aad454408da2",
-      "bytes": 216717
+      "sha256": "91a50ad21dbb316b714f14d2f91ac9358924eac059f0d75c582f71a40621bf67",
+      "bytes": 222495
     },
     {
       "path": "lib/linkXray.ts",
@@ -436,8 +441,8 @@
     },
     {
       "path": "lib/ndpaPrivacy.ts",
-      "sha256": "4794d3f58b25bcb2138ba8545628bb18d66d7284df9a50e6d7e33c9b7ba2a0d5",
-      "bytes": 13846
+      "sha256": "e8fa30472a4812657d4b54dd9c22838a4c119243a2566816b756562ce90429cf",
+      "bytes": 13294
     },
     {
       "path": "lib/observability.ts",
@@ -446,8 +451,8 @@
     },
     {
       "path": "lib/ocrPool.ts",
-      "sha256": "5ffbb8073353e84fdb8eb332b81ccb9d70cfda46c43ce3dd3c7d63bfccb69973",
-      "bytes": 6230
+      "sha256": "4c455ef6b0695797365506802575feee484646f38f015b9b6a32433dc1d54c4f",
+      "bytes": 8341
     },
     {
       "path": "lib/openRouterClient.ts",
@@ -456,8 +461,8 @@
     },
     {
       "path": "lib/outputSafety.ts",
-      "sha256": "9e468fcae317c107d56ba04668778fc935beb0ae5c0b538a553a3da953e35bbd",
-      "bytes": 22688
+      "sha256": "c6c9c386235d6547f3fc636ad90ca152f9fec043d0925cacd6e64ac18cf3c162",
+      "bytes": 23553
     },
     {
       "path": "lib/privacyNoticeVersion.ts",
@@ -481,8 +486,8 @@
     },
     {
       "path": "lib/reputationLedger.ts",
-      "sha256": "9d857a78d97e1dd856a08325003af86000c7335beb390ffdcf6768364ab85f9e",
-      "bytes": 41634
+      "sha256": "52125e8420e4fc2a66ba775da394805faad2605c01ae651b1863f11066a899ba",
+      "bytes": 41365
     },
     {
       "path": "lib/scamCoverageEvalSet.ts",
@@ -501,8 +506,8 @@
     },
     {
       "path": "lib/socialHardeningGuides.ts",
-      "sha256": "2236e8b02a96301a0ee7be37f287632ccb0cc298c4fd76222d94e22b55aa8b81",
-      "bytes": 49700
+      "sha256": "cc8efdc4d3135299b2d162e4a5d74af5685e8e70679e4c2aad4589ed0adebb90",
+      "bytes": 49671
     },
     {
       "path": "lib/submitterIdentity.ts",
@@ -516,8 +521,8 @@
     },
     {
       "path": "lib/telegramBot.ts",
-      "sha256": "f2f641ed0f0014bf7f46b4f3ad0e50819c73746d099d639500efd34b13a05aae",
-      "bytes": 19068
+      "sha256": "a725d5f6a34cc2a403fc1e59e74419e30aa5f4e01f1045d6b861b72c2337d2bb",
+      "bytes": 19183
     },
     {
       "path": "lib/telegramDedup.ts",
@@ -546,8 +551,8 @@
     },
     {
       "path": "next.config.ts",
-      "sha256": "b1a7ddf5f9ac9138d5449a508e02d4d0bdd0bb87ef64a0245099a3f24c388404",
-      "bytes": 3146
+      "sha256": "33a46d23c0561f6abae4fb208b9a12d5c131744a0c13d20b498c0b795cec2a84",
+      "bytes": 3155
     },
     {
       "path": "package-lock.json",
@@ -571,7 +576,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "6f180e39f560329260ca36d4134f6553c9a60ccf0a8d7fd7cbe9f87f7040d06a",
+      "sha256": "96f837717db4e2d8d7007c941b79b26180809f3a93e80fadc675fe2de518ee44",
       "bytes": 4788
     },
     {

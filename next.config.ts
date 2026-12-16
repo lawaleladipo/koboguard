@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
   skipMiddlewareUrlNormalize: true,
-  serverExternalPackages: ["tesseract.js"],
+  serverExternalPackages: ["tesseract.js", "sharp"],
   outputFileTracingIncludes: {
     "/api/agent": [
       "./node_modules/tesseract.js-core/**/*.wasm",

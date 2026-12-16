@@ -21,6 +21,7 @@ import {
   extractPlatformContext,
   getContextualFollowUpChoices,
   truncateUrlMiddle,
+  withPlatformContext,
 } from "@/lib/everydaySafety";
 import { CHECK_INCOMPLETE_CONFIDENCE, getCheckIncompleteCopy } from "@/lib/checkIncomplete";
 import { prepareImageForUpload } from "@/lib/imageDownscale";
@@ -889,20 +890,20 @@ function buildOfflinePersistentHijackResponse(): AgentResponse {
         headline: "Person fit don collect your account",
         tactic_tag: "Persistent Takeover: Stolen Cookies or Connected Apps",
         plain_language_bullets: [
-          "Password change and 2FA no go stop hacker if strange Connected App still get permission inside your X, Instagram, or LinkedIn to delete post or tweet.",
+          "Why e still dey happen: stolen login session and connected app dey bypass your password and 2FA. Password change alone no go stop hacker if old session cookie or connected app still dey active.",
           "Authenticator app only dey block login screen. If bad Chrome extension or virus dey your laptop, anytime you change password for dat same laptop, e go steal your new session cookie sharp-sharp.",
-          "Check Instagram Accounts Centre, X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
+          "Check Instagram Accounts Centre (accountscenter.instagram.com), X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
         ],
         what_to_do_next:
-          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 4 below.",
+          "Stop to dey change password for dat laptop! Use clean phone on mobile data sign out all sessions for Step 1 below.",
         tts_spoken_summary:
-          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
+          "Stolen login session and connected app dey bypass your password and 2FA. Leave your laptop first. Use clean phone sign out all sessions and comot Connected Apps, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
         action_cards: [
           {
             type: "CHECKLIST_STEP",
-            label: "Step 1: Comot Connected Apps, Accounts Centre links, and all sessions",
+            label: "Step 1: Sign out of all sessions and comot Connected Apps",
             payload:
-              "With your phone: for X go Settings, Security and account access, Apps and sessions, Connected apps (revoke strange apps and tap Log out of all other sessions). For Instagram go Settings, Accounts Centre, comot strange linked account and unknown devices. For LinkedIn comot Permitted services and end all sessions.",
+              "With your phone: for X go Settings, Security and account access, Apps and sessions, tap Log out of all other sessions and revoke strange Connected apps. For Instagram go Settings, Accounts Centre (accountscenter.instagram.com), log out unknown devices and comot strange linked account. For LinkedIn end all sessions and comot Permitted services.",
           },
           {
             type: "CHECKLIST_STEP",
@@ -937,20 +938,20 @@ function buildOfflinePersistentHijackResponse(): AgentResponse {
       headline: "Your account may have been taken over",
       tactic_tag: "Persistent Takeover: Session Cookies or Connected Apps",
       plain_language_bullets: [
-        "Changing passwords and 2FA fails when a third-party Connected App still holds write access on X, Instagram, or LinkedIn, allowing it to delete posts or tweets without logging in again.",
+        "Why this keeps happening: stolen login sessions and connected apps bypass your password and 2FA. Changing your password alone will not stop an attacker while an old session cookie or connected app is still active.",
         "An Authenticator app only guards the login screen. If a rogue browser extension or cookie-stealing malware is on your laptop, resetting passwords on that same computer hands the attacker your new logged-in session cookie immediately.",
-        "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.",
+        "Attackers also hide backdoors inside Meta Accounts Centre (accountscenter.instagram.com or accountscenter.facebook.com), X Delegate settings, or silent Gmail and Outlook forwarding rules.",
       ],
       what_to_do_next:
-        "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 4 below in order.",
+        "Stop resetting passwords on your laptop. Use a clean phone on mobile data and start by signing out of all sessions in Step 1 below.",
       tts_spoken_summary:
-        "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
+        "Stolen login sessions and connected apps bypass your password and two-factor authentication. Stop using your laptop to reset passwords. On a clean phone, sign out of all sessions and revoke Connected Apps, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
       action_cards: [
         {
           type: "CHECKLIST_STEP",
-          label: "Step 1: Revoke Connected Apps, Accounts Centre links, and all sessions",
+          label: "Step 1: Sign out of all sessions and revoke Connected Apps",
           payload:
-            "Using your phone: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and tap Log out of all other sessions under Sessions). On Instagram open Settings, Accounts Centre, remove unknown linked accounts, and log out unknown devices under Where you're logged in. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
+            "Using your phone: on X open Settings, Security and account access, Apps and sessions, tap Log out of all other sessions under Sessions, then open Connected apps to revoke unfamiliar apps. On Instagram open Settings, Accounts Centre (accountscenter.instagram.com), log out unknown devices under Where you're logged in, and remove unknown linked accounts. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
         },
         {
           type: "CHECKLIST_STEP",
@@ -1691,6 +1692,11 @@ export default function KoboGuardPage() {
   const [result, setResult] = useState<AgentResponse | null>(null);
   const [history, setHistory] = useState<Array<{ role: string; text: string }>>([]);
   const [rememberedPlatform, setRememberedPlatform] = useState<string | null>(null);
+  const lastOnlineCheckRef = useRef<{
+    query: string;
+    attachments: AttachedMediaItem[];
+    generatedLangs: Set<Language>;
+  } | null>(null);
 
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
@@ -1757,7 +1763,9 @@ export default function KoboGuardPage() {
     if (typeof window === "undefined") return;
     const isEmergency = showKillSwitch || result?.mode === "ACCOUNT_HIJACK_RESCUE";
     const completedNormalCheck =
-      Boolean(result) && result?.mode !== "ACCOUNT_HIJACK_RESCUE";
+      Boolean(result) &&
+      result?.mode !== "ACCOUNT_HIJACK_RESCUE" &&
+      !result?.case_id.startsWith("offline-");
     window.dispatchEvent(
       new CustomEvent("koboguard:ui-state", {
         detail: {
@@ -1794,6 +1802,17 @@ export default function KoboGuardPage() {
   const handleLanguageChange = (nextLang: Language) => {
     stopAudio();
     setLanguage(nextLang);
+    const snap = lastOnlineCheckRef.current;
+    if (
+      result &&
+      !result.case_id.startsWith("offline-") &&
+      !loading &&
+      snap &&
+      !snap.generatedLangs.has(nextLang) &&
+      hasStoredCloudConsent()
+    ) {
+      void executeAnalysisNow(snap.query, nextLang, undefined, true, snap.attachments, true);
+    }
   };
 
   const getUploadTooLargeMessage = (chosenLang: Language = language) =>
@@ -1953,18 +1972,17 @@ export default function KoboGuardPage() {
     }
   };
 
-  const handleCheckLinkButton = async () => {
-    try {
-      const clipText = await navigator.clipboard.readText();
-      if (clipText && clipText.trim()) {
-        setInputText((prev) => (prev ? `${prev}\n${clipText.trim()}` : clipText.trim()));
-        textareaRef.current?.focus();
-        return;
-      }
-    } catch {
-      // Clipboard read requires user permission on some mobile browsers
-    }
-    textareaRef.current?.focus();
+  // Focus the box and prefill "https://" so the user can paste or type the link straight away.
+  // No clipboard read: it prompted for permission and silently pasted unrelated text.
+  const handleCheckLinkButton = () => {
+    setInputText((prev) => (prev.trim() ? prev : "https://"));
+    const el = textareaRef.current;
+    if (!el) return;
+    el.focus();
+    requestAnimationFrame(() => {
+      const end = el.value.length;
+      el.setSelectionRange(end, end);
+    });
   };
 
   // Only says "sent" once the server confirms it (it used to say "saved" even when the request failed).
@@ -2133,24 +2151,27 @@ export default function KoboGuardPage() {
     overridePrompt?: string,
     overrideLang?: Language,
     offlineFallbackKind?: "hijack_fallback" | "secure_fallback" | "linked_devices_fallback",
-    explicitCloudConsent = cloudConsentGranted
+    explicitCloudConsent = cloudConsentGranted,
+    overrideAttachments?: AttachedMediaItem[],
+    isLanguageRetranslate = false
   ) => {
     const chosenLang = overrideLang ?? language;
     const query = (overridePrompt ?? inputText).trim();
+    const activeAttachments = overrideAttachments ?? mediaFiles;
     const detectedPlatFromQuery = extractPlatformContext(query);
     if (detectedPlatFromQuery) {
       setRememberedPlatform((prev) => (!overridePrompt || !prev ? detectedPlatFromQuery : prev));
     }
-    if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
+    if (!offlineFallbackKind && activeAttachments.length === 0 && isBareEmptyOrMetaInput(query)) {
       setResult(null);
       setEmptyPromptNotice(
-        "Paste the message, transfer alert, email, link, or account number you want to check, or upload a screenshot or voice note."
+        "Paste the message, transfer alert, email, link, or account number you want to check, or upload a screenshot."
       );
       textareaRef.current?.focus();
       return;
     }
 
-    const currentAttachments = [...mediaFiles];
+    const currentAttachments = [...activeAttachments];
     const currentBase64Total = currentAttachments.reduce((sum, m) => sum + m.base64.length, 0);
     if (currentBase64Total > MAX_TOTAL_BASE64_CHARS) {
       setError(getUploadTooLargeMessage(chosenLang));
@@ -2356,7 +2377,28 @@ export default function KoboGuardPage() {
         setWasDowngradedFromPreliminary(true);
       }
 
-      setResult(finalData);
+      setResult((prev) => {
+        if (isLanguageRetranslate && prev && prev.localized && finalData.localized) {
+          return {
+            ...finalData,
+            localized: {
+              ...finalData.localized,
+              ...prev.localized,
+              [chosenLang]: finalData.localized[chosenLang],
+            },
+          };
+        }
+        return finalData;
+      });
+      if (isLanguageRetranslate && lastOnlineCheckRef.current) {
+        lastOnlineCheckRef.current.generatedLangs.add(chosenLang);
+      } else {
+        lastOnlineCheckRef.current = {
+          query,
+          attachments: currentAttachments,
+          generatedLangs: new Set([chosenLang]),
+        };
+      }
       const detectedTurnPlatform =
         extractPlatformContext(query) ??
         extractPlatformContext(finalData.impersonated_brand) ??
@@ -2364,17 +2406,19 @@ export default function KoboGuardPage() {
       if (detectedTurnPlatform) {
         setRememberedPlatform((prev) => prev ?? detectedTurnPlatform);
       }
-      const attachmentNote =
-        currentAttachments.length > 0
-          ? ` [${currentAttachments.length} file(s): ${currentAttachments
-              .map((f) => f.name)
-              .join(", ")}]`
-          : "";
-      setHistory((prev) => [
-        ...prev,
-        { role: "user", text: `${query}${attachmentNote}`.trim() },
-        { role: "agent", text: finalData.headline },
-      ]);
+      if (!isLanguageRetranslate) {
+        const attachmentNote =
+          currentAttachments.length > 0
+            ? ` [${currentAttachments.length} file(s): ${currentAttachments
+                .map((f) => f.name)
+                .join(", ")}]`
+            : "";
+        setHistory((prev) => [
+          ...prev,
+          { role: "user", text: `${query}${attachmentNote}`.trim() },
+          { role: "agent", text: finalData.headline },
+        ]);
+      }
       if (!overridePrompt) setInputText("");
       setFollowUpText("");
       if (!fixedWorkflowOnly) setMediaFiles([]);
@@ -2642,6 +2686,7 @@ export default function KoboGuardPage() {
     setResult(null);
     setHistory([]);
     setRememberedPlatform(null);
+    lastOnlineCheckRef.current = null;
     setInputText("");
     setFollowUpText("");
     setMediaFiles([]);
@@ -3312,15 +3357,17 @@ export default function KoboGuardPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => requestUploadWithConsentCheck("audio")}
-                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
+                  disabled
+                  aria-disabled="true"
+                  title="Voice notes are not checked yet. Please type what was said."
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-not-allowed opacity-50 ${subtleBg}`}
                 >
                   <MicIcon />
-                  <span>Upload voice note</span>
+                  <span>Voice notes: coming soon</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => void handleCheckLinkButton()}
+                  onClick={handleCheckLinkButton}
                   className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
                 >
                   <LinkIcon />
@@ -4096,11 +4143,8 @@ export default function KoboGuardPage() {
                     </div>
                   </div>
                   <p className={`text-xs ${mutedText}`}>
-                    Reporting sends only this check&apos;s ID and verdict (no screenshot or voice
-                    note; any note is scrubbed of phone/account numbers).
-                  </p>
-                  <p className={`text-xs font-mono ${mutedText}`}>
-                    Case {result.case_id}
+                    Reporting sends only this check&apos;s verdict (no screenshot; any note is
+                    scrubbed of phone and account numbers).
                   </p>
                   {showMistakeNoteBox && !feedbackSent && (
                     <div className="flex gap-2 pt-1">
@@ -4458,7 +4502,14 @@ export default function KoboGuardPage() {
                   <button
                     key={chip.label}
                     type="button"
-                    onClick={() => void runAnalysis(chip.prompt)}
+                    onClick={() =>
+                      void runAnalysis(
+                        withPlatformContext(
+                          chip.prompt,
+                          rememberedPlatform ?? extractPlatformContext(result.impersonated_brand)
+                        )
+                      )
+                    }
                     className={`min-h-[44px] px-3.5 py-2 rounded-sm border-2 text-xs font-extrabold cursor-pointer hover:border-[#0B6E4F] ${subtleBg}`}
                   >
                     {chip.label}

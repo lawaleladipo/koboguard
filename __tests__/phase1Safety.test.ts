@@ -245,7 +245,7 @@ describe("applyOutputSafety, every user-visible text field", () => {
     const rawView = view({
       plain_language_bullets: [
         "Open https://www.facebook.com/scentreset or meta.com/scentreset to recover your Facebook.",
-        "For Instagram, try instagram.com/scentreset or https://fake-ig-recovery.net/appeal right away.",
+        "For Instagram, open accounts.scentreset.meta.com or instagram.com/scentreset or https://fake-ig-recovery.net/appeal right away.",
         "Check emails from security@mail.instagram.com and open instagram.com/hacked or facebook.com/hacked.",
       ],
       what_to_do_next:
@@ -271,6 +271,7 @@ describe("applyOutputSafety, every user-visible text field", () => {
     expect(serialized).not.toContain("random-invented-slug");
     expect(serialized).toContain(REMOVED_LINK_PLACEHOLDER);
     expect(serialized).toContain("instagram.com/hacked");
+    expect(serialized).toContain("accountscenter.instagram.com");
     expect(serialized).toContain("facebook.com/hacked");
     expect(serialized).toContain("facebook.com/login/identify");
     expect(serialized).toContain("accounts.snapchat.com");

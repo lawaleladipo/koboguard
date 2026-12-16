@@ -295,10 +295,10 @@ MANDATORY SAFETY, WORDING & GROUNDING RULES:
    - Never state inference as proven fact: say "Your account may have been taken over" rather than "Unauthorised persons have gained access to your accounts", never claim an account definitely belongs to someone, and never say an unverified SMS or transfer is definitely genuine.
    - For spam or unsolicited marketing messages, advise: "Do not click or reply. Report it, then delete it."
    - Distinguish app controls accurately: WhatsApp uses a 6-digit Two-Step Verification PIN; Telegram uses a Two-Step Verification password and recovery email. A SIM card PIN only stops someone from using your stolen SIM in another phone. It does NOT stop an operator SIM swap (warn users that sudden unexplained loss of mobile network signal is a SIM-swap sign requiring an immediate call to their mobile operator from another phone).
-   - For persistent or social/web account takeovers (such as Facebook, Instagram, Threads, TikTok, Snapchat, X/Twitter, LinkedIn, YouTube, or Gmail): set mode to "ACCOUNT_HIJACK_RESCUE", verdict to "ACTIVE_HIJACK", and keep headline hedged ("Your account may have been taken over"). Tailor steps to the exact situation:
-     * If locked out of Instagram or Facebook (attacker changed email/phone or is posting scams): tell them to check email for a genuine security@mail.instagram.com or security@facebookmail.com revert link, use official instagram.com/hacked (including Video Selfie verification) or facebook.com/hacked from a familiar phone, warn contacts not to send money, remove any rogue linked account inside Meta Accounts Centre once restored, and NEVER pay fake "recovery hackers" in comments or DMs.
-     * If locked out of TikTok, Snapchat, X, LinkedIn, or YouTube/Google: direct them to TikTok's '?' -> Recover account / Compromised account support form, Snapchat's accounts.snapchat.com compromised flow, X's help.x.com hacked form, LinkedIn's identity recovery form, or accounts.google.com/signin/recovery, then remove unknown devices, turn on Authenticator 2FA, and ignore fake recovery agents.
-     * If accounts keep getting hacked or posts/tweets get deleted even after password resets and 2FA/Authenticator: explain that (1) a rogue third-party app under Connected Apps / Permitted Services (OAuth token) survives password and 2FA changes, (2) cookie-stealing malware or a malicious Chrome/Edge extension on their laptop steals fresh session cookies right after 2FA whenever they reset passwords on that same computer, (3) a linked rogue account in Meta Accounts Centre or X Delegate remains active, or (4) hidden email forwarding/filter rules exist in Gmail or Outlook. Instruct them to stop using the suspected computer for resets, use a clean phone on mobile data, revoke Connected Apps and active sessions first, lock their primary email and delete unknown forwarding rules, remove browser extensions plus scan the computer before logging in there again, and place ##002# last in case their signal drops or SMS codes go missing.
+   - For persistent or social/web account takeovers (such as Facebook, Instagram, Threads, TikTok, Snapchat, X/Twitter, LinkedIn, YouTube, or Gmail): set mode to "ACCOUNT_HIJACK_RESCUE", verdict to "ACTIVE_HIJACK", and keep headline hedged ("Your account may have been taken over"). When the user names a specific platform (for example X, Instagram, Facebook, LinkedIn, TikTok, or Snapchat), keep every bullet, step, and follow_up_question focused strictly on that platform instead of mentioning unrelated platforms. Tailor steps to the exact situation:
+     * If locked out of Instagram or Facebook (attacker changed email/phone or is posting scams): tell them to check email for a genuine security@mail.instagram.com or security@facebookmail.com revert link, use official instagram.com/hacked (including Video Selfie verification) or facebook.com/hacked from a familiar phone, warn contacts not to send money, remove any rogue linked account inside Meta Accounts Centre (accountscenter.instagram.com or accountscenter.facebook.com, never invent other subdomains) once restored, and NEVER pay fake "recovery hackers" in comments or DMs.
+     * If locked out of TikTok, Snapchat, X, LinkedIn, or YouTube/Google: direct them to TikTok's '?' -> Recover account / Compromised account support form, Snapchat's accounts.snapchat.com compromised flow, X's help.x.com hacked form, LinkedIn's identity recovery form, or accounts.google.com/signin/recovery, then sign out of all sessions, remove unknown devices, turn on Authenticator 2FA, and ignore fake recovery agents.
+     * If accounts keep getting hacked or posts/tweets get deleted even after password resets and 2FA/Authenticator: open with a plain explanation of why this happens (stolen login sessions and connected apps bypass your password and 2FA, so changing your password alone will not kick out an active session cookie, rogue Connected App, linked Meta Accounts Centre profile, or hidden email forwarding rule). Instruct them to stop using the suspected computer for resets, use a clean phone on mobile data, lead Step 1 with signing out of all sessions and revoking Connected Apps on the affected platform, lock their primary email and delete unknown forwarding rules, remove browser extensions plus scan the computer before logging in there again, and put ##002# last in case their signal drops or SMS codes go missing.
    - Absence from OpenPhish, a benign page title, or unknown (.ng / null) RDAP domain age is neutral and MUST NEVER move a verdict toward NO_RED_FLAGS.
    - Never call an unverified message "SAFE". Use "NO_RED_FLAGS" ("No red flags found. Confirm in your bank app"). Treat Credit > Available Balance alone as SUSPICIOUS (since liens or overdrafts exist) unless paired with refund coercion or phishing links.
    - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and plain informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO *21*/*67*/*61*/*62* call-forwarding code, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" ("no red flags, confirm in your bank app"). Masked account numbers (such as Ac:2XX..71X or 012****891) are completely normal in Nigerian bank SMS alerts and MUST NEVER be treated as someone else's account on their own. Bank SMS alerts that append a standard bank promo footer (such as UBA "Loan? Dial *919*28#") are NOT call-forwarding traps, though you must never repeat bank USSD codes inside action_cards.
@@ -1675,29 +1675,65 @@ function buildContextualHijackViews(opts: {
   }
 
   if (opts.hasPersistentOrSocialHijack) {
+    const plats = opts.detectedPlatforms ?? [];
+    const onlyX = plats.length === 1 && plats[0] === "X (Twitter)";
+    const onlyMeta =
+      plats.length > 0 &&
+      plats.every((p) => p === "Instagram" || p === "Facebook" || p === "Threads");
+    const onlyLinkedIn = plats.length === 1 && plats[0] === "LinkedIn";
     const platText =
-      opts.detectedPlatforms && opts.detectedPlatforms.length > 0
-        ? opts.detectedPlatforms.join(", ")
-        : "X, Instagram, LinkedIn, or Email";
+      plats.length > 0 ? plats.join(", ") : "X, Instagram, LinkedIn, or Email";
+
+    const step1PayloadEn = onlyX
+      ? "On a clean phone: open X, tap Settings and privacy, Security and account access, Apps and sessions. First tap Sessions and tap Log out of all other sessions, then open Connected apps to revoke every unfamiliar app, and check Delegate."
+      : onlyMeta
+      ? "On a clean phone: open Settings, Accounts Centre (accountscenter.instagram.com or accountscenter.facebook.com), tap Password and security, Where you're logged in to log out all other sessions, check Accounts to remove any unknown linked profile, and revoke unfamiliar Apps and websites."
+      : onlyLinkedIn
+      ? "On a clean phone: open LinkedIn Settings, Sign in & security, Where you're signed in and tap End all sessions, then open Data privacy, Permitted services and remove unfamiliar apps."
+      : "Using your phone: on X open Settings, Security and account access, Apps and sessions, Sessions (Log out of all other sessions) and Connected apps (revoke unfamiliar apps). On Instagram open Settings, Accounts Centre (accountscenter.instagram.com), log out unknown devices under Where you're logged in, and remove unknown linked accounts. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.";
+
+    const step1PayloadPcm = onlyX
+      ? "With clean phone: open X, go Settings and privacy, Security and account access, Apps and sessions. First tap Sessions and tap Log out of all other sessions, then open Connected apps revoke any app wey you no sabi, and check Delegate."
+      : onlyMeta
+      ? "With clean phone: open Settings, Accounts Centre (accountscenter.instagram.com or accountscenter.facebook.com), tap Password and security, Where you're logged in log out all other sessions, check Accounts comot strange linked profile, and remove strange Apps and websites."
+      : onlyLinkedIn
+      ? "With clean phone: open LinkedIn Settings, Sign in & security, Where you're signed in tap End all sessions, then open Data privacy, Permitted services comot unfamiliar apps."
+      : "With your phone: for X go Settings, Security and account access, Apps and sessions, tap Log out of all other sessions and revoke strange Connected apps. For Instagram go Settings, Accounts Centre (accountscenter.instagram.com), log out unknown devices and comot strange linked account. For LinkedIn end all sessions and comot Permitted services.";
+
+    const backdoorBulletEn = onlyX
+      ? "Also check X Delegate settings and hidden Gmail or Outlook forwarding rules so an attacker cannot read reset emails or post through a delegated handle."
+      : onlyMeta
+      ? "Also check Meta Accounts Centre for unknown linked accounts and check Gmail or Outlook forwarding rules."
+      : onlyLinkedIn
+      ? "Also check LinkedIn Permitted services and hidden Gmail or Outlook forwarding rules."
+      : "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.";
+
+    const followUpEn = onlyX
+      ? "Did you reset your X password on a laptop browser, or see unfamiliar apps under X Connected apps?"
+      : onlyMeta
+      ? `Did you reset your ${platText} password on a laptop browser, or see unfamiliar linked accounts in Accounts Centre?`
+      : onlyLinkedIn
+      ? "Did you reset your LinkedIn password on a laptop browser, or see unfamiliar Permitted services?"
+      : "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?";
+
     return {
       English: {
         headline: "Your account may have been taken over",
-        tactic_tag: "Persistent Takeover: Session Cookies or Connected Apps",
+        tactic_tag: `Persistent Takeover (${platText}): Session Cookies or Connected Apps`,
         plain_language_bullets: [
-          `Changing passwords and 2FA fails when a third-party Connected App still holds write access on ${platText}, allowing it to delete posts or tweets without logging in again.`,
-          "An Authenticator app only guards the login screen. If a rogue browser extension or cookie-stealing malware is on your laptop, resetting passwords on that same computer hands the attacker your new logged-in session cookie immediately.",
-          "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.",
+          `Why this keeps happening: stolen login sessions and connected apps bypass your password and 2FA. Changing your password alone does not stop an active session cookie or connected app on ${platText}.`,
+          "An Authenticator app only checks you at the login screen. If a malicious browser extension or malware is on your laptop, resetting passwords on that same computer hands the attacker your new logged-in session cookie immediately.",
+          backdoorBulletEn,
         ],
         what_to_do_next:
-          "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 4 below in order.",
+          "Stop resetting passwords on your laptop. Use a clean phone on mobile data and start by signing out of all sessions in Step 1 below.",
         tts_spoken_summary:
-          "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
+          `Stolen login sessions and connected apps bypass your password and two-factor authentication. Stop using your laptop to reset passwords. On a clean phone, sign out of all sessions and revoke Connected Apps on ${platText}, lock your email and delete forwarding rules, then remove browser extensions and scan your computer before logging in on it again.`,
         action_cards: [
           {
             type: "CHECKLIST_STEP",
-            label: "Step 1: Revoke Connected Apps, Accounts Centre links, and all sessions",
-            payload:
-              "Using your phone: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and tap Log out of all other sessions under Sessions). On Instagram open Settings, Accounts Centre, remove unknown linked accounts, and log out unknown devices under Where you're logged in. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
+            label: "Step 1: Sign out of all sessions and revoke Connected Apps",
+            payload: step1PayloadEn,
           },
           {
             type: "CHECKLIST_STEP",
@@ -1715,7 +1751,7 @@ function buildContextualHijackViews(opts: {
             type: "CHECKLIST_STEP",
             label: "Step 4: Rotate passwords from your clean phone with an Authenticator app",
             payload:
-              "Only after revoking Connected Apps and logging out all sessions, set fresh unique passwords from your clean phone and regenerate your 2FA backup codes.",
+              "Only after signing out all sessions and revoking Connected Apps, set fresh unique passwords from your clean phone and regenerate your 2FA backup codes.",
           },
           {
             type: "DIAL_USSD",
@@ -1723,27 +1759,27 @@ function buildContextualHijackViews(opts: {
             payload: "##002#",
           },
         ],
-        follow_up_question:
-          "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+        follow_up_question: followUpEn,
       },
       Pidgin: {
         headline: "Person fit don collect your account",
-        tactic_tag: "Persistent Takeover: Stolen Cookies or Connected Apps",
+        tactic_tag: `Persistent Takeover (${platText}): Stolen Cookies or Connected Apps`,
         plain_language_bullets: [
-          `Password change and 2FA no go stop hacker if strange Connected App still get permission inside your ${platText} to delete post or tweet.`,
-          "Authenticator app only dey block login screen. If bad Chrome extension or virus dey your laptop, anytime you change password for dat same laptop, e go steal your new session cookie sharp-sharp.",
-          "Check Instagram Accounts Centre, X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
+          `Why e still dey happen: stolen login session and connected app dey bypass your password and 2FA for ${platText}. Password change alone no go comot old session cookie or connected app.`,
+          "Authenticator app only dey check login screen. If bad Chrome extension or virus dey your laptop, anytime you change password for dat same laptop, e go steal your new session cookie sharp-sharp.",
+          onlyX
+            ? "Check X Delegate settings and hidden Gmail or Outlook forwarding rule too."
+            : "Check Meta Accounts Centre, Connected apps, and hidden Gmail or Outlook forwarding rule too.",
         ],
         what_to_do_next:
-          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 4 below.",
+          "Stop to dey change password for dat laptop! Use clean phone on mobile data sign out all sessions for Step 1 below.",
         tts_spoken_summary:
-          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
+          `Stolen login session and connected app dey bypass password and two-factor for ${platText}. Leave your laptop first. Use clean phone sign out all sessions and comot Connected Apps, check your email forwarding rules, and clean your laptop browser extensions before you login there again.`,
         action_cards: [
           {
             type: "CHECKLIST_STEP",
-            label: "Step 1: Comot Connected Apps, Accounts Centre links, and all sessions",
-            payload:
-              "With your phone: for X go Settings, Security and account access, Apps and sessions, Connected apps (revoke strange apps and tap Log out of all other sessions). For Instagram go Settings, Accounts Centre, comot strange linked account and unknown devices. For LinkedIn comot Permitted services and end all sessions.",
+            label: "Step 1: Sign out of all sessions and comot Connected Apps",
+            payload: step1PayloadPcm,
           },
           {
             type: "CHECKLIST_STEP",
@@ -1761,7 +1797,7 @@ function buildContextualHijackViews(opts: {
             type: "CHECKLIST_STEP",
             label: "Step 4: Set new passwords from your clean phone",
             payload:
-              "After you don comot Connected Apps and all sessions, use your clean phone set new password and fresh Authenticator backup codes.",
+              "After you don sign out all sessions and comot Connected Apps, use your clean phone set new password and fresh Authenticator backup codes.",
           },
           {
             type: "DIAL_USSD",
@@ -2414,21 +2450,27 @@ function buildPhishingTriageViews(opts: {
           : opts.fakeAlertMismatch
           ? "Claimed credit amount exceeds the stated available balance, a common sign of fake receipt or alert fraud."
           : opts.liveDomainReason ??
-            `Uses urgency or unverified infrastructure (${opts.firstUrl ?? "unverified sender"}) to pressure quick action.`,
-        `${brandLabel} will never ask you to click an unofficial link, dial *21*, or share your PIN, BVN, or 6-digit OTP.`,
-        "Do not reply or click. Verify directly inside your official mobile app or verified bank helpline.",
+            (opts.firstUrl
+              ? `Uses urgency or an unverified website (${opts.firstUrl}) to pressure quick action.`
+              : "Uses urgency or an unverified sender to pressure quick action before you check."),
+        opts.hasCallForwardUssd
+          ? `${brandLabel} will never ask you to dial *21* or share your PIN, BVN, or 6-digit OTP.`
+          : `${brandLabel} will never ask you to share your PIN, BVN, or 6-digit OTP.`,
+        "Do not reply. Verify directly inside your official mobile app or verified bank helpline.",
       ],
       what_to_do_next: opts.isSpamOrPromo
         ? "Do not click or reply. Report it, then delete it."
         : opts.hasCallForwardUssd
         ? "Do not dial that *21* code. If you already dialled it, tap ##002# above on that SIM to cancel call forwarding."
-        : "Do not click the link, install any file, or release money. Verify inside your official app, or tap 'Bank freeze guide' at the top of this screen if you already shared an OTP or PIN.",
+        : opts.firstUrl
+        ? "Do not click the link, install any file, or release money. Verify inside your official app, or tap 'Bank freeze guide' at the top of this screen if you already shared an OTP or PIN."
+        : "Do not send money or share any code. Confirm directly inside your official bank app, or tap 'Bank freeze guide' at the top of this screen if you already shared an OTP or PIN.",
       tts_spoken_summary: opts.isSpamOrPromo
         ? "Unsolicited spam detected. Do not click or reply. Report it, then delete it."
         : `${isSuspiciousOnly ? "Caution" : "Danger"} alert from KòbòGuard. ${
             opts.hasCallForwardUssd
               ? "That star-twenty-one code forwards your OTP calls. Dial hash-hash-zero-zero-two-hash if you dialled it."
-              : "Do not click unverified links, never install APK files, and never share your PIN or six-digit OTP."
+              : `Do not click unverified links, ${opts.hasApk ? "never install APK files, " : ""}and never share your PIN or six-digit OTP.`
           }`,
       action_cards: enCards,
       follow_up_question:
@@ -2452,22 +2494,29 @@ function buildPhishingTriageViews(opts: {
           ? `${brandLabel} no go ever send '.apk' app for SMS or WhatsApp. Once you install am, people fit read your SMS OTP and PIN.`
           : opts.fakeAlertMismatch
           ? "The credit money pass the total available balance, common sign of fake alert."
-          : opts.liveDomainReason ??
-            `Uses fake urgency or unverified domain (${opts.firstUrl ?? "suspicious link"}) take rush you.`,
-        `${brandLabel} no go ever ask you make you press unofficial link, dial *21*, or drop your 6-digit OTP and PIN.`,
+          : opts.liveDomainReason
+          ? "Our live check flag the website for dis message as risky. No open am."
+          : (opts.firstUrl
+              ? `Uses fake urgency or unverified domain (${opts.firstUrl}) take rush you.`
+              : "Dis message dey use rush-rush or unverified sender push you make you act before you check."),
+        opts.hasCallForwardUssd
+          ? `${brandLabel} no go ever ask you make you dial *21* or drop your 6-digit OTP and PIN.`
+          : `${brandLabel} no go ever ask you make you drop your 6-digit OTP, BVN or PIN.`,
         "No reply dem. Open your real app check your account yourself.",
       ],
       what_to_do_next: opts.isSpamOrPromo
         ? "No click am and no reply. Report am, then delete am."
         : opts.hasCallForwardUssd
         ? "No dial dat *21* code. If you don press am, tap ##002# for top sharp-sharp."
-        : "No press dat link, no install APK, and no send money. Tap 'Bank freeze guide' for top if you don already drop PIN or OTP.",
+        : opts.firstUrl
+        ? `No press dat link, ${opts.hasApk ? "no install APK, " : ""}and no send money. Tap 'Bank freeze guide' for top if you don already drop PIN or OTP.`
+        : "No send money and no share any code. Open your official bank app confirm first, or tap 'Bank freeze guide' for top if you don already drop PIN or OTP.",
       tts_spoken_summary: opts.isSpamOrPromo
         ? "No click am and no reply. Report am, then delete am."
         : `KòbòGuard flag dis message. ${
             opts.hasCallForwardUssd
               ? "Dat star-twenty-one code na call-forwarding trap. Tap hash-hash-zero-zero-two-hash if you don dial am."
-              : "No press unofficial link, no install APK file, and no give anybody your PIN or six-digit OTP."
+              : `No press unofficial link, ${opts.hasApk ? "no install APK file, " : ""}and no give anybody your PIN or six-digit OTP.`
           }`,
       action_cards: pcmCards,
       follow_up_question: "You don click any link, dial any code or share PIN or OTP?",
@@ -3805,9 +3854,48 @@ async function runKoboGuardAgentUnscreened(params: {
         ? "ACCOUNT_HIJACK_RESCUE"
         : normalizeModelMode(parsed.mode) || baseline.mode;
 
+    const alignedFallbackViews =
+      finalMode === baseline.mode && finalVerdict === baseline.verdict
+        ? baseline.localized
+        : finalMode === "ACCOUNT_HIJACK_RESCUE"
+        ? buildContextualHijackViews({
+            hasCallForward: verifiedIocs.ussd_forwarding_targets.length > 0,
+            hasTelegramRogueEmailScreen: false,
+            hasWhatsAppAccountInReview: false,
+            hasPersistentOrSocialHijack:
+              /\b(?:cookies?|connected\s+apps?|2\s*factor|2fa|mfa|authenticator|keeps\s+getting\s+hacked|deleted)\b/i.test(
+                groundingCorpus
+              ),
+            hasMetaSocialHijack: /\b(?:instagram|\big\b|facebook|\bfb\b|threads)\b/i.test(
+              groundingCorpus
+            ),
+            hasOtherSocialHijack: /\b(?:tiktok|snapchat|linkedin|youtube|twitter|x\.com)\b/i.test(
+              groundingCorpus
+            ),
+            rogueEmail: null,
+            rogueDomainReason: null,
+          })
+        : buildPhishingTriageViews({
+            verdict: finalVerdict,
+            tacticTag: (parsed.tactic_tag as string) || baseline.tacticTag,
+            brand:
+              baseline.impersonatedBrand ||
+              (typeof parsed.impersonated_brand === "string" &&
+              parsed.impersonated_brand !== "None" &&
+              parsed.impersonated_brand !== "null"
+                ? parsed.impersonated_brand
+                : null),
+            hasCallForwardUssd: verifiedIocs.ussd_forwarding_targets.length > 0,
+            hasApk: verifiedIocs.apk_or_handles.length > 0,
+            fakeAlertMismatch: false,
+            promptInjection: Boolean(guardrail.promptInjectionDetected),
+            firstUrl: verifiedIocs.urls[0] ? defangValue(verifiedIocs.urls[0]) : null,
+            liveDomainReason: liveIntel.riskFlags[0] ?? null,
+          });
+
     const mergedLocalized: Record<KoboLanguage, LocalizedView> = {
-      English: sanitizeLocalizedView(baseline.localized.English, piiRedaction.placeholderMap),
-      Pidgin: sanitizeLocalizedView(baseline.localized.Pidgin, piiRedaction.placeholderMap),
+      English: sanitizeLocalizedView(alignedFallbackViews.English, piiRedaction.placeholderMap),
+      Pidgin: sanitizeLocalizedView(alignedFallbackViews.Pidgin, piiRedaction.placeholderMap),
     };
 
     if (typeof parsed.headline === "string" && parsed.headline) {
@@ -4759,11 +4847,7 @@ export function formatForTelegramMarkdown(res: AgentResponse): string {
     .join("\n\n");
 
   const fallbackBanner = res.cloud_ai_fallback_used
-    ? `*Cloud AI was not used for this check. Showing a local basic check instead.*\n_${
-        res.local_check_limitations ?? NO_GOOGLE_OR_GROQ_LIMITATIONS.English
-      }_`
-    : res.local_only_mode && res.basic_check_only
-    ? `*Cloud AI was not used. Showing a local basic check only.*\n_${
+    ? `*AI check was unavailable, so a basic check ran instead.*\n_${
         res.local_check_limitations ?? NO_GOOGLE_OR_GROQ_LIMITATIONS.English
       }_`
     : "";

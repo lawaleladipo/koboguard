@@ -180,6 +180,22 @@ export function extractPlatformContext(raw?: string | null): string | null {
   return `${found.slice(0, -1).join(", ")} and ${found[found.length - 1]}`;
 }
 
+/**
+ * Follow-up chips send a short canned sentence ("Yes, I clicked the link"). Once the user has
+ * named a platform, prefix it so the next answer stays about that platform and does not drift
+ * to unrelated apps. Prompts that already name it, or that match an exact offline-guide
+ * trigger, are left untouched.
+ */
+export function withPlatformContext(prompt: string, platform?: string | null): string {
+  const p = platform?.trim();
+  if (!p) return prompt;
+  if (extractPlatformContext(prompt)) return prompt;
+  if (/^I want to secure my account and protect my WhatsApp, Telegram, and SIM card\.?$/i.test(prompt)) {
+    return prompt;
+  }
+  return `(About my ${p} account) ${prompt}`;
+}
+
 export function getContextualFollowUpChoices(params: {
   question?: string;
   mode: "PHISHING_TRIAGE" | "ACCOUNT_HIJACK_RESCUE" | "ACCOUNT_HARDENING";

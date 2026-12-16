@@ -152,24 +152,84 @@ function release(slot: Slot): void {
   else slot.busy = false;
 }
 
+function countReadableAlphaNum(text: string): number {
+  return (text ?? "").replace(/[^a-zA-Z0-9]/g, "").length;
+}
+
+function ocrQualityScore(text: string, confidence: number): number {
+  const chars = countReadableAlphaNum(text);
+  if (chars === 0) return 0;
+  return chars * (0.5 + Math.max(0, Math.min(100, confidence)) / 100);
+}
+
 /**
- * Reads the text in one image. Returns `null` when the pool is saturated (caller treats the frame
- * as unread), and `{ text: "", confidence: 0 }` when OCR itself failed.
+ * Prepares an inverted, normalised greyscale PNG when a screenshot is dark-mode (low mean
+ * luminance) or when Pass 1 returned very little text, so white-on-black SMS/social screenshots
+ * get a clean second OCR pass.
+ */
+async function buildDarkModeInvertedBuffer(
+  buf: Buffer,
+  firstPassWeak: boolean
+): Promise<Buffer | null> {
+  try {
+    const sharpMod = await import("sharp");
+    const sharp = sharpMod.default;
+    const stats = await sharp(buf).stats();
+    const channels = stats.channels.slice(0, 3);
+    if (channels.length === 0) return null;
+    const meanLum = channels.reduce((sum, c) => sum + c.mean, 0) / channels.length;
+    const isDarkMode = meanLum < 110;
+    if (!isDarkMode && !firstPassWeak) return null;
+    return await sharp(buf).greyscale().negate({ alpha: false }).normalise().png().toBuffer();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads the text in one image, automatically retrying with an inverted + normalised greyscale
+ * pass on dark-mode or low-yield screenshots. Returns `null` when the pool is saturated (caller
+ * treats the frame as unread), and `{ text: "", confidence: 0 }` when OCR itself failed.
  */
 export async function recognizeImage(buf: Buffer): Promise<{ text: string; confidence: number } | null> {
   const slot = await acquire();
   if (!slot) return null;
   try {
     const worker = await ensureWorker(slot);
-    const workerFailure = new Promise<never>((_, reject) => {
-      slot.onError = (err) => reject(err instanceof Error ? err : new Error(String(err)));
-    });
-    const rec = await withTimeout(
-      Promise.race([worker.recognize(buf), workerFailure]),
-      FRAME_TIMEOUT_MS,
-      "ocr-frame"
-    );
-    return { text: rec.data.text ?? "", confidence: Math.round(rec.data.confidence ?? 0) };
+    const runPass = async (inputBuf: Buffer) => {
+      const workerFailure = new Promise<never>((_, reject) => {
+        slot.onError = (err) => reject(err instanceof Error ? err : new Error(String(err)));
+      });
+      try {
+        return await withTimeout(
+          Promise.race([worker.recognize(inputBuf), workerFailure]),
+          FRAME_TIMEOUT_MS,
+          "ocr-frame"
+        );
+      } finally {
+        slot.onError = null;
+      }
+    };
+
+    const rec1 = await runPass(buf);
+    const text1 = rec1.data.text ?? "";
+    const conf1 = Math.round(rec1.data.confidence ?? 0);
+    const chars1 = countReadableAlphaNum(text1);
+    const firstPassWeak = chars1 < 24 || conf1 < 62;
+
+    if (firstPassWeak || conf1 < 80) {
+      const invertedBuf = await buildDarkModeInvertedBuffer(buf, firstPassWeak);
+      if (invertedBuf) {
+        const rec2 = await runPass(invertedBuf);
+        const text2 = rec2.data.text ?? "";
+        const conf2 = Math.round(rec2.data.confidence ?? 0);
+        if (ocrQualityScore(text2, conf2) > ocrQualityScore(text1, conf1)) {
+          return { text: text2, confidence: conf2 };
+        }
+      }
+    }
+
+    return { text: text1, confidence: conf1 };
   } catch {
     // A failed or hung worker may be in a bad state: replace it.
     await discardWorker(slot);
