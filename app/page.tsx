@@ -26,6 +26,12 @@ import { prepareImageForUpload } from "@/lib/imageDownscale";
 import { progressMessage } from "@/lib/progressMessages";
 import { PRIVACY_NOTICE_VERSION } from "@/lib/privacyNoticeVersion";
 import {
+  HARDENING_GUIDES_BY_PLATFORM,
+  HARDENING_PLATFORM_OPTIONS,
+  detectHardeningPlatformFromPrompt,
+  type HardeningPlatformId,
+} from "@/lib/socialHardeningGuides";
+import {
   MAX_AGENT_BODY_BYTES,
   MAX_MEDIA_ITEMS,
   MAX_RAW_UPLOAD_BYTES,
@@ -600,81 +606,11 @@ function buildOfflineHijackResponse(): AgentResponse {
   };
 }
 
-function buildOfflineSecureAccountResponse(): AgentResponse {
-  const mkView = (lang: Language): LocalizedView => {
-    if (lang === "Pidgin") {
-      return {
-        headline: "Protect Your WhatsApp, Telegram & SIM Card",
-        tactic_tag: "Account Security Guide",
-        plain_language_bullets: [
-          "Watch out for SIM swap: if your phone network bar quench suddenly for no reason, use another phone call your network operator immediately.",
-        ],
-        what_to_do_next: "Complete Step 1 through Step 4 below.",
-        tts_spoken_summary:
-          "Four steps to protect your account: clear call forwarding with hash-hash-zero-zero-two-hash, remove unknown linked devices, set a six-digit PIN in WhatsApp and a Two-Step password in Telegram, and set a SIM lock PIN against phone theft.",
-        action_cards: [
-          {
-            type: "DIAL_USSD",
-            label: "Step 1: Clear any call forwarding on your SIM",
-            payload: "##002#",
-          },
-          {
-            type: "CHECKLIST_STEP",
-            label: "Step 2: Log out unknown linked devices",
-            payload: "Open WhatsApp (Linked Devices) and Telegram (Settings -> Devices) and remove any device you do not know.",
-          },
-          {
-            type: "CHECKLIST_STEP",
-            label: "Step 3: Turn on WhatsApp 6-digit PIN & Telegram password",
-            payload: "Set a 6-digit Two-Step PIN in WhatsApp, and set a Two-Step password + your own email in Telegram.",
-          },
-          {
-            type: "CHECKLIST_STEP",
-            label: "Step 4: Set a SIM card PIN (protects if phone is stolen)",
-            payload: "In Phone Settings -> SIM Lock, set a SIM PIN so nobody can put your physical SIM into another phone.",
-          },
-        ],
-        follow_up_question: "Which app you wan check next?",
-      };
-    }
-    return {
-      headline: "Protect Your WhatsApp, Telegram & SIM Card",
-      tactic_tag: "Account Security Guide",
-      plain_language_bullets: [
-        "Watch for SIM-swap warning signs: if your phone suddenly loses mobile network signal for no reason, call your mobile operator immediately from another phone.",
-      ],
-      what_to_do_next: "Complete Step 1 through Step 4 below.",
-      tts_spoken_summary:
-        "Four steps to protect your accounts: clear call forwarding with pound-pound-zero-zero-two-pound, remove unknown linked devices, set a six-digit PIN in WhatsApp and a Two-Step password in Telegram, and set a SIM card PIN against phone theft.",
-      action_cards: [
-        {
-          type: "DIAL_USSD",
-          label: "Step 1: Clear any call forwarding on your SIM",
-          payload: "##002#",
-        },
-        {
-          type: "CHECKLIST_STEP",
-          label: "Step 2: Log out any unknown linked devices",
-          payload: "Check WhatsApp (Linked Devices) and Telegram (Settings -> Devices) and remove anything unfamiliar.",
-        },
-        {
-          type: "CHECKLIST_STEP",
-          label: "Step 3: Turn on WhatsApp 6-digit PIN & Telegram password",
-          payload: "WhatsApp uses a 6-digit Two-Step Verification PIN; Telegram uses a Two-Step password + your own recovery email.",
-        },
-        {
-          type: "CHECKLIST_STEP",
-          label: "Step 4: Set a SIM card PIN (protects if phone is stolen)",
-          payload: "In Phone Settings -> SIM Lock, set a SIM PIN so a stolen SIM cannot be used in another handset.",
-        },
-      ],
-      follow_up_question: "Which app would you like to secure next?",
-    };
-  };
-
-  const en = mkView("English");
+function buildOfflinePlatformHardeningResponse(platformId: HardeningPlatformId): AgentResponse {
+  const byLang = HARDENING_GUIDES_BY_PLATFORM[platformId];
+  const en = byLang.English;
   return {
-    case_id: `offline-secure-${Date.now().toString(36)}`,
+    case_id: `offline-secure-${platformId}-${Date.now().toString(36)}`,
     mode: "ACCOUNT_HARDENING",
     verdict: "GUIDANCE",
     confidence_score: 99,
@@ -686,6 +622,7 @@ function buildOfflineSecureAccountResponse(): AgentResponse {
     what_to_do_next: en.what_to_do_next,
     tts_spoken_summary: en.tts_spoken_summary,
     action_cards: en.action_cards,
+    follow_up_question: en.follow_up_question,
     extracted_iocs: {
       urls: [],
       phone_numbers: [],
@@ -694,12 +631,16 @@ function buildOfflineSecureAccountResponse(): AgentResponse {
       apk_or_handles: [],
     },
     localized: {
-      English: en,
-      Pidgin: mkView("Pidgin"),
+      English: byLang.English,
+      Pidgin: byLang.Pidgin,
     },
-    evidence_basis: ["On-device account security steps."],
+    evidence_basis: ["On-device account and social media security steps."],
     engine_source: "On-Device Guide",
   };
+}
+
+function buildOfflineSecureAccountResponse(): AgentResponse {
+  return buildOfflinePlatformHardeningResponse("overview");
 }
 
 function buildOfflineLinkedDevicesResponse(): AgentResponse {
@@ -2075,6 +2016,14 @@ export default function KoboGuardPage() {
     openInstantGuideResult(buildOfflineSecureAccountResponse());
   };
 
+  const openPlatformSecurityGuide = (platformId: HardeningPlatformId) => {
+    stopAudio();
+    setError(null);
+    setCheckedSteps({});
+    setShowFreeTextReply(false);
+    setResult(buildOfflinePlatformHardeningResponse(platformId));
+  };
+
   const openLinkedDevicesGuide = () => {
     openInstantGuideResult(buildOfflineLinkedDevicesResponse());
   };
@@ -2097,6 +2046,12 @@ export default function KoboGuardPage() {
       /^I want to secure my account and protect my WhatsApp, Telegram, and SIM card\.?$/i.test(query)
     ) {
       openInstantGuideResult(buildOfflineSecureAccountResponse());
+      return;
+    }
+    const matchedHardeningPlatform =
+      mediaFiles.length === 0 ? detectHardeningPlatformFromPrompt(query) : null;
+    if (matchedHardeningPlatform) {
+      openInstantGuideResult(buildOfflinePlatformHardeningResponse(matchedHardeningPlatform));
       return;
     }
     if (
@@ -3674,6 +3629,41 @@ export default function KoboGuardPage() {
                 </div>
 
                 <div className="p-4 sm:p-6 space-y-4">
+                  {result.mode === "ACCOUNT_HARDENING" && (
+                    <div className={`rounded-sm border-2 p-3 space-y-2 ${subtleBg}`}>
+                      <p className={`kg-kicker ${mutedText}`}>
+                        {language === "Pidgin"
+                          ? "Pick the account wey you wan lock:"
+                          : "Choose an account to secure:"}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                        {HARDENING_PLATFORM_OPTIONS.map((opt) => {
+                          const activeHardeningId = activeView.tactic_tag.startsWith(
+                            "Account Security Guide: "
+                          )
+                            ? activeView.tactic_tag.replace("Account Security Guide: ", "").trim()
+                            : null;
+                          const isSelected = activeHardeningId === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => openPlatformSecurityGuide(opt.id)}
+                              className={`min-h-[40px] px-3 py-1.5 rounded-sm border-2 text-xs font-extrabold cursor-pointer transition-[transform,opacity] ${
+                                isSelected
+                                  ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                                  : `${cardBg} hover:border-[#0B6E4F]`
+                              }`}
+                            >
+                              {language === "Pidgin" ? opt.labelPidgin : opt.labelEn}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <h1 className="kg-display text-lg sm:text-2xl">{activeView.headline}</h1>
 
                 {/* Urgent ##002# Dialler Button Directly Under the Headline (Step 1) */}
@@ -3956,9 +3946,11 @@ export default function KoboGuardPage() {
                   result.mode === "ACCOUNT_HARDENING" ? (
                     <div className={`rounded-sm border-2 p-3 text-xs leading-relaxed ${subtleBg}`}>
                       <p className="font-extrabold mb-0.5">
-                        {activeView.tactic_tag === "Linked Devices Check"
-                          ? "Good to know:"
-                          : "Note on SIM swaps:"}
+                        {activeView.tactic_tag === "Account Security Guide: overview" ||
+                        activeView.tactic_tag === "Account Security Guide: sim_bank" ||
+                        activeView.tactic_tag === "60-Second Account & SIM Hardening Shield"
+                          ? "Note on SIM swaps:"
+                          : "Good to know:"}
                       </p>
                       {activeView.plain_language_bullets.map((b, idx) => (
                         <p key={idx} className={mutedText}>

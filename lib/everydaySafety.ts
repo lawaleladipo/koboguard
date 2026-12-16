@@ -8,6 +8,8 @@
  *   `"reported as suspicious"` wording, and restricts sharing to high-confidence verdicts (`>= 80%`).
  */
 
+import { HARDENING_PLATFORM_OPTIONS } from "@/lib/socialHardeningGuides";
+
 export const USSD_DIRECTORY_CHECKED_DATE = "2026-11-30";
 export const USSD_DIRECTORY_LAST_REVIEWED_HUMAN = "30 Nov 2026";
 export const USSD_DIRECTORY_NEXT_REVIEW_DUE = "2026-12-30";
@@ -244,26 +246,10 @@ export function getContextualFollowUpChoices(params: {
   }
 
   if (mode === "ACCOUNT_HARDENING" || /which app|secure next|check next/.test(q)) {
-    if (lang === "Pidgin") {
-      return [
-        { label: "WhatsApp", prompt: "Show me how to lock my WhatsApp 6-digit PIN and linked devices." },
-        { label: "Telegram", prompt: "Show me how to set my Telegram Two-Step password and recovery email." },
-        {
-          label: "Facebook, Instagram & social media",
-          prompt: "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
-        },
-        { label: "My SIM and bank app", prompt: "Show me how to protect my SIM card and bank app from fraud." },
-      ];
-    }
-    return [
-      { label: "WhatsApp", prompt: "Show me how to turn on WhatsApp Two-Step PIN and check Linked Devices." },
-      { label: "Telegram", prompt: "Show me how to set a Telegram Two-Step password and recovery email." },
-      {
-        label: "Facebook, Instagram & social media",
-        prompt: "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
-      },
-      { label: "My SIM and bank app", prompt: "Show me how to protect my SIM card and banking app." },
-    ];
+    return HARDENING_PLATFORM_OPTIONS.filter((opt) => opt.id !== "overview").map((opt) => ({
+      label: lang === "Pidgin" ? opt.labelPidgin : opt.labelEn,
+      prompt: opt.prompt,
+    }));
   }
 
   if (/sms code arrive/.test(q)) {
