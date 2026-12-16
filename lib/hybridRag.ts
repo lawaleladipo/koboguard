@@ -229,10 +229,10 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
   },
   {
     id: "play-unrecognised-account-sms-and-promo-ussd",
-    title: "Bank SMS Alerts for an Unrecognised Account & Bank Promo USSD Footers (*919# / *737# / *901#)",
+    title: "Plain Masked Bank SMS Alerts vs. Explicit Stranger-Account Reports & Bank Promo Footers (*919# / *737# / *901#)",
     category: "payment_fraud",
     content:
-      "1) Bank SMS alerts for an account you do not own (such as 'Ac:2XX..71X' when you have no account at that bank): In Nigeria this usually happens when your mobile SIM number was recycled from a previous subscriber or mistyped on another customer's SMS alert profile, or when someone tries to link your phone number or set up a 'mistaken transfer' refund scam. Never dial any code in the SMS and never send money or share an OTP if a caller claims they transferred money by mistake. Check accounts linked to your BVN inside your own bank app, and contact the bank named in the SMS through its official website to remove your phone number from the stranger's alert profile. 2) Bank SMS promo footers (for example UBA 'Loan? Dial *919*28#'): Nigerian banks append marketing footers to standard SMS alerts; these are bank menu codes rather than *21*/*67*/*61*/*62* call-forwarding codes, though users should still ignore unrequested loan prompts and never rely on SMS text as proof of payment.",
+      "1) Masked account numbers (with asterisks or X characters) and standard bank promo footers (for example UBA 'Loan? Dial *919*28#') are normal on genuine Nigerian bank SMS alerts: a plain bank credit or debit alert where Credit <= Balance, with no external link, no *21*/*67*/*61*/*62* call-forwarding code, and no request for a refund, fee, PIN, or OTP has no red flags, confirm in your bank app (grade NO_RED_FLAGS). 2) Stranger's-account alerts apply ONLY when the user explicitly states that they do not own, do not have, or do not recognise that bank account: in Nigeria this usually happens when a mobile SIM number was recycled from a previous subscriber or mistyped on another customer's SMS alert profile, or as bait for a 'mistaken transfer' refund call. Warn them never to dial codes in the SMS or send money or OTPs to any caller, and advise checking BVN-linked accounts inside their own bank app.",
     exactTerms: [
       "*919*",
       "loan? dial",
@@ -241,7 +241,6 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
       "not my account",
       "don't have an account",
       "recycled sim",
-      "txn:cr",
     ],
     sourceTitle: "Central Bank of Nigeria (CBN) Consumer Protection & BVN Account Guidance",
     sourceUrl: "https://www.cbn.gov.ng/",

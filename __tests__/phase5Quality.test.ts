@@ -8,10 +8,12 @@ import { runPostGenerationEvaluatorHooks } from "@/lib/agentHarness";
 import {
   USSD_DIRECTORY_NEXT_REVIEW_DUE,
   USSD_DIRECTORY_NEXT_REVIEW_HUMAN,
+  extractPlatformContext,
   getContextualFollowUpChoices,
   isDirectoryReviewOverdue,
 } from "@/lib/everydaySafety";
-import { runKoboGuardAgent } from "@/lib/koboGuardCore";
+import { retrieveHybridPlaybooks } from "@/lib/hybridRag";
+import { KOBOGUARD_SYSTEM_PROMPT, runKoboGuardAgent } from "@/lib/koboGuardCore";
 import { progressMessage } from "@/lib/progressMessages";
 import { SCAM_COVERAGE_CASES } from "@/lib/scamCoverageEvalSet";
 import {
@@ -390,7 +392,12 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
       )
     ).toBe(true);
     const serializedCards = JSON.stringify(cookieCase.action_cards);
-    expect(cookieCase.action_cards[0]).toMatchObject({ type: "DIAL_USSD", payload: "##002#" });
+    expect(cookieCase.action_cards[0].type).not.toBe("DIAL_USSD");
+    expect(cookieCase.action_cards.at(-1)).toMatchObject({
+      type: "DIAL_USSD",
+      label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+      payload: "##002#",
+    });
     expect(serializedCards).toContain("Connected apps");
     expect(serializedCards).toContain("Accounts Centre");
     expect(serializedCards).toContain("Forwarding");
@@ -576,5 +583,83 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     expect(igGuide.verdict).toBe("GUIDANCE");
     expect(igGuide.complexity_tier).toBe("FIXED_WORKFLOW");
     expect(JSON.stringify(igGuide.action_cards)).toContain("Video Selfie");
+  });
+
+  it("treats masked bank alerts as normal unless the user states the account is unfamiliar, keeps ##002# first only on *21*/SIM cases, and preserves platform context in follow-up chips", async () => {
+    // 1. Plain masked credit alert (Txn:CR Ac:2XX..71X) does NOT pull stranger-account RAG via txn:cr and grades NO_RED_FLAGS
+    expect(KOBOGUARD_SYSTEM_PROMPT).not.toContain("if a masked account alert is unexpected");
+    expect(KOBOGUARD_SYSTEM_PROMPT).toContain("no red flags, confirm in your bank app");
+    const plainCreditRag = retrieveHybridPlaybooks(
+      "Txn:CR Ac:2XX..71X Amt:NGN 100.00 Des:TNF-AYOBAMI Date:22-09-2026 Bal:NGN 100.00",
+      3
+    );
+    expect(
+      plainCreditRag.some((p) => p.id === "play-unrecognised-account-sms-and-promo-ussd")
+    ).toBe(false);
+
+    const plainMaskedAlert = await runKoboGuardAgent({
+      message:
+        "Txn:CR Ac:2XX..71X Amt:NGN 100.00 Des:TNF-OGUNGBADE AYOBAMI Date:22-09-2026 23:03 Bal:NGN 100.00 Loan? Dial *919*28#",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(plainMaskedAlert.verdict).toBe("NO_RED_FLAGS");
+
+    const explicitStrangerAlert = await runKoboGuardAgent({
+      message:
+        "I got this alert for an account I do not have: Txn:CR Ac:2XX..71X Amt:NGN 100.00 Bal:NGN 100.00 Loan? Dial *919*28#",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(explicitStrangerAlert.verdict).toBe("SUSPICIOUS");
+
+    // 2. ##002# is last on social/cookie hijack, and first ONLY on *21* or SIM/SMS-code theft
+    const metaHijack = await runKoboGuardAgent({
+      message: "My Instagram account was hacked and the attacker changed my email.",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(metaHijack.action_cards[0].type).not.toBe("DIAL_USSD");
+    expect(metaHijack.action_cards.at(-1)).toMatchObject({
+      type: "DIAL_USSD",
+      label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+      payload: "##002#",
+    });
+
+    const simHijack = await runKoboGuardAgent({
+      message: "Someone hijacked my account and my SIM card lost network signal.",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(simHijack.action_cards[0]).toMatchObject({
+      type: "DIAL_USSD",
+      payload: "##002#",
+    });
+    expect(simHijack.action_cards[0].label).toMatch(/^Step 1:/);
+
+    // 3. Follow-up chips remember the platform named in the user's first message
+    expect(extractPlatformContext("My X account keeps getting hacked and tweets deleted")).toBe("X");
+    expect(extractPlatformContext("My LinkedIn was hacked and now my IG has been hacked")).toBe(
+      "Instagram and LinkedIn"
+    );
+
+    const xLaptopChips = getContextualFollowUpChoices({
+      question: "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+      platformContext: "X",
+    });
+    expect(xLaptopChips[0].prompt).toContain("my X account");
+    expect(xLaptopChips[0].prompt).not.toContain("Instagram or LinkedIn");
+
+    const liLockoutChips = getContextualFollowUpChoices({
+      question: "Can you still open the account, or did the attacker lock you out?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+      platformContext: "LinkedIn",
+    });
+    expect(liLockoutChips[0].prompt).toContain("LinkedIn account");
+    expect(liLockoutChips[1].prompt).toBe("Show me how to secure my LinkedIn account.");
+    expect(liLockoutChips[2].prompt).toContain("My LinkedIn account keeps getting hacked");
   });
 });

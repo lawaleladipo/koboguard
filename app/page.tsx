@@ -18,6 +18,7 @@ import {
   buildUnbrandedPatternShareWarning,
   getPrimaryDialNumber,
   detectVerifiedShareablePattern,
+  extractPlatformContext,
   getContextualFollowUpChoices,
   truncateUrlMiddle,
 } from "@/lib/everydaySafety";
@@ -356,6 +357,7 @@ interface AgentResponse {
   action_cards: ActionCard[];
   follow_up_question?: string;
   extracted_iocs: ExtractedIocs;
+  ocr_extracted_text?: string;
   mitre_techniques?: string[];
   localized?: Record<Language, LocalizedView>;
   web_sources?: WebCitation[];
@@ -522,9 +524,16 @@ function getMatchedFollowUpChoices(
   question: string | undefined,
   mode: AgentResponse["mode"],
   lang: Language,
-  isEmailCase = false
+  isEmailCase = false,
+  platformContext?: string | null
 ): Array<{ label: string; prompt: string }> {
-  return getContextualFollowUpChoices({ question, mode, lang, isEmailCase });
+  return getContextualFollowUpChoices({
+    question,
+    mode,
+    lang,
+    isEmailCase,
+    platformContext,
+  });
 }
 
 function stripLeadingStepNumber(line: string): string {
@@ -885,38 +894,38 @@ function buildOfflinePersistentHijackResponse(): AgentResponse {
           "Check Instagram Accounts Centre, X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
         ],
         what_to_do_next:
-          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 5 below.",
+          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 4 below.",
         tts_spoken_summary:
-          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone dial hash-hash-zero-zero-two-hash, comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
+          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "CHECKLIST_STEP",
-            label: "Step 2: Comot Connected Apps, Accounts Centre links, and all sessions",
+            label: "Step 1: Comot Connected Apps, Accounts Centre links, and all sessions",
             payload:
               "With your phone: for X go Settings, Security and account access, Apps and sessions, Connected apps (revoke strange apps and tap Log out of all other sessions). For Instagram go Settings, Accounts Centre, comot strange linked account and unknown devices. For LinkedIn comot Permitted services and end all sessions.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Lock your main email and delete forwarding rules (for phone)",
+            label: "Step 2: Lock your main email and delete forwarding rules (for phone)",
             payload:
               "Use clean phone (no be laptop) change your Gmail or Outlook password, sign out all devices, and check Forwarding plus Filters/Rules delete any strange rule.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Comot browser extensions and scan your laptop",
+            label: "Step 3: Comot browser extensions and scan your laptop",
             payload:
               "For your laptop, comot strange Chrome or Edge extensions, sign out browser sync, and run full virus scan before you login any account for dat computer again.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Set new passwords from your clean phone",
+            label: "Step 4: Set new passwords from your clean phone",
             payload:
               "After you don comot Connected Apps and all sessions, use your clean phone set new password and fresh Authenticator backup codes.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question:
@@ -933,38 +942,38 @@ function buildOfflinePersistentHijackResponse(): AgentResponse {
         "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.",
       ],
       what_to_do_next:
-        "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 5 below in order.",
+        "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 4 below in order.",
       tts_spoken_summary:
-        "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, dial hash-hash-zero-zero-two-hash first, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
+        "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
       action_cards: [
         {
-          type: "DIAL_USSD",
-          label: "Step 1: Cancel call forwarding on your SIM first",
-          payload: "##002#",
-        },
-        {
           type: "CHECKLIST_STEP",
-          label: "Step 2: Revoke Connected Apps, Accounts Centre links, and all sessions",
+          label: "Step 1: Revoke Connected Apps, Accounts Centre links, and all sessions",
           payload:
             "Using your phone: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and tap Log out of all other sessions under Sessions). On Instagram open Settings, Accounts Centre, remove unknown linked accounts, and log out unknown devices under Where you're logged in. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 3: Lock your primary email and delete forwarding rules (from your phone)",
+          label: "Step 2: Lock your primary email and delete forwarding rules (from your phone)",
           payload:
             "From a clean phone (not your laptop), change your Gmail or Outlook password, sign out all other email devices, and check Forwarding and Filters/Rules to delete any rule forwarding or trashing security alerts.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 4: Remove browser extensions and scan your laptop before logging in there",
+          label: "Step 3: Remove browser extensions and scan your laptop before logging in there",
           payload:
             "On your laptop, open Chrome, Edge, or Brave extensions and remove every extension you do not strictly need, sign out of browser profile sync, and run a full malware scan before signing back into any account on that computer.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 5: Rotate passwords from your clean phone with an Authenticator app",
+          label: "Step 4: Rotate passwords from your clean phone with an Authenticator app",
           payload:
             "Only after revoking Connected Apps and logging out all sessions, set fresh unique passwords from your clean phone and regenerate your 2FA backup codes.",
+        },
+        {
+          type: "DIAL_USSD",
+          label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+          payload: "##002#",
         },
       ],
       follow_up_question:
@@ -1015,38 +1024,38 @@ function buildOfflineMetaHijackResponse(): AgentResponse {
           "Once you enter back, check Meta Accounts Centre because hacker dey link strange Facebook or Meta account take enter back.",
         ],
         what_to_do_next:
-          "Use the phone wey you dey use open am before follow Step 1 reach Step 5 below.",
+          "Use the phone wey you dey use open am before follow Step 1 reach Step 4 below.",
         tts_spoken_summary:
-          "Person fit don enter your Facebook or Instagram. First, dial hash-hash-zero-zero-two-hash. Second, warn your friends make nobody send money or press link for your page. Third, open instagram dot com slash hacked do Video Selfie verification, or open facebook dot com slash hacked for your normal phone. Comot strange linked account for Meta Accounts Centre and no pay any fake recovery hacker.",
+          "Person fit don enter your Facebook or Instagram. First, warn your friends make nobody send money or press link for your page. Second, open instagram dot com slash hacked do Video Selfie verification, or open facebook dot com slash hacked for your normal phone. Comot strange linked account for Meta Accounts Centre and no pay any fake recovery hacker.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "COPY_BROADCAST",
-            label: "Step 2: Copy message for your contacts",
+            label: "Step 1: Copy message for your contacts",
             payload:
               "I think person fit don enter my Facebook or Instagram account. Abeg ignore any money, crypto, or code message from my page until you call hear my voice.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Open official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
+            label: "Step 2: Open official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
             payload:
               "For Instagram: open instagram.com/hacked (or tap 'Forgot password?', then 'Can't reset your password?') and do 'Take a Video Selfie' make Meta match your face with your pictures. For Facebook: open facebook.com/hacked on top the phone wey you dey use login before.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Comot strange account for Meta Accounts Centre and unknown devices",
+            label: "Step 3: Comot strange account for Meta Accounts Centre and unknown devices",
             payload:
               "Once you enter back, go Settings, Accounts Centre: tap 'Accounts' comot any strange Facebook or Meta account wey hacker join, tap 'Where you're logged in' log out unknown devices, and check Facebook Page Access if you get business page.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Lock your email and turn on Authenticator 2FA",
+            label: "Step 4: Lock your email and turn on Authenticator 2FA",
             payload:
               "Change your email password for clean phone, check email Forwarding rules, and turn on Two-Factor Authentication with Authenticator app.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question: "You still fit open the account, abi dem don lock you comot?",
@@ -1062,38 +1071,38 @@ function buildOfflineMetaHijackResponse(): AgentResponse {
         "Once recovered, check Meta Accounts Centre because attackers often link a rogue Facebook or Meta account as a hidden backdoor.",
       ],
       what_to_do_next:
-        "Use a familiar phone on mobile data and follow Step 1 to Step 5 below to recover your account and warn your followers.",
+        "Use a familiar phone on mobile data and follow Step 1 to Step 4 below to recover your account and warn your followers.",
       tts_spoken_summary:
-        "Your Facebook or Instagram account may have been taken over. First, dial hash-hash-zero-zero-two-hash so recovery calls are not forwarded. Second, warn your friends not to send money or click links from your profile. Third, open instagram dot com slash hacked and choose Video Selfie verification, or open facebook dot com slash hacked from a phone you have used before. Once back in, remove any strange linked account inside Meta Accounts Centre and never pay fake recovery agents.",
+        "Your Facebook or Instagram account may have been taken over. First, warn your friends not to send money or click links from your profile. Second, open instagram dot com slash hacked and choose Video Selfie verification, or open facebook dot com slash hacked from a phone you have used before. Once back in, remove any strange linked account inside Meta Accounts Centre and never pay fake recovery agents.",
       action_cards: [
         {
-          type: "DIAL_USSD",
-          label: "Step 1: Cancel call forwarding on your SIM first",
-          payload: "##002#",
-        },
-        {
           type: "COPY_BROADCAST",
-          label: "Step 2: Copy message for your contacts",
+          label: "Step 1: Copy message for your contacts",
           payload:
             "I think my Facebook or Instagram account may have been accessed. Please ignore any money, investment, or code messages from my profile until you speak to me by phone.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 3: Use official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
+          label: "Step 2: Use official instagram.com/hacked (Video Selfie) or facebook.com/hacked",
           payload:
             "On Instagram: open instagram.com/hacked (or tap 'Forgot password?', then 'Can't reset your password?' in the app) and select 'Take a Video Selfie' so Meta matches your face to your profile photos and restores access to a fresh email. On Facebook: open facebook.com/hacked from a phone or browser you have used to log in before.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 4: Remove backdoors in Meta Accounts Centre and log out sessions",
+          label: "Step 3: Remove backdoors in Meta Accounts Centre and log out sessions",
           payload:
-            "Once back inside, open Settings, Accounts Centre: tap 'Accounts' to remove any unknown Facebook or Meta account linked by the attacker, tap 'Password and security' -> 'Where you're logged in' to log out unknown devices, check 'Apps and websites', and check Facebook Page Access if you run a business page.",
+            "Once back inside, open Settings, Accounts Centre: tap 'Accounts' to remove any unknown Facebook or Meta account linked by the attacker, tap 'Password and security', 'Where you're logged in' to log out unknown devices, check 'Apps and websites', and check Facebook Page Access if you run a business page.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 5: Lock your email and switch 2FA to an Authenticator app",
+          label: "Step 4: Lock your email and switch 2FA to an Authenticator app",
           payload:
             "Change your email password on a clean phone, check Gmail or Outlook Forwarding rules, and turn on Two-Factor Authentication using an Authenticator app (Google Authenticator or Authy) rather than SMS alone.",
+        },
+        {
+          type: "DIAL_USSD",
+          label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+          payload: "##002#",
         },
       ],
       follow_up_question: "Can you still open the account, or did the attacker lock you out?",
@@ -1143,38 +1152,38 @@ function buildOfflineOtherSocialHijackResponse(): AgentResponse {
           "Once you enter back, comot strange Connected Apps and unknown devices sharp-sharp.",
         ],
         what_to_do_next:
-          "Follow Step 1 reach Step 5 below for clean phone take recover your account and comot strange devices.",
+          "Follow Step 1 reach Step 4 below for clean phone take recover your account and comot strange devices.",
         tts_spoken_summary:
-          "Person fit don enter your social media account. Dial hash-hash-zero-zero-two-hash first, warn your people make nobody send money, fill the official recovery form for your normal phone, and comot strange devices plus Connected Apps.",
+          "Person fit don enter your social media account. Warn your people make nobody send money, fill the official recovery form for your normal phone, and comot strange devices plus Connected Apps.",
         action_cards: [
           {
-            type: "DIAL_USSD",
-            label: "Step 1: Cancel call forwarding on your SIM first",
-            payload: "##002#",
-          },
-          {
             type: "COPY_BROADCAST",
-            label: "Step 2: Copy message for your contacts",
+            label: "Step 1: Copy message for your contacts",
             payload:
               "I think person fit don enter my social media account. Abeg ignore any money, link, or code message from my page until you call hear my voice.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 3: Use official recovery form on top your normal phone",
+            label: "Step 2: Use official recovery form on top your normal phone",
             payload:
-              "TikTok: tap '?' for login screen -> 'Recover account'. Snapchat: go accounts.snapchat.com -> 'Compromised account'. X: go help.x.com hacked form. LinkedIn: go linkedin.com/help identity recovery. YouTube/Google: go accounts.google.com/signin/recovery.",
+              "TikTok: tap '?' for login screen, 'Recover account'. Snapchat: go accounts.snapchat.com, 'Compromised account'. X: go help.x.com hacked form. LinkedIn: go linkedin.com/help identity recovery. YouTube/Google: go accounts.google.com/signin/recovery.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 4: Comot unknown devices and Connected Apps",
+            label: "Step 3: Comot unknown devices and Connected Apps",
             payload:
-              "TikTok: Security and permissions -> Manage devices & Manage app permissions. Snapchat: Forget Devices. X: Connected apps & Log out all sessions. LinkedIn: End all sessions & Permitted services.",
+              "TikTok: Security and permissions, Manage devices & Manage app permissions. Snapchat: Forget Devices. X: Connected apps & Log out all sessions. LinkedIn: End all sessions & Permitted services.",
           },
           {
             type: "CHECKLIST_STEP",
-            label: "Step 5: Lock your email and turn on Authenticator 2FA",
+            label: "Step 4: Lock your email and turn on Authenticator 2FA",
             payload:
               "Change your email password for clean phone, check email Forwarding rules, and turn on 2-step verification with Authenticator app.",
+          },
+          {
+            type: "DIAL_USSD",
+            label: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+            payload: "##002#",
           },
         ],
         follow_up_question: "You still fit open the account, abi dem don lock you comot?",
@@ -1190,38 +1199,38 @@ function buildOfflineOtherSocialHijackResponse(): AgentResponse {
         "Once recovered, revoke unknown Connected Apps and remembered devices so the attacker cannot re-enter.",
       ],
       what_to_do_next:
-        "Follow Step 1 to Step 5 below on a clean phone to recover access, warn contacts, and remove unknown devices.",
+        "Follow Step 1 to Step 4 below on a clean phone to recover access, warn contacts, and remove unknown devices.",
       tts_spoken_summary:
-        "Your social media account may have been taken over. Dial hash-hash-zero-zero-two-hash first, warn your contacts not to send money, submit the official compromised-account recovery form from your usual phone, then remove unknown devices and connected apps and turn on Authenticator two-step verification.",
+        "Your social media account may have been taken over. Warn your contacts not to send money, submit the official compromised-account recovery form from your usual phone, then remove unknown devices and connected apps and turn on Authenticator two-step verification.",
       action_cards: [
         {
-          type: "DIAL_USSD",
-          label: "Step 1: Cancel call forwarding on your SIM first",
-          payload: "##002#",
-        },
-        {
           type: "COPY_BROADCAST",
-          label: "Step 2: Copy message for your contacts",
+          label: "Step 1: Copy message for your contacts",
           payload:
             "I think my social media account may have been accessed. Please ignore any money, link, or code requests from my profile until you speak to me by phone.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 3: Submit the official platform recovery form from your usual phone",
+          label: "Step 2: Submit the official platform recovery form from your usual phone",
           payload:
-            "TikTok: tap '?' on the login screen -> 'Recover account' (or Support -> Report a problem -> Account and profile -> Compromised account). Snapchat: open accounts.snapchat.com -> 'I think my account was compromised'. X: open help.x.com hacked-account form. LinkedIn: open linkedin.com/help identity recovery. YouTube/Google: open accounts.google.com/signin/recovery.",
+            "TikTok: tap '?' on the login screen, 'Recover account' (or Support, Report a problem, Account and profile, Compromised account). Snapchat: open accounts.snapchat.com, 'I think my account was compromised'. X: open help.x.com hacked-account form. LinkedIn: open linkedin.com/help identity recovery. YouTube/Google: open accounts.google.com/signin/recovery.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 4: Remove unknown devices and third-party Connected Apps",
+          label: "Step 3: Remove unknown devices and third-party Connected Apps",
           payload:
-            "TikTok: Settings and privacy -> Security and permissions -> Manage devices & Manage app permissions. Snapchat: Two-Factor Authentication -> Forget Devices. X: Apps and sessions -> Connected apps & Log out all other sessions. LinkedIn: End all sessions & Permitted services.",
+            "TikTok: Settings and privacy, Security and permissions, Manage devices & Manage app permissions. Snapchat: Two-Factor Authentication, Forget Devices. X: Apps and sessions, Connected apps & Log out all other sessions. LinkedIn: End all sessions & Permitted services.",
         },
         {
           type: "CHECKLIST_STEP",
-          label: "Step 5: Secure your email inbox and enable Authenticator 2FA",
+          label: "Step 4: Secure your email inbox and enable Authenticator 2FA",
           payload:
             "Reset your email password from a clean phone, delete unknown Gmail or Outlook forwarding rules, and turn on 2-step verification with an Authenticator app.",
+        },
+        {
+          type: "DIAL_USSD",
+          label: "If your signal drops or SMS codes go missing, cancel call forwarding",
+          payload: "##002#",
         },
       ],
       follow_up_question: "Can you still open the account, or did the attacker lock you out?",
@@ -1681,6 +1690,7 @@ export default function KoboGuardPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AgentResponse | null>(null);
   const [history, setHistory] = useState<Array<{ role: string; text: string }>>([]);
+  const [rememberedPlatform, setRememberedPlatform] = useState<string | null>(null);
 
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
@@ -2034,6 +2044,10 @@ export default function KoboGuardPage() {
     offlineFallbackKind?: "hijack_fallback" | "secure_fallback" | "linked_devices_fallback"
   ) => {
     const query = (overridePrompt ?? inputText).trim();
+    const detectedPlatFromQuery = extractPlatformContext(query);
+    if (detectedPlatFromQuery) {
+      setRememberedPlatform((prev) => (!overridePrompt || !prev ? detectedPlatFromQuery : prev));
+    }
     if (
       mediaFiles.length === 0 &&
       /\bno\s+extra\s+device\s+was\s+listed\s+under\s+linked\s+devices\b/i.test(query)
@@ -2123,6 +2137,10 @@ export default function KoboGuardPage() {
   ) => {
     const chosenLang = overrideLang ?? language;
     const query = (overridePrompt ?? inputText).trim();
+    const detectedPlatFromQuery = extractPlatformContext(query);
+    if (detectedPlatFromQuery) {
+      setRememberedPlatform((prev) => (!overridePrompt || !prev ? detectedPlatFromQuery : prev));
+    }
     if (!offlineFallbackKind && mediaFiles.length === 0 && isBareEmptyOrMetaInput(query)) {
       setResult(null);
       setEmptyPromptNotice(
@@ -2339,6 +2357,13 @@ export default function KoboGuardPage() {
       }
 
       setResult(finalData);
+      const detectedTurnPlatform =
+        extractPlatformContext(query) ??
+        extractPlatformContext(finalData.impersonated_brand) ??
+        extractPlatformContext(finalData.ocr_extracted_text);
+      if (detectedTurnPlatform) {
+        setRememberedPlatform((prev) => prev ?? detectedTurnPlatform);
+      }
       const attachmentNote =
         currentAttachments.length > 0
           ? ` [${currentAttachments.length} file(s): ${currentAttachments
@@ -2616,6 +2641,7 @@ export default function KoboGuardPage() {
     stopAudio();
     setResult(null);
     setHistory([]);
+    setRememberedPlatform(null);
     setInputText("");
     setFollowUpText("");
     setMediaFiles([]);
@@ -3666,16 +3692,18 @@ export default function KoboGuardPage() {
 
                   <h1 className="kg-display text-lg sm:text-2xl">{activeView.headline}</h1>
 
-                {/* Urgent ##002# Dialler Button Directly Under the Headline (Step 1) */}
+                {/* Urgent ##002# Dialler Button Directly Under the Headline ONLY when ##002# is Step 1 (index 0) */}
                 {result.mode !== "ACCOUNT_HARDENING" &&
                   (() => {
-                    const topUssdIdx = activeView.action_cards.findIndex(
-                      (c) =>
-                        c.type === "DIAL_USSD" &&
-                        ALLOWED_SAFE_USSD_PAYLOADS.has(c.payload.replace(/\s+/g, ""))
-                    );
-                    if (topUssdIdx === -1) return null;
-                    const card = activeView.action_cards[topUssdIdx];
+                    const firstCard = activeView.action_cards[0];
+                    if (
+                      !firstCard ||
+                      firstCard.type !== "DIAL_USSD" ||
+                      !ALLOWED_SAFE_USSD_PAYLOADS.has(firstCard.payload.replace(/\s+/g, ""))
+                    ) {
+                      return null;
+                    }
+                    const card = firstCard;
                     const cleanCode = card.payload.replace(/\s+/g, "");
                     const is002 = cleanCode === "##002#";
                     const step1Label = /^step\s*1\b/i.test(card.label.trim())
@@ -3750,12 +3778,12 @@ export default function KoboGuardPage() {
                   {/* Interactive Action Steps (Uniform Square Checkboxes on ACCOUNT_HARDENING; Remaining Steps Below Top Dialler) */}
                   {(() => {
                     const topUssdIdx =
-                      result.mode !== "ACCOUNT_HARDENING"
-                        ? activeView.action_cards.findIndex(
-                            (c) =>
-                              c.type === "DIAL_USSD" &&
-                              ALLOWED_SAFE_USSD_PAYLOADS.has(c.payload.replace(/\s+/g, ""))
-                          )
+                      result.mode !== "ACCOUNT_HARDENING" &&
+                      activeView.action_cards[0]?.type === "DIAL_USSD" &&
+                      ALLOWED_SAFE_USSD_PAYLOADS.has(
+                        activeView.action_cards[0].payload.replace(/\s+/g, "")
+                      )
+                        ? 0
                         : -1;
                     return activeView.action_cards.map((card, idx) => {
                       if (idx === topUssdIdx) return null;
@@ -3764,80 +3792,80 @@ export default function KoboGuardPage() {
                         const cleanCode = card.payload.replace(/\s+/g, "");
                         if (!ALLOWED_SAFE_USSD_PAYLOADS.has(cleanCode)) return null;
                         const is002 = cleanCode === "##002#";
-                        const step1Label = /^step\s*1\b/i.test(card.label.trim())
-                          ? card.label.trim()
-                          : `Step 1: ${card.label.trim()}`;
+                        const displayUssdLabel =
+                          idx === 0
+                            ? /^step\s*1\b/i.test(card.label.trim())
+                              ? card.label.trim()
+                              : `Step 1: ${card.label.trim()}`
+                            : card.label.trim();
 
-                        // Calm-time ACCOUNT_HARDENING uses uniform square checkboxes across ALL 4 steps (Steps 1 to 4)!
-                        if (result.mode === "ACCOUNT_HARDENING") {
-                          const isDone = Boolean(checkedSteps[idx]);
-                          return (
-                            <div
-                              key={idx}
-                              className={`w-full border-2 rounded-sm p-3.5 space-y-2.5 transition-[transform,opacity] ${cardBg} ${
-                                isDone ? "border-[#0B6E4F] opacity-85" : ""
-                              }`}
+                        // Calm-time ACCOUNT_HARDENING OR trailing conditional ##002# card at the end of social/cookie recovery
+                        const isDone = Boolean(checkedSteps[idx]);
+                        return (
+                          <div
+                            key={idx}
+                            className={`w-full border-2 rounded-sm p-3.5 space-y-2.5 transition-[transform,opacity] ${cardBg} ${
+                              isDone ? "border-[#0B6E4F] opacity-85" : ""
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={isDone}
+                              onClick={() =>
+                                setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                              }
+                              className="w-full text-left flex items-start gap-3 cursor-pointer"
                             >
+                              <span
+                                aria-hidden="true"
+                                className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                                  isDone
+                                    ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                                    : "border-slate-500 bg-transparent text-transparent"
+                                }`}
+                              >
+                                ✓
+                              </span>
+                              <div className="text-xs space-y-1">
+                                <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
+                                  {displayUssdLabel} ({cleanCode})
+                                </p>
+                                {is002 && (
+                                  <p className={mutedText}>
+                                    {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
+                                  </p>
+                                )}
+                              </div>
+                            </button>
+
+                            {is002 && (
+                              <p className="text-xs font-semibold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-2.5 py-1.5 flex items-start gap-1.5">
+                                <SmartphoneIcon className="mt-0.5" />
+                                <span>{DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}</span>
+                              </p>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2 pl-9">
+                              <a
+                                href={buildSafeTelHref(cleanCode)}
+                                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-mono text-xs font-extrabold"
+                              >
+                                <PhoneIcon />
+                                <span>Dial {cleanCode}</span>
+                              </a>
                               <button
                                 type="button"
-                                role="checkbox"
-                                aria-checked={isDone}
-                                onClick={() =>
-                                  setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                                }
-                                className="w-full text-left flex items-start gap-3 cursor-pointer"
+                                onClick={() => copyUssdCode(cleanCode)}
+                                className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
                               >
-                                <span
-                                  aria-hidden="true"
-                                  className={`h-6 w-6 rounded-md border-2 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
-                                    isDone
-                                      ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
-                                      : "border-slate-500 bg-transparent text-transparent"
-                                  }`}
-                                >
-                                  ✓
-                                </span>
-                                <div className="text-xs space-y-1">
-                                  <p className={`font-extrabold ${isDone ? "line-through" : ""}`}>
-                                    {step1Label} ({cleanCode})
-                                  </p>
-                                  {is002 && (
-                                    <p className={mutedText}>
-                                      {CALL_FORWARDING_SCOPE_LIMIT_BY_LANG[language]}
-                                    </p>
-                                  )}
-                                </div>
+                                {copiedUssdCode === cleanCode
+                                  ? `Copied ${cleanCode}`
+                                  : `Copy ${cleanCode}`}
                               </button>
-
-                              {is002 && (
-                                <p className="text-xs font-semibold text-amber-950 bg-amber-100 border border-amber-400 rounded-xl px-2.5 py-1.5 flex items-start gap-1.5">
-                                  <SmartphoneIcon className="mt-0.5" />
-                                  <span>{DUAL_SIM_CALL_FORWARDING_WARNING_BY_LANG[language]}</span>
-                                </p>
-                              )}
-
-                              <div className="flex flex-wrap items-center gap-2 pl-9">
-                                <a
-                                  href={buildSafeTelHref(cleanCode)}
-                                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-mono text-xs font-extrabold"
-                                >
-                                  <PhoneIcon />
-                                  <span>Dial {cleanCode}</span>
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={() => copyUssdCode(cleanCode)}
-                                  className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${subtleBg}`}
-                                >
-                                  {copiedUssdCode === cleanCode
-                                    ? `Copied ${cleanCode}`
-                                    : `Copy ${cleanCode}`}
-                                </button>
-                              </div>
                             </div>
-                          );
-                        }
-                        return null;
+                          </div>
+                        );
                       }
 
                       if (card.type === "COPY_BROADCAST") {
@@ -4424,7 +4452,8 @@ export default function KoboGuardPage() {
                   activeView.follow_up_question,
                   result.mode,
                   language,
-                  Boolean(result.email_forensics && result.email_forensics.length > 0)
+                  Boolean(result.email_forensics && result.email_forensics.length > 0),
+                  rememberedPlatform ?? extractPlatformContext(result.impersonated_brand)
                 ).map((chip) => (
                   <button
                     key={chip.label}

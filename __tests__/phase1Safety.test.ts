@@ -18,6 +18,7 @@ import { runKoboGuardAgent } from "@/lib/koboGuardCore";
 import {
   HIDDEN_FORWARDING_TARGET,
   OFFICIAL_DIRECTORY_NUMBERS,
+  REMOVED_LINK_PLACEHOLDER,
   REMOVED_NUMBER_PLACEHOLDER,
   applyOutputSafety,
   type SafetyTextView,
@@ -238,6 +239,43 @@ describe("applyOutputSafety, every user-visible text field", () => {
     expect(joined).not.toContain("has been hacked");
     expect(joined).not.toContain("100% genuine");
     expect(report.repairs).toBeGreaterThan(0);
+  });
+
+  it("replaces hallucinated Meta 'scentreset' URLs and removes links outside official recovery sites while preserving official ones", () => {
+    const rawView = view({
+      plain_language_bullets: [
+        "Open https://www.facebook.com/scentreset or meta.com/scentreset to recover your Facebook.",
+        "For Instagram, try instagram.com/scentreset or https://fake-ig-recovery.net/appeal right away.",
+        "Check emails from security@mail.instagram.com and open instagram.com/hacked or facebook.com/hacked.",
+      ],
+      what_to_do_next:
+        "Visit unverified-helpdesk.org or https://evil-reset-portal.xyz/form to unlock your profile.",
+      action_cards: [
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 1: Use official recovery",
+          payload:
+            "Open instagram.com/hacked, facebook.com/login/identify, accounts.snapchat.com, or help.x.com/forms/account-access/regain-access/hacked-or-compromised instead of facebook.com/random-invented-slug.",
+        },
+      ],
+    });
+    const { response, report } = applyOutputSafety({
+      ...rawView,
+      localized: { English: rawView, Pidgin: rawView },
+    });
+    const serialized = JSON.stringify(response);
+    expect(serialized).not.toContain("scentreset");
+    expect(serialized).not.toContain("fake-ig-recovery.net");
+    expect(serialized).not.toContain("unverified-helpdesk.org");
+    expect(serialized).not.toContain("evil-reset-portal.xyz");
+    expect(serialized).not.toContain("random-invented-slug");
+    expect(serialized).toContain(REMOVED_LINK_PLACEHOLDER);
+    expect(serialized).toContain("instagram.com/hacked");
+    expect(serialized).toContain("facebook.com/hacked");
+    expect(serialized).toContain("facebook.com/login/identify");
+    expect(serialized).toContain("accounts.snapchat.com");
+    expect(serialized).toContain("security@mail.instagram.com");
+    expect(report.repairs).toBeGreaterThanOrEqual(5);
   });
 });
 

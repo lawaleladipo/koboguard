@@ -158,14 +158,40 @@ export function truncateUrlMiddle(
   };
 }
 
+export function extractPlatformContext(raw?: string | null): string | null {
+  if (!raw) return null;
+  const s = raw.trim();
+  if (!s) return null;
+  const found: string[] = [];
+  if (/\b(?:instagram|\big\b|threads)\b/i.test(s)) found.push("Instagram");
+  if (/\b(?:facebook|\bfb\b)\b/i.test(s)) found.push("Facebook");
+  if (/\blinkedin\b/i.test(s)) found.push("LinkedIn");
+  if (/\b(?:x\s*\(twitter\)|twitter|x\.com|\bmy\s+x\b|\bon\s+x\b|tweets?)\b/i.test(s)) {
+    found.push("X");
+  }
+  if (/\btiktok\b/i.test(s)) found.push("TikTok");
+  if (/\bsnapchat\b/i.test(s)) found.push("Snapchat");
+  if (/\b(?:youtube|gmail|outlook)\b/i.test(s)) found.push("YouTube and Email");
+  if (/\bwhatsapp\b/i.test(s)) found.push("WhatsApp");
+  if (/\btelegram\b/i.test(s)) found.push("Telegram");
+
+  if (found.length === 0 || found.length >= 4) return null;
+  if (found.length === 1) return found[0];
+  return `${found.slice(0, -1).join(", ")} and ${found[found.length - 1]}`;
+}
+
 export function getContextualFollowUpChoices(params: {
   question?: string;
   mode: "PHISHING_TRIAGE" | "ACCOUNT_HIJACK_RESCUE" | "ACCOUNT_HARDENING";
   lang: "English" | "Pidgin";
   isEmailCase?: boolean;
+  platformContext?: string | null;
 }): Array<{ label: string; prompt: string }> {
   const q = (params.question ?? "").toLowerCase();
   const { mode, lang, isEmailCase } = params;
+  const namedPlatform =
+    extractPlatformContext(params.platformContext) ??
+    (params.platformContext?.trim() ? params.platformContext.trim() : null);
 
   if (/what message|which message|examine|paste/.test(q)) {
     return [
@@ -296,86 +322,107 @@ export function getContextualFollowUpChoices(params: {
   }
 
   if (/laptop browser|connected apps|strange connected apps/.test(q)) {
+    const laptopAcct = namedPlatform ? `my ${namedPlatform} account` : "my Instagram or LinkedIn";
+    const deleteAcct = namedPlatform ? `My ${namedPlatform} account` : "My X or social media account";
+    const multiPrompt = namedPlatform
+      ? `Both my ${namedPlatform} account and email were hacked despite MFA and password changes. How do I secure my email and browser?`
+      : "Both my LinkedIn and Instagram were hacked despite MFA and password changes. How do I secure my email and browser?";
     if (lang === "Pidgin") {
       return [
         {
           label: "I use my laptop browser change password",
-          prompt:
-            "I changed my passwords on my laptop browser and my Instagram or LinkedIn still got hacked even with Authenticator 2FA.",
+          prompt: `I changed my passwords on my laptop browser and ${laptopAcct} still got hacked even with Authenticator 2FA.`,
         },
         {
           label: "My posts or tweets dey delete by themselves",
-          prompt:
-            "My X or social media account keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.",
+          prompt: `${deleteAcct} keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.`,
         },
         {
-          label: "More than one account don get problem",
-          prompt:
-            "Both my LinkedIn and Instagram were hacked despite MFA and password changes. How do I secure my email and browser?",
+          label: namedPlatform
+            ? `More than one account (${namedPlatform} & Email) get problem`
+            : "More than one account don get problem",
+          prompt: multiPrompt,
         },
       ];
     }
     return [
       {
         label: "I used my laptop browser to reset passwords",
-        prompt:
-          "I changed my passwords on my laptop browser and my Instagram or LinkedIn still got hacked even with Authenticator 2FA.",
+        prompt: `I changed my passwords on my laptop browser and ${laptopAcct} still got hacked even with Authenticator 2FA.`,
       },
       {
         label: "Posts or tweets keep getting deleted",
-        prompt:
-          "My X or social media account keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.",
+        prompt: `${deleteAcct} keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.`,
       },
       {
-        label: "More than one account (IG, LinkedIn, Email) was hit",
-        prompt:
-          "Both my LinkedIn and Instagram were hacked despite MFA and password changes. How do I secure my email and browser?",
+        label: namedPlatform
+          ? `More than one account (${namedPlatform} and Email) was hit`
+          : "More than one account (IG, LinkedIn, Email) was hit",
+        prompt: multiPrompt,
       },
     ];
   }
 
   if (/still open the account|still fit open the account/.test(q)) {
+    const lockedTarget = namedPlatform ? `${namedPlatform}` : "social media";
+    const hardenPrompt = namedPlatform
+      ? `Show me how to secure my ${namedPlatform} account.`
+      : "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.";
+    const repeatPrompt = namedPlatform
+      ? `My ${namedPlatform} account keeps getting hacked even after changing my password and turning on 2FA.`
+      : "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.";
     if (lang === "Pidgin") {
       return [
         {
           label: "Dem don lock me comot and change my email",
-          prompt:
-            "The attacker locked me out of my social media account and changed my email and phone number.",
+          prompt: `The attacker locked me out of my ${lockedTarget} account and changed my email and phone number.`,
         },
         {
           label: "I still fit open am right now",
-          prompt:
-            "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+          prompt: hardenPrompt,
         },
         {
           label: "E still dey hack even with 2FA",
-          prompt:
-            "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+          prompt: repeatPrompt,
         },
       ];
     }
     return [
       {
         label: "The attacker locked me out and changed my email",
-        prompt:
-          "The attacker locked me out of my social media account and changed my email and phone number.",
+        prompt: `The attacker locked me out of my ${lockedTarget} account and changed my email and phone number.`,
       },
       {
         label: "I can still open the account right now",
-        prompt:
-          "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.",
+        prompt: hardenPrompt,
       },
       {
         label: "It keeps getting hacked even with 2FA",
-        prompt:
-          "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+        prompt: repeatPrompt,
       },
     ];
   }
 
   if (mode === "ACCOUNT_HIJACK_RESCUE" || /which account|locked out/.test(q)) {
+    const repeat2faPrompt = namedPlatform
+      ? `My ${namedPlatform} account keeps getting hacked even after changing my password and turning on 2FA.`
+      : "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.";
+    const bankPromptEn = namedPlatform
+      ? `My ${namedPlatform} account was affected and I am worried my bank account or OTPs were exposed too.`
+      : "I am worried my bank account or OTPs were exposed too.";
+    const bankPromptPcm = namedPlatform
+      ? `My ${namedPlatform} account get problem and someone may also have access to my bank account or OTPs.`
+      : "Someone may also have access to my bank account or OTPs.";
     if (lang === "Pidgin") {
       return [
+        ...(namedPlatform
+          ? [
+              {
+                label: `Dem lock me comot for ${namedPlatform}`,
+                prompt: `My ${namedPlatform} account was hacked and I am locked out right now.`,
+              },
+            ]
+          : []),
         { label: "My WhatsApp account", prompt: "I am locked out of my WhatsApp account right now." },
         { label: "My Telegram account", prompt: "I am locked out of my Telegram account right now." },
         {
@@ -388,13 +435,20 @@ export function getContextualFollowUpChoices(params: {
         },
         {
           label: "Hacked even with 2FA / password reset",
-          prompt:
-            "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+          prompt: repeat2faPrompt,
         },
-        { label: "My bank app too", prompt: "Someone may also have access to my bank account or OTPs." },
+        { label: "My bank app too", prompt: bankPromptPcm },
       ];
     }
     return [
+      ...(namedPlatform
+        ? [
+            {
+              label: `Locked out of my ${namedPlatform} account`,
+              prompt: `My ${namedPlatform} account was hacked and I am locked out right now.`,
+            },
+          ]
+        : []),
       { label: "My WhatsApp account", prompt: "Yes, I am currently locked out of my WhatsApp account." },
       { label: "My Telegram account", prompt: "Yes, I am currently locked out of my Telegram account." },
       {
@@ -407,10 +461,9 @@ export function getContextualFollowUpChoices(params: {
       },
       {
         label: "Hacked even with 2FA / password reset",
-        prompt:
-          "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+        prompt: repeat2faPrompt,
       },
-      { label: "My bank app too", prompt: "I am worried my bank account or OTPs were exposed too." },
+      { label: "My bank app too", prompt: bankPromptEn },
     ];
   }
 

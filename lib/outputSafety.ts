@@ -44,7 +44,238 @@ export interface OutputSafetyReport {
 
 export const HIDDEN_FORWARDING_TARGET = "[number hidden]";
 export const REMOVED_NUMBER_PLACEHOLDER = "[number removed for your safety]";
+export const REMOVED_LINK_PLACEHOLDER = "[link removed for your safety]";
 const FALLBACK_HEADLINE = "Check carefully before you act. Never share your PIN or OTP with anyone.";
+
+/**
+ * Official recovery, account-security, and regulator domains permitted in model-written guidance.
+ * Any link to a domain outside this list (unless quoting a user-submitted scam URL inside a warning
+ * bullet) is stripped, and hallucinated paths on Meta domains (such as "scentreset") are rewritten
+ * to the verified official recovery address.
+ */
+export const OFFICIAL_RECOVERY_DOMAINS: ReadonlySet<string> = new Set([
+  "instagram.com",
+  "www.instagram.com",
+  "help.instagram.com",
+  "facebook.com",
+  "www.facebook.com",
+  "m.facebook.com",
+  "accountscentre.meta.com",
+  "accounts.snapchat.com",
+  "help.snapchat.com",
+  "support.tiktok.com",
+  "www.tiktok.com",
+  "tiktok.com",
+  "help.x.com",
+  "x.com",
+  "linkedin.com",
+  "www.linkedin.com",
+  "accounts.google.com",
+  "myaccount.google.com",
+  "account.microsoft.com",
+  "faq.whatsapp.com",
+  "www.whatsapp.com",
+  "whatsapp.com",
+  "telegram.org",
+  "cbn.gov.ng",
+  "www.cbn.gov.ng",
+  "ndpc.gov.ng",
+  "www.ndpc.gov.ng",
+  "efcc.gov.ng",
+  "www.efcc.gov.ng",
+  "nfiu.gov.ng",
+  "www.nfiu.gov.ng",
+  "ngcert.gov.ng",
+  "www.ngcert.gov.ng",
+  "cisa.gov",
+  "www.cisa.gov",
+  "koboguard.ng",
+  "www.koboguard.ng",
+  "koboguard.vercel.app",
+]);
+
+const NON_DOMAIN_FILE_EXTENSIONS = new Set([
+  "eml",
+  "apk",
+  "pdf",
+  "txt",
+  "csv",
+  "doc",
+  "docx",
+  "xls",
+  "xlsx",
+  "zip",
+  "rar",
+  "exe",
+  "msi",
+  "png",
+  "jpg",
+  "jpeg",
+  "webp",
+  "gif",
+  "mp3",
+  "wav",
+  "ogg",
+  "m4a",
+  "html",
+  "htm",
+]);
+
+function splitTrailingUrlPunctuation(raw: string): { core: string; trailing: string } {
+  const m = raw.match(/^(.*?)([.,;:!?)'"\]]*)$/);
+  if (!m) return { core: raw, trailing: "" };
+  return { core: m[1], trailing: m[2] };
+}
+
+function sanitizeOfficialHostAndPath(
+  hostLower: string,
+  pathPart: string
+): { rewritten: string | null; allowed: boolean } {
+  if (!OFFICIAL_RECOVERY_DOMAINS.has(hostLower)) {
+    return { rewritten: null, allowed: false };
+  }
+  const cleanPath = (pathPart || "").replace(/\/+$/, "");
+
+  // Enforce strict official path allowlists on Meta domains so hallucinated paths like /scentreset never survive
+  if (hostLower === "instagram.com" || hostLower === "www.instagram.com") {
+    if (!cleanPath || cleanPath.toLowerCase() === "/hacked") {
+      return { rewritten: null, allowed: true };
+    }
+    return { rewritten: "instagram.com/hacked", allowed: true };
+  }
+
+  if (
+    hostLower === "facebook.com" ||
+    hostLower === "www.facebook.com" ||
+    hostLower === "m.facebook.com"
+  ) {
+    const lowP = cleanPath.toLowerCase();
+    if (
+      !lowP ||
+      lowP === "/hacked" ||
+      lowP === "/login/identify" ||
+      lowP === "/help" ||
+      lowP.startsWith("/help/")
+    ) {
+      return { rewritten: null, allowed: true };
+    }
+    return { rewritten: "facebook.com/hacked", allowed: true };
+  }
+
+  if (hostLower === "accountscentre.meta.com") {
+    if (!cleanPath) return { rewritten: null, allowed: true };
+    return { rewritten: "accountscentre.meta.com", allowed: true };
+  }
+
+  return { rewritten: null, allowed: true };
+}
+
+function screenLinksInSentence(
+  sentence: string,
+  report: OutputSafetyReport,
+  field: string,
+  allowEvidenceHostsInWarning: boolean,
+  evidenceHosts: ReadonlySet<string>
+): string {
+  let s = sentence;
+  const prefersInstagram = /\binstagram|\big\b|\bthreads\b/i.test(s);
+
+  // 1. Replace known-bad / hallucinated "scentreset" or meta.com recovery links immediately
+  const scentResetRx =
+    /(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)*(?:scentreset[a-zA-Z0-9.-]*(?:\/[^\s<>()"']*)?|(?:facebook|fb|instagram|meta)\.com\/[^\s<>()"']*scentreset[^\s<>()"']*)/gi;
+  s = s.replace(scentResetRx, (match) => {
+    const { core, trailing } = splitTrailingUrlPunctuation(match);
+    const useIg = /instagram/i.test(core) || prefersInstagram;
+    report.repairs += 1;
+    report.reasons.push(`${field}: replaced hallucinated Meta URL (${core})`);
+    return `${useIg ? "instagram.com/hacked" : "facebook.com/hacked"}${trailing}`;
+  });
+
+  // Also rewrite non-official meta.com/<path> (other than accountscentre.meta.com)
+  s = s.replace(
+    /(?<![@\w])(?:https?:\/\/)?(?:www\.)?meta\.com\/[a-zA-Z0-9/_-]+/gi,
+    (match) => {
+      const { trailing } = splitTrailingUrlPunctuation(match);
+      report.repairs += 1;
+      report.reasons.push(`${field}: replaced unverified meta.com path with official recovery URL`);
+      return `${prefersInstagram ? "instagram.com/hacked" : "facebook.com/hacked"}${trailing}`;
+    }
+  );
+
+  // 2. Screen explicit http(s):// URLs
+  s = s.replace(/\bhttps?:\/\/[^\s<>()"']+/gi, (match) => {
+    const { core, trailing } = splitTrailingUrlPunctuation(match);
+    try {
+      const parsed = new URL(core);
+      const host = parsed.hostname.toLowerCase();
+      const check = sanitizeOfficialHostAndPath(host, parsed.pathname);
+      if (check.allowed) {
+        if (check.rewritten) {
+          report.repairs += 1;
+          report.reasons.push(`${field}: normalized path on official domain (${host})`);
+          return `${check.rewritten}${trailing}`;
+        }
+        return match;
+      }
+      if (allowEvidenceHostsInWarning && evidenceHosts.has(host)) {
+        return match;
+      }
+    } catch {
+      // Malformed URL falls through to removal
+    }
+    report.repairs += 1;
+    report.reasons.push(`${field}: removed link to non-allowlisted domain`);
+    return `${REMOVED_LINK_PLACEHOLDER}${trailing}`;
+  });
+
+  // 3. Screen bare domain/path links (e.g. facebook.com/badpath, fake-recovery.org/form)
+  // Negative lookbehind skips http(s)://, hxxp(s)://, emails (@), and mid-path segments (/)
+  s = s.replace(
+    /(?<![@:/\w])([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+)(\/[a-zA-Z0-9._~:/?#[\]@!$&'*+,;=-]*[a-zA-Z0-9/_-])/g,
+    (match, rawHost: string, rawPath: string) => {
+      const host = rawHost.toLowerCase();
+      const tld = host.split(".").pop() ?? "";
+      if (NON_DOMAIN_FILE_EXTENSIONS.has(tld) || !/^[a-z]{2,16}$/.test(tld)) {
+        return match;
+      }
+      const check = sanitizeOfficialHostAndPath(host, rawPath);
+      if (check.allowed) {
+        if (check.rewritten) {
+          report.repairs += 1;
+          report.reasons.push(`${field}: normalized path on official domain (${host})`);
+          return check.rewritten;
+        }
+        return match;
+      }
+      if (allowEvidenceHostsInWarning && evidenceHosts.has(host)) {
+        return match;
+      }
+      report.repairs += 1;
+      report.reasons.push(`${field}: removed bare link to non-allowlisted domain (${host})`);
+      return REMOVED_LINK_PLACEHOLDER;
+    }
+  );
+
+  // 4. Screen directive bare domains without paths ("visit fake-help.com", "open scamrecovery.org")
+  s = s.replace(
+    /\b(open|visit|go\s+to|use|recover\s+(?:at|on|via)|submit\s+(?:at|on))\s+(?<![@:/])([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+)\b(?![/@])/gi,
+    (match, verb: string, rawHost: string) => {
+      const host = rawHost.toLowerCase();
+      const tld = host.split(".").pop() ?? "";
+      if (NON_DOMAIN_FILE_EXTENSIONS.has(tld) || !/^[a-z]{2,16}$/.test(tld)) {
+        return match;
+      }
+      if (OFFICIAL_RECOVERY_DOMAINS.has(host)) {
+        return match;
+      }
+      report.repairs += 1;
+      report.reasons.push(`${field}: removed non-allowlisted domain in navigation instruction (${host})`);
+      return `${verb} ${REMOVED_LINK_PLACEHOLDER}`;
+    }
+  );
+
+  return s;
+}
 
 function matchCase(source: string, replacement: string): string {
   if (!source) return replacement;
@@ -224,7 +455,13 @@ function splitSentences(text: string): string[] {
   return text.split(/(?<=[.!?])\s+/);
 }
 
-function screenText(text: string, report: OutputSafetyReport, field: string): string {
+function screenText(
+  text: string,
+  report: OutputSafetyReport,
+  field: string,
+  evidenceHosts: ReadonlySet<string> = new Set(),
+  isDirectiveField = false
+): string {
   if (!text) return text;
   let out = text;
 
@@ -275,13 +512,27 @@ function screenText(text: string, report: OutputSafetyReport, field: string): st
         return REMOVED_NUMBER_PLACEHOLDER;
       });
     }
+
+    // 4. Replace hallucinated Meta URLs ("scentreset") and strip links outside official recovery sites.
+    s = screenLinksInSentence(
+      s,
+      report,
+      field,
+      !isDirectiveField && isWarning,
+      evidenceHosts
+    );
+
     kept.push(s);
   }
   return kept.join(" ").trim();
 }
 
-export function screenView<T extends SafetyTextView>(view: T, report: OutputSafetyReport): T {
-  const headline = screenText(view.headline, report, "headline") || FALLBACK_HEADLINE;
+export function screenView<T extends SafetyTextView>(
+  view: T,
+  report: OutputSafetyReport,
+  evidenceHosts: ReadonlySet<string> = new Set()
+): T {
+  const headline = screenText(view.headline, report, "headline", evidenceHosts) || FALLBACK_HEADLINE;
   const action_cards: SafetyActionCard[] = [];
   for (const card of view.action_cards ?? []) {
     if (card.type === "DIAL_USSD") {
@@ -292,12 +543,14 @@ export function screenView<T extends SafetyTextView>(view: T, report: OutputSafe
         report.reasons.push(`action_cards: dropped non-allowlisted dial code`);
         continue;
       }
-      const cleanLabel = screenText(card.label, report, "action_card.label") || "Step 1: Cancel call forwarding";
+      const cleanLabel =
+        screenText(card.label, report, "action_card.label", evidenceHosts, true) ||
+        "Step 1: Cancel call forwarding";
       action_cards.push({ ...card, label: cleanLabel, payload: norm });
       continue;
     }
-    const label = screenText(card.label, report, "action_card.label");
-    const payload = screenText(card.payload, report, "action_card.payload");
+    const label = screenText(card.label, report, "action_card.label", evidenceHosts, true);
+    const payload = screenText(card.payload, report, "action_card.payload", evidenceHosts, true);
     if (!label && !payload) continue;
     action_cards.push({ ...card, label, payload });
   }
@@ -305,19 +558,49 @@ export function screenView<T extends SafetyTextView>(view: T, report: OutputSafe
     ...view,
     headline,
     ...(view.tactic_tag !== undefined
-      ? { tactic_tag: screenText(view.tactic_tag, report, "tactic_tag") }
+      ? { tactic_tag: screenText(view.tactic_tag, report, "tactic_tag", evidenceHosts) }
       : {}),
     plain_language_bullets: (view.plain_language_bullets ?? [])
-      .map((b) => screenText(b, report, "bullet"))
+      .map((b) => screenText(b, report, "bullet", evidenceHosts, false))
       .filter((b) => b.length > 0),
-    what_to_do_next: screenText(view.what_to_do_next, report, "what_to_do_next"),
-    tts_spoken_summary: screenText(view.tts_spoken_summary, report, "tts_spoken_summary"),
+    what_to_do_next: screenText(view.what_to_do_next, report, "what_to_do_next", evidenceHosts, true),
+    tts_spoken_summary: screenText(
+      view.tts_spoken_summary,
+      report,
+      "tts_spoken_summary",
+      evidenceHosts,
+      true
+    ),
     follow_up_question:
       view.follow_up_question === undefined
         ? undefined
-        : screenText(view.follow_up_question, report, "follow_up_question"),
+        : screenText(view.follow_up_question, report, "follow_up_question", evidenceHosts),
     action_cards,
   };
+}
+
+function collectEvidenceHosts(response: unknown): ReadonlySet<string> {
+  const out = new Set<string>();
+  const r = response as {
+    extracted_iocs?: { urls?: string[] };
+    link_xrays?: Array<{ initialUrl?: string; finalUrl?: string; finalDomain?: string }>;
+  } | null;
+  const rawUrls = [
+    ...(r?.extracted_iocs?.urls ?? []),
+    ...(r?.link_xrays ?? []).flatMap((x) => [x.initialUrl ?? "", x.finalUrl ?? ""]),
+  ];
+  for (const u of rawUrls) {
+    try {
+      const h = new URL(u).hostname.toLowerCase();
+      if (h) out.add(h);
+    } catch {
+      // ignore malformed URLs
+    }
+  }
+  for (const x of r?.link_xrays ?? []) {
+    if (x.finalDomain) out.add(x.finalDomain.toLowerCase());
+  }
+  return out;
 }
 
 /** Screens the top-level view fields and every localized view of an agent response. */
@@ -325,10 +608,11 @@ export function applyOutputSafety<
   R extends SafetyTextView & { localized: Record<string, SafetyTextView> },
 >(response: R): { response: R; report: OutputSafetyReport } {
   const report: OutputSafetyReport = { repairs: 0, reasons: [] };
-  const top = screenView(response, report);
+  const evidenceHosts = collectEvidenceHosts(response);
+  const top = screenView(response, report, evidenceHosts);
   const localized: Record<string, SafetyTextView> = {};
   for (const [lang, view] of Object.entries(response.localized ?? {})) {
-    localized[lang] = screenView(view, report);
+    localized[lang] = screenView(view, report, evidenceHosts);
   }
   return { response: { ...top, localized } as R, report };
 }

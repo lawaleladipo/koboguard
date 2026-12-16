@@ -1,7 +1,7 @@
 {
-  "digest": "tree-sha256:16ef8d618755",
-  "fullTreeSha256": "16ef8d6187550b8660d874b2bfa652b7ec8d11db441d4ebcb14f80ad90157021",
-  "generatedAtUtc": "2026-12-16T23:01:21.760Z",
+  "digest": "tree-sha256:3b29679352ad",
+  "fullTreeSha256": "3b29679352ad3b7ef78d40b6963b4e51d9235db0c44bf0adf43b65e2d6935df6",
+  "generatedAtUtc": "2026-12-16T23:22:48.396Z",
   "fileCount": 139,
   "excludedDirectories": [
     ".git",
@@ -41,8 +41,8 @@
     },
     {
       "path": "__tests__/phase1Safety.test.ts",
-      "sha256": "bdd2505f881e67b17361c2ab9372ef867c2644c87f363c3db04dec752b7c138b",
-      "bytes": 12174
+      "sha256": "6640ca38fc2e91b89f4fac9f597fcfbd3e37dfa0553201d0197eba4f5b4e7a5f",
+      "bytes": 14143
     },
     {
       "path": "__tests__/phase2Security.test.ts",
@@ -61,8 +61,8 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "de94431cafcfa08355ab091d9b5da40a194bfb5acc1ecb72e56e4ba3fe27dcc9",
-      "bytes": 27084
+      "sha256": "4f6548948d3facdd9138e5fa72faffc1e117ab8245261b7078eede5cdad4cf2f",
+      "bytes": 31034
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -221,8 +221,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "51cea00a57d3d3ffdfc6ba61580507cc705fe535abb78fd8c18389de0c59572e",
-      "bytes": 207178
+      "sha256": "1dd30b4339d5e9659572c4b03456eb177b4d0aafdc6da4554f8e2807753d625c",
+      "bytes": 207989
     },
     {
       "path": "app/privacy/page.tsx",
@@ -331,8 +331,8 @@
     },
     {
       "path": "lib/agentHarness.ts",
-      "sha256": "4562c8afea5b5c10d2da177ce90b667c2f44b478108fbeed180c8d5aea729ef3",
-      "bytes": 24451
+      "sha256": "5c2ea9bad3f2cd5eed7fd859f0eb90694348cdfbaee163a3a51349805e8ea98f",
+      "bytes": 27378
     },
     {
       "path": "lib/agentRequest.ts",
@@ -386,8 +386,8 @@
     },
     {
       "path": "lib/everydaySafety.ts",
-      "sha256": "457fd7bb850c739c70b8bbae8ac888466b393bb8be26e85a36501b7a6a1df6c3",
-      "bytes": 53083
+      "sha256": "9a3494c64d4fb997bfe5affd9216f08581202d846655b2bcad5b5e55fdfd5408",
+      "bytes": 55702
     },
     {
       "path": "lib/feedbackStore.ts",
@@ -411,8 +411,8 @@
     },
     {
       "path": "lib/hybridRag.ts",
-      "sha256": "f38bb350019139e5cbef6391a42e7471edceb8149d1d14344439aafa987f5df3",
-      "bytes": 29805
+      "sha256": "51ac1526b9e28bd6d2e0ec2b1e9bfa0455df2f726c8742b17a0a164026697ffb",
+      "bytes": 29728
     },
     {
       "path": "lib/imageDownscale.ts",
@@ -421,8 +421,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "c8110e487842cfadf01f3413ee0dfed879b919efc8952c9a2144c114cde60658",
-      "bytes": 216298
+      "sha256": "f0c5d0581082b84d1405f6ba7de4b4444febb397eae11217d972aad454408da2",
+      "bytes": 216717
     },
     {
       "path": "lib/linkXray.ts",
@@ -456,8 +456,8 @@
     },
     {
       "path": "lib/outputSafety.ts",
-      "sha256": "cc7d59091810fdc961bf52b7b9ad698cf93739d0c6b12413fd6d3000d3b9f080",
-      "bytes": 13738
+      "sha256": "9e468fcae317c107d56ba04668778fc935beb0ae5c0b538a553a3da953e35bbd",
+      "bytes": 22688
     },
     {
       "path": "lib/privacyNoticeVersion.ts",
@@ -571,7 +571,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "3437572f9b70572872bd7b83d4623abe8e7d65b00620de69f551e6c5bf6dd9d2",
+      "sha256": "6f180e39f560329260ca36d4134f6553c9a60ccf0a8d7fd7cbe9f87f7040d06a",
       "bytes": 4788
     },
     {

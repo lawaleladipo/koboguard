@@ -150,6 +150,10 @@ const HARNESS_COPY = {
     English: "Step 1: Cancel all call forwarding",
     Pidgin: "Step 1: Cancel all call forwarding",
   },
+  secondarySignal002: {
+    English: "If your signal drops or SMS codes go missing, cancel call forwarding",
+    Pidgin: "If your network bar quench or SMS code no dey enter, cancel call forwarding",
+  },
   confirmNameLabel: {
     English: "Confirm the recipient account name in your bank app before paying",
     Pidgin: "Confirm the account name for your bank app before you pay",
@@ -256,6 +260,17 @@ export function runPostGenerationEvaluatorHooks(draft: {
   const hasForwardingTrapInInput =
     draft.iocs.ussd_forwarding_targets.length > 0 ||
     CONTAINS_FORWARDING_USSD_IN_TEXT_RX.test(draft.combinedEvidenceText);
+  const hasSocialOrWebTakeoverFocus =
+    /\b(?:instagram|\big\b|facebook|\bfb\b|threads|tiktok|snapchat|linkedin|youtube|gmail|outlook|x\.com|twitter|tweets?|cookies?|connected\s+apps?|accounts\s+centre|accounts\s+center|permitted\s+services)\b/i.test(
+      lowEv
+    );
+  const hasExplicitSimOrSmsTheft =
+    hasForwardingTrapInInput ||
+    /\b(?:sim\s*swap|sim\s*card|no\s+network|lost\s+(?:mobile\s+|network\s+)?signal|signal\s+(?:disappeared|dropped|drops)|network\s+bar\s+quench|sms\s+(?:reset\s+)?code|reset\s+now\s+via\s+sms|6[\s-]*digit\s+code|call\s+forwarding|divert(?:ed)?\s+calls?)\b/i.test(
+      lowEv
+    ) ||
+    (!hasSocialOrWebTakeoverFocus && /\b(?:whatsapp|telegram)\b/i.test(lowEv));
+  const keepUssd002First = mode !== "ACCOUNT_HIJACK_RESCUE" || hasExplicitSimOrSmsTheft;
   const isRecipientPaymentLookup =
     /\b(?:pay\s+to|send\s+to|transfer\s+to)\b/i.test(lowEv) &&
     !/(?:shared\s+my\s+pin|shared\s+otp|stolen|unauthorised\s+debit|unauthorized\s+debit|locked\s+out)/i.test(
@@ -349,6 +364,8 @@ export function runPostGenerationEvaluatorHooks(draft: {
       const scopedLabel =
         normPayload === "##002#" && mode === "PHISHING_TRIAGE" && hasForwardingTrapInInput
           ? t("only21Cancel")
+          : (normPayload === "##002#" || normPayload === "*#21#") && !keepUssd002First
+          ? t("secondarySignal002")
           : normPayload === "##002#" || normPayload === "*#21#"
           ? ensureStep1Prefix(cleanedCardLabel, t("cancelAllForwarding"))
           : verifiedEntry
@@ -407,10 +424,13 @@ export function runPostGenerationEvaluatorHooks(draft: {
             "Keep contact messages hedged ('I think my WhatsApp or Telegram account may have been accessed...').",
         });
       }
+      const hasPriorStep1 = safeCards.some((c) => /^step\s*1\b/i.test(c.label.trim()));
       safeCards.push({
         type: "COPY_BROADCAST",
         label: /ìgbésẹ̀/i.test(card.label)
           ? "Ìgbésẹ̀ 2: Da ọ̀rọ̀ ìkìlọ̀ yìí kọ fún àwọn ènìyàn rẹ"
+          : !keepUssd002First && !hasPriorStep1
+          ? "Step 1: Copy message for your contacts"
           : "Step 2: Copy message for your contacts",
         payload: cleanPayload,
       });
@@ -424,25 +444,64 @@ export function runPostGenerationEvaluatorHooks(draft: {
     });
   }
 
-  // Sensor 3: Every `ACCOUNT_HIJACK_RESCUE` or USSD-forwarding case MUST surface `##002#` USSD reset card
+  // Sensor 3: Every `ACCOUNT_HIJACK_RESCUE` or USSD-forwarding case MUST surface `##002#` USSD reset card.
+  // Keep `##002#` first ONLY when a *21* forwarding code or SIM / SMS-code theft is involved;
+  // on social media, cookie, or Connected App takeovers, place `##002#` last with a conditional label.
   const needsUssd002 =
     mode === "ACCOUNT_HIJACK_RESCUE" || hasForwardingTrapInInput;
   const hasUssd002 = safeCards.some(
     (c) => c.type === "DIAL_USSD" && c.payload.replace(/\s+/g, "") === "##002#"
   );
-  if (needsUssd002 && !hasUssd002) {
-    safeCards.unshift({
-      type: "DIAL_USSD",
-      label: mode === "PHISHING_TRIAGE" ? t("only21Cancel") : t("cancelAllForwarding"),
-      payload: "##002#",
-    });
-    diagnostics.push({
-      sensorId: "sensor-hijack-ussd-002",
-      severity: "auto_repaired",
-      whatFailed: "Hijack/forwarding response omitted mandatory ##002# call-forwarding clear action.",
-      howToFix:
-        "Prepend { type: 'DIAL_USSD', label: 'Cancel All Call Forwarding Immediately', payload: '##002#' } whenever mode is ACCOUNT_HIJACK_RESCUE or *21* targets exist.",
-    });
+  if (needsUssd002) {
+    if (keepUssd002First) {
+      if (!hasUssd002) {
+        safeCards.unshift({
+          type: "DIAL_USSD",
+          label: mode === "PHISHING_TRIAGE" ? t("only21Cancel") : t("cancelAllForwarding"),
+          payload: "##002#",
+        });
+        diagnostics.push({
+          sensorId: "sensor-hijack-ussd-002",
+          severity: "auto_repaired",
+          whatFailed: "SIM/SMS hijack or forwarding response omitted mandatory ##002# call-forwarding clear action.",
+          howToFix:
+            "Prepend { type: 'DIAL_USSD', label: 'Step 1: Cancel all call forwarding', payload: '##002#' } when *21* targets or SIM/SMS-code theft exist.",
+        });
+      } else if (safeCards[0]?.type !== "DIAL_USSD") {
+        const existing002 = safeCards.find(
+          (c) => c.type === "DIAL_USSD" && c.payload.replace(/\s+/g, "") === "##002#"
+        )!;
+        const rest = safeCards.filter((c) => c !== existing002);
+        safeCards.length = 0;
+        safeCards.push(
+          {
+            type: "DIAL_USSD",
+            label: mode === "PHISHING_TRIAGE" ? t("only21Cancel") : t("cancelAllForwarding"),
+            payload: "##002#",
+          },
+          ...rest
+        );
+      }
+    } else {
+      const non002Cards = safeCards.filter(
+        (c) => !(c.type === "DIAL_USSD" && c.payload.replace(/\s+/g, "") === "##002#")
+      );
+      safeCards.length = 0;
+      safeCards.push(...non002Cards, {
+        type: "DIAL_USSD",
+        label: t("secondarySignal002"),
+        payload: "##002#",
+      });
+      if (!hasUssd002) {
+        diagnostics.push({
+          sensorId: "sensor-hijack-ussd-002",
+          severity: "auto_repaired",
+          whatFailed: "Social/cookie takeover response omitted conditional ##002# call-forwarding card.",
+          howToFix:
+            "Append { type: 'DIAL_USSD', label: 'If your signal drops or SMS codes go missing, cancel call forwarding', payload: '##002#' } at the end of social/cookie hijack action_cards.",
+        });
+      }
+    }
   }
 
   if (mode === "PHISHING_TRIAGE" && safeCards.length === 0) {
