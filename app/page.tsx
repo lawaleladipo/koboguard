@@ -932,6 +932,136 @@ function buildOfflineNoLinkedDevicesFollowUpResponse(): AgentResponse {
   };
 }
 
+function buildOfflinePersistentHijackResponse(): AgentResponse {
+  const mkView = (lang: Language): LocalizedView => {
+    if (lang === "Pidgin") {
+      return {
+        headline: "Person fit don collect your account",
+        tactic_tag: "Persistent Takeover: Stolen Cookies or Connected Apps",
+        plain_language_bullets: [
+          "Password change and 2FA no go stop hacker if strange Connected App still get permission inside your X, Instagram, or LinkedIn to delete post or tweet.",
+          "Authenticator app only dey block login screen. If bad Chrome extension or virus dey your laptop, anytime you change password for dat same laptop, e go steal your new session cookie sharp-sharp.",
+          "Check Instagram Accounts Centre, X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
+        ],
+        what_to_do_next:
+          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 5 below.",
+        tts_spoken_summary:
+          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone dial hash-hash-zero-zero-two-hash, comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Comot Connected Apps, Accounts Centre links, and all sessions",
+            payload:
+              "With your phone: for X go Settings, Security and account access, Apps and sessions, Connected apps (revoke strange apps and tap Log out of all other sessions). For Instagram go Settings, Accounts Centre, comot strange linked account and unknown devices. For LinkedIn comot Permitted services and end all sessions.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Lock your main email and delete forwarding rules (for phone)",
+            payload:
+              "Use clean phone (no be laptop) change your Gmail or Outlook password, sign out all devices, and check Forwarding plus Filters/Rules delete any strange rule.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Comot browser extensions and scan your laptop",
+            payload:
+              "For your laptop, comot strange Chrome or Edge extensions, sign out browser sync, and run full virus scan before you login any account for dat computer again.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Set new passwords from your clean phone",
+            payload:
+              "After you don comot Connected Apps and all sessions, use your clean phone set new password and fresh Authenticator backup codes.",
+          },
+        ],
+        follow_up_question:
+          "You use laptop browser change your password or you see strange Connected Apps?",
+      };
+    }
+
+    return {
+      headline: "Your account may have been taken over",
+      tactic_tag: "Persistent Takeover: Session Cookies or Connected Apps",
+      plain_language_bullets: [
+        "Changing passwords and 2FA fails when a third-party Connected App still holds write access on X, Instagram, or LinkedIn, allowing it to delete posts or tweets without logging in again.",
+        "An Authenticator app only guards the login screen. If a rogue browser extension or cookie-stealing malware is on your laptop, resetting passwords on that same computer hands the attacker your new logged-in session cookie immediately.",
+        "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.",
+      ],
+      what_to_do_next:
+        "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 5 below in order.",
+      tts_spoken_summary:
+        "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, dial hash-hash-zero-zero-two-hash first, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
+      action_cards: [
+        {
+          type: "DIAL_USSD",
+          label: "Step 1: Cancel call forwarding on your SIM first",
+          payload: "##002#",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 2: Revoke Connected Apps, Accounts Centre links, and all sessions",
+          payload:
+            "Using your phone: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and tap Log out of all other sessions under Sessions). On Instagram open Settings, Accounts Centre, remove unknown linked accounts, and log out unknown devices under Where you're logged in. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 3: Lock your primary email and delete forwarding rules (from your phone)",
+          payload:
+            "From a clean phone (not your laptop), change your Gmail or Outlook password, sign out all other email devices, and check Forwarding and Filters/Rules to delete any rule forwarding or trashing security alerts.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 4: Remove browser extensions and scan your laptop before logging in there",
+          payload:
+            "On your laptop, open Chrome, Edge, or Brave extensions and remove every extension you do not strictly need, sign out of browser profile sync, and run a full malware scan before signing back into any account on that computer.",
+        },
+        {
+          type: "CHECKLIST_STEP",
+          label: "Step 5: Rotate passwords from your clean phone with an Authenticator app",
+          payload:
+            "Only after revoking Connected Apps and logging out all sessions, set fresh unique passwords from your clean phone and regenerate your 2FA backup codes.",
+        },
+      ],
+      follow_up_question:
+        "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+    };
+  };
+
+  const en = mkView("English");
+  return {
+    case_id: `offline-persistent-${Date.now().toString(36)}`,
+    mode: "ACCOUNT_HIJACK_RESCUE",
+    verdict: "ACTIVE_HIJACK",
+    confidence_score: 98,
+    local_only_mode: true,
+    tactic_tag: en.tactic_tag,
+    impersonated_brand: null,
+    headline: en.headline,
+    plain_language_bullets: en.plain_language_bullets,
+    what_to_do_next: en.what_to_do_next,
+    tts_spoken_summary: en.tts_spoken_summary,
+    action_cards: en.action_cards,
+    follow_up_question: en.follow_up_question,
+    extracted_iocs: {
+      urls: [],
+      phone_numbers: [],
+      ussd_forwarding_targets: [],
+      bank_accounts: [],
+      apk_or_handles: [],
+    },
+    localized: {
+      English: en,
+      Pidgin: mkView("Pidgin"),
+    },
+    evidence_basis: ["On-device session-cookie theft and Connected Apps recovery checklist."],
+    engine_source: "On-Device Guide",
+  };
+}
+
 /**
  * On-Device Offline Basic Verdict Fallback (`buildClientOfflineBasicVerdict`):
  * Runs right in the browser whenever `fetch` fails (`Failed to fetch` when mobile data drops or
@@ -1597,6 +1727,15 @@ export default function KoboGuardPage() {
       /^I want to secure my account and protect my WhatsApp, Telegram, and SIM card\.?$/i.test(query)
     ) {
       openInstantGuideResult(buildOfflineSecureAccountResponse());
+      return;
+    }
+    if (
+      mediaFiles.length === 0 &&
+      /^My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA\.?$/i.test(
+        query
+      )
+    ) {
+      openInstantGuideResult(buildOfflinePersistentHijackResponse());
       return;
     }
     if (

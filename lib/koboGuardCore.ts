@@ -291,6 +291,7 @@ MANDATORY SAFETY, WORDING & GROUNDING RULES:
    - Never state inference as proven fact: say "Your account may have been taken over" rather than "Unauthorised persons have gained access to your accounts", never claim an account definitely belongs to someone, and never say an unverified SMS or transfer is definitely genuine.
    - For spam or unsolicited marketing messages, advise: "Do not click or reply. Report it, then delete it."
    - Distinguish app controls accurately: WhatsApp uses a 6-digit Two-Step Verification PIN; Telegram uses a Two-Step Verification password and recovery email. A SIM card PIN only stops someone from using your stolen SIM in another phone. It does NOT stop an operator SIM swap (warn users that sudden unexplained loss of mobile network signal is a SIM-swap sign requiring an immediate call to their mobile operator from another phone).
+   - For persistent or social/web account takeovers (such as X/Twitter, Instagram, LinkedIn, Facebook, or Gmail getting hacked repeatedly or posts/tweets getting deleted even after changing passwords and turning on 2FA or an Authenticator app): set mode to "ACCOUNT_HIJACK_RESCUE", verdict to "ACTIVE_HIJACK", and keep headline hedged ("Your account may have been taken over"). Explain plainly why password and 2FA resets failed: (1) a rogue third-party app under Connected Apps / Permitted Services (OAuth token) survives password and 2FA changes and can keep deleting tweets or posts, (2) cookie-stealing malware or a malicious Chrome/Edge browser extension on their laptop steals fresh logged-in session cookies right after 2FA whenever they reset passwords on that same computer, (3) a linked rogue account in Meta Accounts Centre or X Delegate, or (4) hidden email forwarding/filter rules in Gmail or Outlook. Instruct them to stop resetting passwords on the suspected computer, use a clean phone on mobile data, dial ##002# as Step 1, revoke all Connected Apps and active sessions (X Apps and sessions -> Connected apps; Instagram Accounts Centre; LinkedIn Permitted services), reset their primary email password and delete unknown email forwarding/filter rules, and remove unfamiliar browser extensions plus run a malware scan on the computer before logging in there again.
    - Absence from OpenPhish, a benign page title, or unknown (.ng / null) RDAP domain age is neutral and MUST NEVER move a verdict toward NO_RED_FLAGS.
    - Never call an unverified message "SAFE". Use "NO_RED_FLAGS" ("No red flags found. Confirm in your bank app"). Treat Credit > Available Balance alone as SUSPICIOUS (since liens or overdrafts exist) unless paired with refund coercion or phishing links.
    - Ordinary everyday chats (family, market/tailor/mechanic/food orders, dispatch deliveries, estate/church/mosque notices) and standard informational bank NIP credit/debit or telco recharge/data notifications that contain NO links, NO attachments, NO Credit > Available Balance mismatch, and NO request to send money, OTPs, or PINs MUST be graded "NO_RED_FLAGS" (note that "NO_RED_FLAGS" already reminds the user to confirm settled funds inside their official banking app, so never over-flag a clean Amt <= Avail Bal bank notification or routine chat as "SUSPICIOUS"). Bank SMS alerts that append a standard bank promo footer (such as UBA "Loan? Dial *919*28#") are NOT *21*/*67*/*61*/*62* call-forwarding traps, though you must never repeat bank USSD codes inside action_cards.
@@ -852,9 +853,23 @@ export function synthesizeWithLiveInternetIntel(params: {
       low
     );
 
+  const hasPersistentOrSocialHijack =
+    !hasTelegramRogueEmailScreen &&
+    !hasWhatsAppAccountInReview &&
+    (/\b(?:stealing\s+(?:your|my)\s+cookies|session\s+cookie|tweets?\s+(?:got\s+|were\s+)?deleted|articles\s+and\s+posts,?\s+deleted|keeps\s+getting\s+hacked)\b/i.test(
+      low
+    ) ||
+      (/\b(?:hacked|compromised|taken\s+over|unauthorized\s+access|unauthorised\s+access|deleted\s+my\s+(?:posts?|tweets?))\b/i.test(
+        low
+      ) &&
+        /\b(?:linkedin|instagram|\big\b|twitter|x\.com|\btweets?\b|facebook|gmail|outlook|mfa|authenticator|2\s*factor|2fa|cookies?|connected\s+apps?|browser\s+extensions?|keeps\s+happening)\b/i.test(
+          low
+        )));
+
   const isHijackOrTakeover =
     hasTelegramRogueEmailScreen ||
     hasWhatsAppAccountInReview ||
+    hasPersistentOrSocialHijack ||
     /(taken\s+over|someone\s+has\s+my\s+account|hacked|after\s+it\s+was\s+hack|after\s+it\s+as\s+hack|logged\s*out|locked\s*out|messaging\s*my\s*contacts|stole\s*my\s*whatsapp|stole\s*my\s*telegram|whatsapp\s*hack|telegram\s*hack|another\s+email\s+as\s+my\s+2fa|changed\s+my\s+2fa|not\s+my\s+email|rescue\s*me|urgent\s*50k|dem\s*collect\s*my\s*whatsapp|wọ́n\s*ti\s*gba)/i.test(
       low
     );
@@ -906,6 +921,17 @@ export function synthesizeWithLiveInternetIntel(params: {
     mitre.add("T1111");
     mitre.add("T1098");
     mitre.add("T1656");
+    if (hasPersistentOrSocialHijack) {
+      mitre.add("T1539");
+      mitre.add("T1550.001");
+    }
+
+    const detectedPlatforms: string[] = [];
+    if (/\blinkedin\b/i.test(low)) detectedPlatforms.push("LinkedIn");
+    if (/\b(?:instagram|ig)\b/i.test(low)) detectedPlatforms.push("Instagram");
+    if (/\b(?:twitter|x\.com|tweets?)\b/i.test(low)) detectedPlatforms.push("X (Twitter)");
+    if (/\bfacebook\b/i.test(low)) detectedPlatforms.push("Facebook");
+    if (/\b(?:gmail|google\s+account|outlook)\b/i.test(low)) detectedPlatforms.push("Email");
 
     const rogueEmail = params.liveIntel.extractedEmails[0] ?? null;
     const rogueDomainIntel = rogueEmail
@@ -923,6 +949,8 @@ export function synthesizeWithLiveInternetIntel(params: {
           ? `Telegram Takeover. Unknown Login Email (${rogueEmail ?? "Unknown Email"})`
           : hasWhatsAppAccountInReview
           ? "WhatsApp Compromise / Post-Hijack Account Review Lock"
+          : hasPersistentOrSocialHijack
+          ? "Persistent Account Takeover (Session Cookies or Connected Apps)"
           : hasCallForwardUssd
           ? "Active Account Hijack (MMI Call-Forwarding OTP Trap)"
           : "Active WhatsApp / Telegram Account Takeover",
@@ -933,6 +961,8 @@ export function synthesizeWithLiveInternetIntel(params: {
           ? "Telegram"
           : hasWhatsAppAccountInReview
           ? "WhatsApp"
+          : detectedPlatforms.length > 0
+          ? detectedPlatforms.join(" & ")
           : impersonatedBrand,
       mitre: Array.from(mitre),
       iocs,
@@ -941,6 +971,8 @@ export function synthesizeWithLiveInternetIntel(params: {
         hasCallForward: hasCallForwardUssd,
         hasTelegramRogueEmailScreen,
         hasWhatsAppAccountInReview,
+        hasPersistentOrSocialHijack,
+        detectedPlatforms,
         rogueEmail,
         rogueDomainReason: rogueDomainIntel?.riskReasons[0] ?? null,
       }),
@@ -1329,9 +1361,112 @@ function buildContextualHijackViews(opts: {
   hasCallForward: boolean;
   hasTelegramRogueEmailScreen: boolean;
   hasWhatsAppAccountInReview: boolean;
+  hasPersistentOrSocialHijack?: boolean;
+  detectedPlatforms?: string[];
   rogueEmail: string | null;
   rogueDomainReason: string | null;
 }): Record<KoboLanguage, LocalizedView> {
+  if (opts.hasPersistentOrSocialHijack) {
+    const platText =
+      opts.detectedPlatforms && opts.detectedPlatforms.length > 0
+        ? opts.detectedPlatforms.join(", ")
+        : "X, Instagram, LinkedIn, or Email";
+    return {
+      English: {
+        headline: "Your account may have been taken over",
+        tactic_tag: "Persistent Takeover: Session Cookies or Connected Apps",
+        plain_language_bullets: [
+          `Changing passwords and 2FA fails when a third-party Connected App still holds write access on ${platText}, allowing it to delete posts or tweets without logging in again.`,
+          "An Authenticator app only guards the login screen. If a rogue browser extension or cookie-stealing malware is on your laptop, resetting passwords on that same computer hands the attacker your new logged-in session cookie immediately.",
+          "Attackers also hide backdoors inside Instagram Meta Accounts Centre, X Delegate settings, or silent Gmail and Outlook forwarding rules.",
+        ],
+        what_to_do_next:
+          "Stop resetting passwords on your laptop. Use a clean phone on mobile data and complete Step 1 to Step 5 below in order.",
+        tts_spoken_summary:
+          "Your account may have been taken over through stolen browser cookies or a connected third-party app. Stop using your laptop to reset passwords. On a clean phone, dial hash-hash-zero-zero-two-hash first, revoke all Connected Apps and active sessions, check your email forwarding rules and reset your email password, then remove browser extensions and scan your computer before logging in on it again.",
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Revoke Connected Apps, Accounts Centre links, and all sessions",
+            payload:
+              "Using your phone: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and tap Log out of all other sessions under Sessions). On Instagram open Settings, Accounts Centre, remove unknown linked accounts, and log out unknown devices under Where you're logged in. On LinkedIn open Sign in & security (End all sessions) and Data privacy, Permitted services.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Lock your primary email and delete forwarding rules (from your phone)",
+            payload:
+              "From a clean phone (not your laptop), change your Gmail or Outlook password, sign out all other email devices, and check Forwarding and Filters/Rules to delete any rule forwarding or trashing security alerts.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Remove browser extensions and scan your laptop before logging in there",
+            payload:
+              "On your laptop, open Chrome, Edge, or Brave extensions and remove every extension you do not strictly need, sign out of browser profile sync, and run a full malware scan before signing back into any account on that computer.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Rotate passwords from your clean phone with an Authenticator app",
+            payload:
+              "Only after revoking Connected Apps and logging out all sessions, set fresh unique passwords from your clean phone and regenerate your 2FA backup codes.",
+          },
+        ],
+        follow_up_question:
+          "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+      },
+      Pidgin: {
+        headline: "Person fit don collect your account",
+        tactic_tag: "Persistent Takeover: Stolen Cookies or Connected Apps",
+        plain_language_bullets: [
+          `Password change and 2FA no go stop hacker if strange Connected App still get permission inside your ${platText} to delete post or tweet.`,
+          "Authenticator app only dey block login screen. If bad Chrome extension or virus dey your laptop, anytime you change password for dat same laptop, e go steal your new session cookie sharp-sharp.",
+          "Check Instagram Accounts Centre, X Connected apps, and hidden Gmail or Outlook forwarding rule too.",
+        ],
+        what_to_do_next:
+          "Stop to dey change password for dat laptop! Use clean phone on mobile data follow Step 1 reach Step 5 below.",
+        tts_spoken_summary:
+          "Person fit dey use stolen browser cookie or Connected App enter your account even with 2FA. Leave your laptop first. Use clean phone dial hash-hash-zero-zero-two-hash, comot all Connected Apps and active sessions, check your email forwarding rules, and clean your laptop browser extensions before you login there again.",
+        action_cards: [
+          {
+            type: "DIAL_USSD",
+            label: "Step 1: Cancel call forwarding on your SIM first",
+            payload: "##002#",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 2: Comot Connected Apps, Accounts Centre links, and all sessions",
+            payload:
+              "With your phone: for X go Settings, Security and account access, Apps and sessions, Connected apps (revoke strange apps and tap Log out of all other sessions). For Instagram go Settings, Accounts Centre, comot strange linked account and unknown devices. For LinkedIn comot Permitted services and end all sessions.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 3: Lock your main email and delete forwarding rules (for phone)",
+            payload:
+              "Use clean phone (no be laptop) change your Gmail or Outlook password, sign out all devices, and check Forwarding plus Filters/Rules delete any strange rule.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 4: Comot browser extensions and scan your laptop",
+            payload:
+              "For your laptop, comot strange Chrome or Edge extensions, sign out browser sync, and run full virus scan before you login any account for dat computer again.",
+          },
+          {
+            type: "CHECKLIST_STEP",
+            label: "Step 5: Set new passwords from your clean phone",
+            payload:
+              "After you don comot Connected Apps and all sessions, use your clean phone set new password and fresh Authenticator backup codes.",
+          },
+        ],
+        follow_up_question:
+          "You use laptop browser change your password or you see strange Connected Apps?",
+      },
+    };
+  }
+
   if (opts.hasTelegramRogueEmailScreen || opts.hasWhatsAppAccountInReview) {
     const emailLabel = opts.rogueEmail ?? "an unauthorized burner email";
     const bothApps = opts.hasTelegramRogueEmailScreen && opts.hasWhatsAppAccountInReview;

@@ -365,4 +365,57 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
       else delete process.env.KOBOGUARD_ENFORCE_LAUNCH_GATES;
     }
   });
+
+  it("diagnoses persistent 2FA-bypass social and email takeovers (session cookies and Connected Apps on LinkedIn, Instagram, and X)", async () => {
+    const cookieCase = await runKoboGuardAgent({
+      message:
+        "Just this last month, my LinkedIn was hacked. All my articles and posts, deleted. Now my IG has been hacked this morning. I have used MFA, Authenticator, password changes, everything. Someone is probably stealing your cookies.",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(cookieCase.mode).toBe("ACCOUNT_HIJACK_RESCUE");
+    expect(cookieCase.verdict).toBe("ACTIVE_HIJACK");
+    expect(cookieCase.headline).toBe("Your account may have been taken over");
+    expect(cookieCase.mitre_techniques).toContain("T1539");
+    expect(cookieCase.mitre_techniques).toContain("T1550.001");
+    expect(
+      cookieCase.rag_playbooks?.some(
+        (p) => p.id === "play-persistent-2fa-bypass-cookie-and-oauth-hijack"
+      )
+    ).toBe(true);
+    const serializedCards = JSON.stringify(cookieCase.action_cards);
+    expect(cookieCase.action_cards[0]).toMatchObject({ type: "DIAL_USSD", payload: "##002#" });
+    expect(serializedCards).toContain("Connected apps");
+    expect(serializedCards).toContain("Accounts Centre");
+    expect(serializedCards).toContain("Forwarding");
+    expect(serializedCards).toContain("extensions");
+
+    const xOauthCase = await runKoboGuardAgent({
+      message:
+        "My account keeps getting hacked by multiple Nigerian IP addresses. I have reset my password and updated my 2 factor authentication, it keeps happening this last few days. My Lagos red line and Makoko tweets got deleted.",
+      preferredProvider: "deterministic",
+      targetLanguage: "English",
+    });
+    expect(xOauthCase.mode).toBe("ACCOUNT_HIJACK_RESCUE");
+    expect(xOauthCase.verdict).toBe("ACTIVE_HIJACK");
+    expect(xOauthCase.impersonated_brand).toContain("X (Twitter)");
+
+    const rescueChoices = getContextualFollowUpChoices({
+      question: "Which account is affected?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+    });
+    expect(
+      rescueChoices.some((c) => c.label === "Instagram, X, LinkedIn or Email (even with 2FA)")
+    ).toBe(true);
+    expect(rescueChoices.every((c) => !/^(?:yes|no)\b/i.test(c.label))).toBe(true);
+
+    const persistentChoices = getContextualFollowUpChoices({
+      question: "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+    });
+    expect(persistentChoices.length).toBe(3);
+    expect(persistentChoices.every((c) => !/^(?:yes|no)\b/i.test(c.label))).toBe(true);
+  });
 });

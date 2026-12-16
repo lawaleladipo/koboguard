@@ -301,11 +301,55 @@ export function getContextualFollowUpChoices(params: {
     ];
   }
 
+  if (/laptop browser|connected apps|strange connected apps/.test(q)) {
+    if (lang === "Pidgin") {
+      return [
+        {
+          label: "I use my laptop browser change password",
+          prompt:
+            "I changed my passwords on my laptop browser and my Instagram or LinkedIn still got hacked even with Authenticator 2FA.",
+        },
+        {
+          label: "My posts or tweets dey delete by themselves",
+          prompt:
+            "My X or social media account keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.",
+        },
+        {
+          label: "More than one account don get problem",
+          prompt:
+            "Both my LinkedIn and Instagram were hacked despite MFA and password changes. How do I secure my email and browser?",
+        },
+      ];
+    }
+    return [
+      {
+        label: "I used my laptop browser to reset passwords",
+        prompt:
+          "I changed my passwords on my laptop browser and my Instagram or LinkedIn still got hacked even with Authenticator 2FA.",
+      },
+      {
+        label: "Posts or tweets keep getting deleted",
+        prompt:
+          "My X or social media account keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.",
+      },
+      {
+        label: "More than one account (IG, LinkedIn, Email) was hit",
+        prompt:
+          "Both my LinkedIn and Instagram were hacked despite MFA and password changes. How do I secure my email and browser?",
+      },
+    ];
+  }
+
   if (mode === "ACCOUNT_HIJACK_RESCUE" || /which account|locked out/.test(q)) {
     if (lang === "Pidgin") {
       return [
         { label: "My WhatsApp account", prompt: "I am locked out of my WhatsApp account right now." },
         { label: "My Telegram account", prompt: "I am locked out of my Telegram account right now." },
+        {
+          label: "Instagram, X, LinkedIn or Email (even with 2FA)",
+          prompt:
+            "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+        },
         { label: "My bank app too", prompt: "Someone may also have access to my bank account or OTPs." },
         { label: "I still dey inside my account", prompt: "I still have access to my app and want to remove the intruder." },
       ];
@@ -313,6 +357,11 @@ export function getContextualFollowUpChoices(params: {
     return [
       { label: "My WhatsApp account", prompt: "Yes, I am currently locked out of my WhatsApp account." },
       { label: "My Telegram account", prompt: "Yes, I am currently locked out of my Telegram account." },
+      {
+        label: "Instagram, X, LinkedIn or Email (even with 2FA)",
+        prompt:
+          "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.",
+      },
       { label: "My bank app too", prompt: "I am worried my bank account or OTPs were exposed too." },
       { label: "I still have access to my account", prompt: "No, I still have access and want to remove unfamiliar devices." },
     ];

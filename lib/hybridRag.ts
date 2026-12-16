@@ -246,6 +246,29 @@ export const CYBER_PLAYBOOK_CHUNKS: RagPlaybookChunk[] = [
     sourceTitle: "Central Bank of Nigeria (CBN) Consumer Protection & BVN Account Guidance",
     sourceUrl: "https://www.cbn.gov.ng/",
   },
+  {
+    id: "play-persistent-2fa-bypass-cookie-and-oauth-hijack",
+    title: "Repeated Account Hacks Despite 2FA / Authenticator (Session Cookie Theft, Connected OAuth Apps & Email Rules)",
+    category: "account_hijack",
+    content:
+      "When victims report that X (Twitter), Instagram, LinkedIn, Facebook, or Gmail keeps getting hacked or posts/tweets get deleted even after password resets and turning on Authenticator 2FA/MFA, four persistent backdoors explain why: 1) Rogue Connected Apps & OAuth Tokens (MITRE T1550.001): Third-party apps granted Read/Write API permissions survive password and 2FA changes and can silently delete tweets or posts. Revoke them immediately: on X open Settings, Security and account access, Apps and sessions, Connected apps (revoke unfamiliar apps, check Delegate, and under Sessions tap Log out of all other sessions); on Instagram/Facebook open Settings, Accounts Centre, Password and security, Where you're logged in (log out unknown devices), check Apps and websites, and check Accounts Centre, Accounts to unlink any rogue Facebook/Meta account added by an attacker; on LinkedIn open Sign in & security, Where you're signed in (End all sessions) and Data privacy, Permitted services. 2) Browser Session-Cookie Theft via Infostealer Malware or Malicious Extensions (MITRE T1539): Authenticator MFA only protects login. Malware or a rogue Chrome/Edge/Brave extension steals live session cookies after 2FA, so resetting passwords on that same infected laptop hands the attacker the fresh cookie immediately. Stop using that computer for resets; use a clean phone on mobile data to reset passwords, remove unfamiliar browser extensions, sign out of synced browser profiles, and run an offline malware scan before logging back in on the computer. 3) Hidden Email Forwarding & Filter Rules: In Gmail (Settings, Forwarding and POP/IMAP and Filters) and Outlook (Settings, Mail, Rules and Forwarding), delete any unknown forwarding address or rule trashing security alerts.",
+    exactTerms: [
+      "stealing your cookies",
+      "cookies",
+      "authenticator",
+      "mfa",
+      "2 factor",
+      "connected apps",
+      "linkedin was hacked",
+      "ig has been hacked",
+      "instagram",
+      "tweets got deleted",
+      "keeps getting hacked",
+      "forwarding rules",
+    ],
+    sourceTitle: "CISA & NIST Guidance on Session Token Theft and OAuth Application Access",
+    sourceUrl: "https://www.cisa.gov/Topics/Cybersecurity-Best-Practices",
+  },
 ];
 
 // Concept synonym expansion so semantic vector search links paraphrases ("can't log in" <-> "locked out" <-> "hijack")
@@ -259,6 +282,7 @@ const CONCEPT_SYNONYMS: Array<[RegExp, string]> = [
   [/\b(authentication-results|received-spf|spf=fail|dmarc=fail|dkim=fail|reply-to:|return-path:|\.eml|email\s+header|bec|vendor\s+bank\s+change)\b/gi, " concept_email_header_bec "],
   [/\b(linked\s+devices?|linked\s+(?:my|her|his)\s+whatsapp|reading\s+(?:my|her|his)\s+(?:messages|chats)|checking\s+(?:my|her|his)\s+(?:messages|chats)|whatsapp\s+web|unlink|another\s+device)\b/gi, " concept_linked_devices_spying "],
   [/\b(account\s+i\s+(?:do\s+not|don'?t)\s+(?:have|own|recognise|recognize)|not\s+my\s+(?:bank\s+)?account|do\s+not\s+bank\s+with|don'?t\s+have\s+an?\s+account|\*919\*)\b/gi, " concept_unrecognised_account_sms "],
+  [/\b(cookies?|session\s+hijack|infostealer|browser\s+extension|connected\s+apps?|oauth|authenticator|\bmfa\b|2\s*factor|linkedin|instagram|\big\b|x\.com|twitter|tweets?\s+(?:got\s+)?deleted|posts?,?\s+deleted|keeps\s+(?:getting\s+hacked|happening)|forwarding\s+rules?)\b/gi, " concept_persistent_cookie_oauth_hijack concept_account_hijack "],
 ];
 
 function tokenizeWords(text: string): string[] {
