@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:13fdcdff29d9",
-  "fullTreeSha256": "13fdcdff29d92d9fe320d9995eec3b6fb13e9d1bc50210db69c83af1041096f8",
-  "generatedAtUtc": "2026-12-16T22:19:39.170Z",
-  "fileCount": 135,
+  "digest": "tree-sha256:9bfb87622ba6",
+  "fullTreeSha256": "9bfb87622ba63874e4a4300a1ac02371b4b5d495628681b7932a65bcc67e89d5",
+  "generatedAtUtc": "2026-12-16T22:36:08.875Z",
+  "fileCount": 138,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -61,8 +61,8 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "3d9720ebc080e263cbd7210de5c681dd9365f561ac7825e48b008334457de263",
-      "bytes": 22712
+      "sha256": "a2f1ed8e9777f22fee2618776d54c9d3c8df0fe4141fa6bcc2a34e9473c8205b",
+      "bytes": 25387
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -116,8 +116,8 @@
     },
     {
       "path": "app/api/cti/route.ts",
-      "sha256": "f9e6fffb0f6af3f4cce1113c42bb668230c15f25f888b415f912cb6a7b444c43",
-      "bytes": 5036
+      "sha256": "a7cf7abf32ef203439964d3eefef1975b25d2cb4c1af83ede87cb1068735e52e",
+      "bytes": 5165
     },
     {
       "path": "app/api/evals/route.ts",
@@ -170,6 +170,11 @@
       "bytes": 3793
     },
     {
+      "path": "app/api/visit/route.ts",
+      "sha256": "71ceb53c47456aa76befe417c6460ac55a453bcd5ebb26feae20e77df5c0c4bb",
+      "bytes": 1692
+    },
+    {
       "path": "app/api/webhooks/telegram/route.ts",
       "sha256": "cbc748f62e7fc1b536a5c5e6f566e28e0a42649f40f7f24d30a2a8a8e667de63",
       "bytes": 2822
@@ -186,8 +191,8 @@
     },
     {
       "path": "app/cti/page.tsx",
-      "sha256": "e7e370a386eb8e247560ea2795f4e318914ababd7dacb2733d17c6834bfaaf5a",
-      "bytes": 41737
+      "sha256": "9fe1dd3bd8c0e9a2f85cd764b533aa0c688fef6e4f77c84579b01c6fc0cbc24f",
+      "bytes": 46152
     },
     {
       "path": "app/error.tsx",
@@ -201,8 +206,8 @@
     },
     {
       "path": "app/layout.tsx",
-      "sha256": "48e36f26343225781a46334f8c950ba7573f7663603afefbedf7132ce22aa77f",
-      "bytes": 3217
+      "sha256": "07529027b2ead325c77c93f50ae9e689c028028a7832a1ebf3776c1fa1929064",
+      "bytes": 3377
     },
     {
       "path": "app/manifest.ts",
@@ -221,8 +226,8 @@
     },
     {
       "path": "app/privacy/page.tsx",
-      "sha256": "d502b02de56543963bf353a2e8263ce64a1d19952a47e33eeeeef3b8e96b8af1",
-      "bytes": 17028
+      "sha256": "13b36971639deffcb49bfd30898b1d108a359e2ddab5245c82114aa06bd3012d",
+      "bytes": 17172
     },
     {
       "path": "app/robots.ts",
@@ -263,6 +268,11 @@
       "path": "components/UiIcons.tsx",
       "sha256": "bf102aa89484d1f4d4d7fa64df7c8b7a28f554f1f1816b2d8af5d64275aa1a28",
       "bytes": 8867
+    },
+    {
+      "path": "components/VisitorBeacon.tsx",
+      "sha256": "8e0ecbdcd931d639643519e560a445d35e5c4e59e81fe4da91d7c4b678dfbe6d",
+      "bytes": 1278
     },
     {
       "path": "docker-compose.yml",
@@ -515,9 +525,14 @@
       "bytes": 1241
     },
     {
+      "path": "lib/visitorAnalytics.ts",
+      "sha256": "025d3bc06064322695f610d30028e9c43514195121e9fad96678400e18b0250b",
+      "bytes": 7802
+    },
+    {
       "path": "middleware.ts",
-      "sha256": "1dae73119d59aaf17960e0416e2cc968a88081a1203d7cd53109372aa837c907",
-      "bytes": 5644
+      "sha256": "f3f1bef0b4c5bd93b91bf286fc4bad3a9133f22c159e322477337dffbbe633fd",
+      "bytes": 5856
     },
     {
       "path": "next-env.d.ts",
@@ -531,13 +546,13 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "3ff6e78c055c2c70bbb625c950c0e6fad51a00e38e22e490cb1740de3ced034b",
-      "bytes": 129708
+      "sha256": "3ff0b53ab3bbc1e0391f930956703dee16440210fbb8dd58f7c2fb17afe06988",
+      "bytes": 130823
     },
     {
       "path": "package.json",
-      "sha256": "091fa003c47fa1ec2cdd3885b8f9b12ebd7f3d048bea31a334d4a55a5d0a7849",
-      "bytes": 1776
+      "sha256": "742a04852b34d29ea426b3d8340439ddf0090d0cae032d22434b2befdfe82f7a",
+      "bytes": 1811
     },
     {
       "path": "postcss.config.mjs",
@@ -551,7 +566,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "6ec9e10d2136294bf79d2e92132096e0c36cb5448be00ff7f03f316c1c781013",
+      "sha256": "19ff3aa50a6e9596663778f9b666a9800cc31fddf3ee042325f90d275c807a1e",
       "bytes": 4788
     },
     {

@@ -14,6 +14,12 @@ import {
 import { runKoboGuardAgent } from "@/lib/koboGuardCore";
 import { progressMessage } from "@/lib/progressMessages";
 import { SCAM_COVERAGE_CASES } from "@/lib/scamCoverageEvalSet";
+import {
+  clearVisitorStatsForTesting,
+  getVisitorStatsSnapshot,
+  isAutomatedCrawlerUserAgent,
+  recordPageVisit,
+} from "@/lib/visitorAnalytics";
 
 const env = process.env as Record<string, string | undefined>;
 const savedEnv = { ...env };
@@ -469,5 +475,61 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     });
     expect(igPhish.verdict).toBe("SCAM_DETECTED");
     expect(igPhish.impersonated_brand).toBe("Instagram");
+  });
+
+  it("counts cookie-free unique visitors and page views while filtering bots and locking GET /api/visit behind auth", async () => {
+    env.UPSTASH_REDIS_REST_URL = "";
+    env.UPSTASH_REDIS_REST_TOKEN = "";
+    clearVisitorStatsForTesting();
+
+    const day0 = new Date("2026-12-16T12:00:00Z");
+    const dayMinus1 = new Date("2026-12-15T12:00:00Z");
+
+    await recordPageVisit({ actorKey: "ip:198.51.100.10", path: "/", now: dayMinus1 });
+    await recordPageVisit({ actorKey: "ip:198.51.100.10", path: "/", now: day0 });
+    await recordPageVisit({ actorKey: "ip:198.51.100.10", path: "/privacy", now: day0 });
+    await recordPageVisit({ actorKey: "ip:198.51.100.22", path: "/", now: day0 });
+
+    const snap = await getVisitorStatsSnapshot(day0);
+    expect(snap.uniqueVisitorsToday).toBe(2);
+    expect(snap.pageViewsToday).toBe(3);
+    expect(snap.uniqueVisitors7d).toBe(2);
+    expect(snap.pageViews7d).toBe(4);
+    expect(snap.totalPageViewsAllTime).toBe(4);
+    expect(snap.topPagesToday["/"]).toBe(2);
+    expect(snap.topPagesToday["/privacy"]).toBe(1);
+
+    expect(isAutomatedCrawlerUserAgent("WhatsApp/2.24.12 A")).toBe(true);
+    expect(isAutomatedCrawlerUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)")).toBe(
+      false
+    );
+
+    const { GET, POST } = await import("@/app/api/visit/route");
+    const botRes = await POST(
+      new Request("http://x/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": "WhatsApp/2.24.12 A" },
+        body: JSON.stringify({ path: "/" }),
+      }) as unknown as import("next/server").NextRequest
+    );
+    expect(botRes.status).toBe(200);
+    const afterBot = await getVisitorStatsSnapshot(day0);
+    expect(afterBot.totalPageViewsAllTime).toBe(4);
+
+    const unauthGet = await GET(
+      new Request("http://x/api/visit", {
+        method: "GET",
+      }) as unknown as import("next/server").NextRequest
+    );
+    expect(unauthGet.status).toBe(401);
+
+    const layoutTsx = fs.readFileSync(path.join(process.cwd(), "app/layout.tsx"), "utf-8");
+    const middlewareTs = fs.readFileSync(path.join(process.cwd(), "middleware.ts"), "utf-8");
+    expect(layoutTsx).toContain("@vercel/analytics/next");
+    expect(layoutTsx).toContain("<Analytics />");
+    expect(layoutTsx).toContain("<VisitorBeacon />");
+    expect(middlewareTs).toContain("https://va.vercel-scripts.com");
+    expect(middlewareTs).toContain("https://vitals.vercel-insights.com");
+    expect(middlewareTs).toContain("_vercel/");
   });
 });

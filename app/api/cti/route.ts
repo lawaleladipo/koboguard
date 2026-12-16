@@ -26,6 +26,7 @@ import {
   webIntelBreaker,
 } from "@/lib/systemDesign";
 import { getTelegramBotStatus } from "@/lib/telegramBot";
+import { getVisitorStatsSnapshot } from "@/lib/visitorAnalytics";
 
 export async function GET(req: NextRequest) {
   const identity = await verifyCtiRequestAuth(req);
@@ -47,10 +48,11 @@ export async function GET(req: NextRequest) {
     cti = getCtiSnapshot({ after, limit });
   }
 
-  const [telegram, supa, backingStores] = await Promise.all([
+  const [telegram, supa, backingStores, visitorStats] = await Promise.all([
     getTelegramBotStatus(),
     fetchSupabaseCtiSnapshot(40),
     checkDistributedStoresHealth(),
+    getVisitorStatsSnapshot(),
   ]);
   const observability = getObservabilitySnapshot(backgroundQueue.pendingDepth);
 
@@ -62,6 +64,7 @@ export async function GET(req: NextRequest) {
       uniqueIocs: Math.max(cti.summary.uniqueIocs, supa.ctiIndicatorsTotal),
     },
     backingStores,
+    visitorStats,
     supabasePersistence: supa,
     authenticatedAnalyst: identity.analystEmail,
     analystRole: identity.role,

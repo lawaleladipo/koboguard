@@ -184,10 +184,11 @@ export default function PrivacyPolicyPage() {
                     contacting the destination website.
                   </Row>
                   <Row label="Hosting & storage">
+                    <strong>Vercel</strong> hosts the web application and records cookie-free aggregate page views.{" "}
                     <strong>Cloudflare</strong> provides edge security and bot checks. <strong>Upstash</strong>{" "}
-                    (Ireland, EU) stores short-lived rate limits and keyed-hash reputation counters.{" "}
-                    <strong>Supabase</strong> (Ireland, EU) stores anonymised check statistics, keyed hashes and
-                    privacy requests. If you use our Telegram bot, Telegram also processes your messages.
+                    (Ireland, EU) stores short-lived rate limits, keyed-hash reputation counters and cookie-free
+                    visitor counts. <strong>Supabase</strong> (Ireland, EU) stores anonymised check statistics, keyed
+                    hashes and privacy requests. If you use our Telegram bot, Telegram also processes your messages.
                   </Row>
                 </tbody>
               </table>

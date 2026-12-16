@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { headers } from "next/headers";
 import "./globals.css";
 import { PwaInstaller } from "@/components/PwaInstaller";
+import { VisitorBeacon } from "@/components/VisitorBeacon";
 
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://koboguard.vercel.app").replace(
   /\/+$/,
@@ -88,6 +90,8 @@ export default async function RootLayout({
       <body className="bg-[#F5F3EA] text-[#111D2F] antialiased">
         {children}
         <PwaInstaller />
+        <VisitorBeacon />
+        <Analytics />
       </body>
     </html>
   );

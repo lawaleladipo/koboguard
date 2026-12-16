@@ -130,6 +130,18 @@ interface CtiDashboardPayload {
       spans: Array<{ name: string; durationMs: number; detail?: string }>;
     }>;
   };
+  visitorStats?: {
+    source: "upstash_redis" | "in_memory_fallback";
+    todayUtc: string;
+    uniqueVisitorsToday: number;
+    uniqueVisitors7d: number;
+    uniqueVisitors30d: number;
+    pageViewsToday: number;
+    pageViews7d: number;
+    totalPageViewsAllTime: number;
+    topPagesToday: Record<string, number>;
+    last7Days: Array<{ date: string; uniqueVisitors: number; pageViews: number }>;
+  };
   threatBrief?: {
     bullets: string[];
     generatedBy: string;
@@ -467,6 +479,87 @@ export default function CtiDashboardPage() {
             </button>
           </div>
         </div>
+
+        {/* Live Website Visitors & Page Views (Upstash HyperLogLog + Cookie-Free Daily Hash) */}
+        {data?.visitorStats && (
+          <section className="bg-slate-900/95 border border-emerald-500/35 rounded-2xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                  Website Visitors &amp; Page Views (Cookie-Free)
+                </h2>
+                <p className="text-[11px] text-slate-400">
+                  Counts real browser visits across public pages without cookies or raw IP storage.
+                </p>
+              </div>
+              <span className="font-mono text-xs text-slate-300">
+                Source:{" "}
+                <strong className="text-emerald-300">
+                  {data.visitorStats.source === "upstash_redis" ? "UPSTASH REDIS" : "IN-MEMORY"}
+                </strong>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                  Visitors Today
+                </p>
+                <p className="text-2xl font-extrabold text-white mt-0.5">
+                  {data.visitorStats.uniqueVisitorsToday.toLocaleString()}
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  {data.visitorStats.pageViewsToday.toLocaleString()} page views today
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                  Visitors (7 Days)
+                </p>
+                <p className="text-2xl font-extrabold text-emerald-300 mt-0.5">
+                  {data.visitorStats.uniqueVisitors7d.toLocaleString()}
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  {data.visitorStats.pageViews7d.toLocaleString()} page views (7d)
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                  Visitors (30 Days)
+                </p>
+                <p className="text-2xl font-extrabold text-sky-300 mt-0.5">
+                  {data.visitorStats.uniqueVisitors30d.toLocaleString()}
+                </p>
+                <p className="text-[11px] text-slate-400">Deduplicated monthly reach</p>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3">
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                  All-Time Page Views
+                </p>
+                <p className="text-2xl font-extrabold text-amber-300 mt-0.5">
+                  {data.visitorStats.totalPageViewsAllTime.toLocaleString()}
+                </p>
+                <p className="text-[11px] text-slate-400">Total public page loads</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5 pt-1">
+              {data.visitorStats.last7Days.map((d) => (
+                <div
+                  key={d.date}
+                  className="rounded-lg bg-slate-950/60 border border-slate-800/80 px-2 py-1.5 text-center"
+                >
+                  <p className="font-mono text-[10px] text-slate-400">{d.date.slice(5)}</p>
+                  <p className="text-xs font-extrabold text-white">{d.uniqueVisitors} uv</p>
+                  <p className="text-[10px] text-slate-400">{d.pageViews} pv</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Multi-Instance Persistence (Upstash Redis + Supabase Postgres) */}
         {data?.backingStores && (

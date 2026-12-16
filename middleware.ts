@@ -53,12 +53,12 @@ function buildContentSecurityPolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV === "development";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com https://va.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "media-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self' https://challenges.cloudflare.com",
+    "connect-src 'self' https://challenges.cloudflare.com https://vitals.vercel-insights.com",
     "frame-src https://challenges.cloudflare.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
@@ -114,6 +114,10 @@ async function routeRequest(req: NextRequest, nonce: string, csp: string): Promi
     return NextResponse.next({ request: { headers: cleanReqHeaders } });
   }
 
+  if (normPath === "/api/visit" && req.method === "POST") {
+    return NextResponse.next({ request: { headers: cleanReqHeaders } });
+  }
+
   if (normPath === "/api/cti/auth" && (req.method === "POST" || req.method === "DELETE")) {
     return NextResponse.next({ request: { headers: cleanReqHeaders } });
   }
@@ -150,6 +154,6 @@ async function routeRequest(req: NextRequest, nonce: string, csp: string): Promi
 
 export const config = {
   matcher: [
-    "/((?!_next/static/|_next/image/|favicon\\.ico$|manifest\\.webmanifest$|sw\\.js$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|icons/icon-(?:192|512)\\.png$).*)",
+    "/((?!_next/static/|_next/image/|_vercel/|favicon\\.ico$|manifest\\.webmanifest$|sw\\.js$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|icons/icon-(?:192|512)\\.png$).*)",
   ],
 };
