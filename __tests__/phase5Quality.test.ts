@@ -532,4 +532,49 @@ describe("responsive web, tablet, and mobile layout + self-hosted statusisup.com
     expect(middlewareTs).toContain("https://vitals.vercel-insights.com");
     expect(middlewareTs).toContain("_vercel/");
   });
+
+  it("exposes every major social media account under 'I want to secure my account' and routes per-platform checklists via FIXED_WORKFLOW", async () => {
+    const hardenChoices = getContextualFollowUpChoices({
+      mode: "ACCOUNT_HARDENING",
+      lang: "English",
+    });
+    const labels = hardenChoices.map((c) => c.label);
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "WhatsApp",
+        "Telegram",
+        "Instagram & Threads",
+        "Facebook",
+        "TikTok",
+        "Snapchat",
+        "X (Twitter)",
+        "LinkedIn",
+        "YouTube & Email",
+        "SIM & Bank App",
+      ])
+    );
+
+    const pageTsx = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf-8");
+    expect(pageTsx).toContain("Choose an account to secure:");
+    expect(pageTsx).toContain("openPlatformSecurityGuide(opt.id)");
+
+    const snapGuide = await runKoboGuardAgent({
+      message: "Show me how to secure my Snapchat account.",
+      targetLanguage: "English",
+    });
+    expect(snapGuide.mode).toBe("ACCOUNT_HARDENING");
+    expect(snapGuide.verdict).toBe("GUIDANCE");
+    expect(snapGuide.complexity_tier).toBe("FIXED_WORKFLOW");
+    expect(snapGuide.headline).toContain("Snapchat");
+    expect(JSON.stringify(snapGuide.action_cards)).toContain("My Eyes Only");
+
+    const igGuide = await runKoboGuardAgent({
+      message: "Show me how to secure my Instagram and Threads account.",
+      targetLanguage: "Pidgin",
+    });
+    expect(igGuide.mode).toBe("ACCOUNT_HARDENING");
+    expect(igGuide.verdict).toBe("GUIDANCE");
+    expect(igGuide.complexity_tier).toBe("FIXED_WORKFLOW");
+    expect(JSON.stringify(igGuide.action_cards)).toContain("Video Selfie");
+  });
 });

@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:9f02e4d966e4",
-  "fullTreeSha256": "9f02e4d966e40e4ad3ebc57e962f8b6d440d9d3acb3e70bda0c6a1c005d6358a",
-  "generatedAtUtc": "2026-12-16T22:40:31.274Z",
-  "fileCount": 138,
+  "digest": "tree-sha256:16ef8d618755",
+  "fullTreeSha256": "16ef8d6187550b8660d874b2bfa652b7ec8d11db441d4ebcb14f80ad90157021",
+  "generatedAtUtc": "2026-12-16T23:01:21.760Z",
+  "fileCount": 139,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -61,8 +61,8 @@
     },
     {
       "path": "__tests__/phase5Quality.test.ts",
-      "sha256": "a2f1ed8e9777f22fee2618776d54c9d3c8df0fe4141fa6bcc2a34e9473c8205b",
-      "bytes": 25387
+      "sha256": "de94431cafcfa08355ab091d9b5da40a194bfb5acc1ecb72e56e4ba3fe27dcc9",
+      "bytes": 27084
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -221,8 +221,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "7e4efb09c5141059f14c37abd1c28d1128813401e9dcb2ad3ecfe1c0efc05456",
-      "bytes": 207577
+      "sha256": "51cea00a57d3d3ffdfc6ba61580507cc705fe535abb78fd8c18389de0c59572e",
+      "bytes": 207178
     },
     {
       "path": "app/privacy/page.tsx",
@@ -386,8 +386,8 @@
     },
     {
       "path": "lib/everydaySafety.ts",
-      "sha256": "4f95711e09134a418b49c0002ab88d6e8bd84769c593a00079351a2afe6102f5",
-      "bytes": 53873
+      "sha256": "457fd7bb850c739c70b8bbae8ac888466b393bb8be26e85a36501b7a6a1df6c3",
+      "bytes": 53083
     },
     {
       "path": "lib/feedbackStore.ts",
@@ -421,8 +421,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "efb0c1162bbd2212e88245714f46e8caee2e9eb6029601d78af928513c69de9c",
-      "bytes": 215442
+      "sha256": "c8110e487842cfadf01f3413ee0dfed879b919efc8952c9a2144c114cde60658",
+      "bytes": 216298
     },
     {
       "path": "lib/linkXray.ts",
@@ -500,6 +500,11 @@
       "bytes": 3980
     },
     {
+      "path": "lib/socialHardeningGuides.ts",
+      "sha256": "2236e8b02a96301a0ee7be37f287632ccb0cc298c4fd76222d94e22b55aa8b81",
+      "bytes": 49700
+    },
+    {
       "path": "lib/submitterIdentity.ts",
       "sha256": "5e0111cdfdbf9fbcf5d711bacec32d47016a7c02efadea97354e45c0f41fd86d",
       "bytes": 11261
@@ -566,7 +571,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "19ff3aa50a6e9596663778f9b666a9800cc31fddf3ee042325f90d275c807a1e",
+      "sha256": "3437572f9b70572872bd7b83d4623abe8e7d65b00620de69f551e6c5bf6dd9d2",
       "bytes": 4788
     },
     {

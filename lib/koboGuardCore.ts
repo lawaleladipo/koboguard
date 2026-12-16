@@ -35,6 +35,10 @@ import { EmailForensicsReport } from "@/lib/emailForensics";
 import { applyOutputSafety, sanitizeWritingRules } from "@/lib/outputSafety";
 import { RetrievedPlaybook, retrieveHybridPlaybooks } from "@/lib/hybridRag";
 import {
+  HARDENING_GUIDES_BY_PLATFORM,
+  detectHardeningPlatformFromPrompt,
+} from "@/lib/socialHardeningGuides";
+import {
   LinkXrayResult,
   LiveInternetReport,
   WebCitation,
@@ -1032,6 +1036,32 @@ export function synthesizeWithLiveInternetIntel(params: {
         rogueEmail,
         rogueDomainReason: rogueDomainIntel?.riskReasons[0] ?? null,
       }),
+    };
+  }
+
+  const singleHardeningPlatform =
+    !suspiciousDomainFound &&
+    apkOrHandles.size === 0 &&
+    params.mediaItems.length === 0 &&
+    !params.promptInjectionDetected
+      ? detectHardeningPlatformFromPrompt(params.userMessage)
+      : null;
+
+  if (singleHardeningPlatform && singleHardeningPlatform !== "overview") {
+    const guideByLang = HARDENING_GUIDES_BY_PLATFORM[singleHardeningPlatform];
+    return {
+      mode: "ACCOUNT_HARDENING",
+      verdict: "GUIDANCE",
+      confidenceScore: 99,
+      tacticTag: guideByLang.English.tactic_tag,
+      impersonatedBrand: null,
+      mitre: [],
+      iocs,
+      flags: [],
+      localized: {
+        English: guideByLang.English,
+        Pidgin: guideByLang.Pidgin,
+      },
     };
   }
 
