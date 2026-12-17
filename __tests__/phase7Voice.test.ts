@@ -292,19 +292,13 @@ describe("privacy notice matches the voice feature", () => {
 describe("web UI wiring", () => {
   const page = read("app/page.tsx");
 
-  it("offers both Record and Upload, enabled only when the server says voice is on", () => {
-    expect(page).toMatch(/Record voice note/);
+  it("offers Upload voice note (without Record voice note), enabled when voice is on", () => {
+    expect(page).not.toMatch(/Record voice note/);
+    expect(page).not.toMatch(/getUserMedia\(/);
     expect(page).toMatch(/Upload voice note/);
     expect(page).toMatch(/fetch\("\/api\/voice\/status"/);
     expect(page).toMatch(/disabled=\{!voiceEnabled \|\| recState !== "idle"\}/);
-  });
-
-  it("records with the microphone, converts to WAV, and can stop or cancel", () => {
-    expect(page).toMatch(/getUserMedia\(/);
-    expect(page).toMatch(/new MediaRecorder\(/);
     expect(page).toMatch(/recordingToWavBase64\(/);
-    expect(page).toMatch(/Stop and attach/);
-    expect(page).toMatch(/stopRecording\(true\)/);
   });
 
   it("shows what was heard without a guessed language label, and removes the temp test clip", () => {
