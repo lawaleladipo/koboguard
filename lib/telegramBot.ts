@@ -8,7 +8,10 @@
  */
 
 import { logAgentTelemetry } from "@/lib/ctiStore";
-import { isVoiceTranscriptionConfigured } from "@/lib/tok234Client";
+import {
+  isGroqWhisperConfigured,
+  isTok234Configured,
+} from "@/lib/tok234Client";
 import {
   KoboLanguage,
   formatForTelegramMarkdown,
@@ -57,16 +60,22 @@ const chatLanguagePrefs = new Map<number, KoboLanguage>();
 const chatCloudAiConsent = new Map<number, boolean>();
 let lastPolledUpdateId = 0;
 
-/** Voice notes are read by our own Tok234 server when one is configured (lib/tok234Client.ts). */
+/** Voice notes use our own Tok234 server when configured, or Groq Whisper automatically otherwise. */
 function voiceCopy(): string {
-  return isVoiceTranscriptionConfigured()
-    ? "You can also send a voice note (English, Pidgin, Yorùbá, Hausa or Igbo, up to 60 seconds)."
-    : "Voice notes are not checked yet, so type what was said.";
+  if (isTok234Configured()) {
+    return "You can also send a voice note (English, Pidgin, Yorùbá, Hausa or Igbo, up to 60 seconds).";
+  }
+  if (isGroqWhisperConfigured()) {
+    return "You can also send a voice note (up to 60 seconds; never speak a PIN, OTP or BVN).";
+  }
+  return "Voice notes are not checked yet, so type what was said.";
 }
 
 export function getTelegramNdpaDisclosure(): string {
-  const voiceDisclosure = isVoiceTranscriptionConfigured()
+  const voiceDisclosure = isTok234Configured()
     ? "Voice notes are turned into text on our own server, which does not keep the recording, and only that text goes to AI."
+    : isGroqWhisperConfigured()
+    ? "Voice notes go to *Groq* (Whisper) to turn them into text (KòbòGuard does not keep the recording), and numbers/OTPs are hidden in that text before the scam check runs."
     : "Voice notes are not checked for now.";
   return [
     "*Before Using KòbòGuard Cloud AI on Telegram (NDPA Privacy Notice)*",
@@ -139,10 +148,16 @@ async function downloadTelegramFile(
       ? "message/rfc822"
       : lower.endsWith(".txt") || overrideMime === "text/plain"
       ? "text/plain"
-      : lower.endsWith(".ogg") || lower.endsWith(".oga")
+      : lower.endsWith(".ogg") || lower.endsWith(".oga") || lower.endsWith(".opus")
       ? "audio/ogg"
       : lower.endsWith(".mp3")
-      ? "audio/mp3"
+      ? "audio/mpeg"
+      : lower.endsWith(".m4a")
+      ? "audio/mp4"
+      : lower.endsWith(".webm")
+      ? "audio/webm"
+      : lower.endsWith(".flac")
+      ? "audio/flac"
       : lower.endsWith(".wav")
       ? "audio/wav"
       : lower.endsWith(".png")

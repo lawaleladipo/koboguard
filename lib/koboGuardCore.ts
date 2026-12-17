@@ -53,6 +53,8 @@ import {
   restoreRedactedPlaceholders,
 } from "@/lib/ndpaPrivacy";
 import {
+  isGroqWhisperConfigured,
+  isTok234Configured,
   isVoiceTranscriptionConfigured,
   languageLabel,
   transcribeWithTok234,
@@ -2556,12 +2558,40 @@ export async function runKoboGuardAgent(inputParams: RunKoboGuardAgentParams): P
       : params.mediaItems ?? [],
     lang
   );
-  const failedNote = voice.failedNote?.[lang];
+  const failedNote = voice.failedNote;
+  const localizedWithFailed = failedNote
+    ? {
+        ...withNotes.localized,
+        ...(withNotes.localized.English
+          ? {
+              English: {
+                ...withNotes.localized.English,
+                plain_language_bullets: [
+                  ...withNotes.localized.English.plain_language_bullets,
+                  failedNote.English,
+                ],
+              },
+            }
+          : {}),
+        ...(withNotes.localized.Pidgin
+          ? {
+              Pidgin: {
+                ...withNotes.localized.Pidgin,
+                plain_language_bullets: [
+                  ...withNotes.localized.Pidgin.plain_language_bullets,
+                  failedNote.Pidgin,
+                ],
+              },
+            }
+          : {}),
+      }
+    : withNotes.localized;
   return {
     ...withNotes,
+    localized: localizedWithFailed,
     ...(voice.transcript ? { voice_transcript: voice.transcript } : {}),
     ...(failedNote
-      ? { plain_language_bullets: [...withNotes.plain_language_bullets, failedNote] }
+      ? { plain_language_bullets: [...withNotes.plain_language_bullets, failedNote[lang]] }
       : {}),
   };
 }
@@ -2573,12 +2603,19 @@ const VOICE_FAILED_NOTE: Record<KoboLanguage, string> = {
     "We no fit read dis voice note now. Type wetin e talk, then check again, and no do wetin e talk until you don check.",
 };
 
+function isAudioAttachment(m: MediaAttachment): boolean {
+  if (!m.base64) return false;
+  const mime = (m.mimeType || "").toLowerCase();
+  if (mime.startsWith("audio/")) return true;
+  return /\.(ogg|oga|opus|mp3|wav|m4a|webm|flac)$/i.test(m.name || "");
+}
+
 /**
- * Turns attached voice notes into text with the self-hosted Tok234 server (Nigerian English,
- * Hausa, Igbo, Yorùbá, Pidgin). A transcribed recording is removed from `mediaItems` and its text
- * is appended to the message, so every later step sees ordinary text. A recording we could not
- * read stays attached, which keeps the "media needs a full check" caution: an unread voice note
- * must never turn into "no red flags".
+ * Turns attached voice notes into text using the self-hosted Tok234 server when configured, or
+ * Groq Whisper (`whisper-large-v3-turbo`) automatically when Tok234 is unset or unreachable.
+ * A transcribed recording is removed from `mediaItems` and its text is appended to the message,
+ * so PII redaction and deterministic scam rules run on it before any scam-analysis model sees it.
+ * An unread voice note stays attached so it can never return "no red flags".
  */
 async function transcribeVoiceNotes(params: RunKoboGuardAgentParams): Promise<{
   params: RunKoboGuardAgentParams;
@@ -2586,19 +2623,40 @@ async function transcribeVoiceNotes(params: RunKoboGuardAgentParams): Promise<{
   failedNote?: Record<KoboLanguage, string>;
 }> {
   const media = params.mediaItems ?? [];
-  const audio = media.find((m) => m.base64 && m.mimeType?.startsWith("audio/"));
+  const audio = media.find(isAudioAttachment);
   if (!audio || !isVoiceTranscriptionConfigured() || params.localOnlyPrivacyMode) return { params };
 
-  const out = await transcribeWithTok234({ base64: audio.base64, mimeType: audio.mimeType });
-  if (!out.ok) return { params, failedNote: VOICE_FAILED_NOTE };
+  if (isTok234Configured()) {
+    const out = await transcribeWithTok234({ base64: audio.base64, mimeType: audio.mimeType });
+    if (out.ok) {
+      const { text, language } = out.transcript;
+      const line = `[Transcribed Voice Note]: ${text}`;
+      const message = params.message?.trim() ? `${params.message.trim()}\n${line}` : line;
+      return {
+        params: { ...params, message, mediaItems: media.filter((m) => m !== audio) },
+        transcript: { text, language, language_label: languageLabel(language) },
+      };
+    }
+  }
 
-  const { text, language } = out.transcript;
-  const line = `[Transcribed Voice Note]: ${text}`;
-  const message = params.message?.trim() ? `${params.message.trim()}\n${line}` : line;
-  return {
-    params: { ...params, message, mediaItems: media.filter((m) => m !== audio) },
-    transcript: { text, language, language_label: languageLabel(language) },
-  };
+  if (isGroqWhisperConfigured() && (await allowProviderCall("groq"))) {
+    const whisperText = await transcribeAudioViaGroqWhisper(
+      audio.base64,
+      audio.mimeType || "audio/ogg",
+      audio.name ?? "voice-note.wav"
+    );
+    if (whisperText) {
+      const text = whisperText.slice(0, 4000);
+      const line = `[Transcribed Voice Note]: ${text}`;
+      const message = params.message?.trim() ? `${params.message.trim()}\n${line}` : line;
+      return {
+        params: { ...params, message, mediaItems: media.filter((m) => m !== audio) },
+        transcript: { text, language: null, language_label: null },
+      };
+    }
+  }
+
+  return { params, failedNote: VOICE_FAILED_NOTE };
 }
 
 /** Says plainly when a voice note couldn't be checked (or a screenshot was read as text only). */
@@ -3359,27 +3417,10 @@ async function runKoboGuardAgentUnscreened(params: {
     }
   }
 
-  // Raw screenshots / voice notes leave the server ONLY with DPA-covered providers (lib/ndpaPrivacy.ts).
-  // Otherwise images are read by local OCR (redacted text only) and voice notes are not transcribed.
+  // Raw screenshots leave the server ONLY with DPA-covered providers (lib/ndpaPrivacy.ts).
+  // Otherwise images are read by local OCR (redacted text only). Voice notes are already
+  // transcribed up front in `transcribeVoiceNotes` via Tok234 or Groq Whisper.
   const sendRawMediaToCloud = isAiMediaDpaConfirmed();
-
-  // Transcribe attached WhatsApp/Telegram voice note via Groq Whisper ONLY when not in Local-Only Privacy Mode
-  // and a DPA covers sending the raw recording.
-  const audioAttachment = normalizedMedia.find(
-    (m) => m.base64 && m.mimeType.startsWith("audio/")
-  );
-  if (audioAttachment && hasGroqKey && !localOnlyPrivacyMode && sendRawMediaToCloud) {
-    const whisperText = await transcribeAudioViaGroqWhisper(
-      audioAttachment.base64,
-      audioAttachment.mimeType,
-      audioAttachment.name ?? "voice_note.ogg"
-    );
-    if (whisperText) {
-      msgText = msgText
-        ? `${msgText}\n[Transcribed Voice Note]: ${whisperText}`
-        : `[Transcribed Voice Note]: ${whisperText}`;
-    }
-  }
 
   const hashInput = JSON.stringify({
     p: preferredProvider,

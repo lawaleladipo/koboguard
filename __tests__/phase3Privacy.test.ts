@@ -29,13 +29,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("raw screenshots and voice notes stay off non-DPA AI providers", () => {
-  async function runWithMockedProviders(dpa: boolean) {
+describe("raw screenshots stay off non-DPA AI providers while voice notes use Groq Whisper when configured", () => {
+  async function runWithMockedProviders(opts: { dpa: boolean; groqKey?: boolean }) {
     vi.resetModules();
-    if (dpa) env.KOBOGUARD_AI_MEDIA_DPA_CONFIRMED = "true";
+    delete env.KOBOGUARD_TOK234_URL;
+    if (opts.dpa) env.KOBOGUARD_AI_MEDIA_DPA_CONFIRMED = "true";
     else delete env.KOBOGUARD_AI_MEDIA_DPA_CONFIRMED;
     env.OPENROUTER_API_KEY = "sk-or-v1-test";
-    env.GROQ_API_KEY = "gsk_test";
+    env.GROQ_API_KEY = opts.groqKey === false ? "" : "gsk_test";
     env.GEMINI_API_KEY = "";
     const transcribe = vi.fn(async () => "transcribed words");
     const orCall = vi.fn(async () => {
@@ -65,20 +66,29 @@ describe("raw screenshots and voice notes stay off non-DPA AI providers", () => 
     return { res, transcribe, orCall, imagesSent };
   }
 
-  it("without a DPA: no images to OpenRouter, no voice note to Whisper, and the user is told", async () => {
-    const { res, transcribe, orCall, imagesSent } = await runWithMockedProviders(false);
-    expect(transcribe).not.toHaveBeenCalled();
+  it("without a DPA and with GROQ_API_KEY: screenshots never go to OpenRouter, while voice notes transcribe via Whisper", async () => {
+    const { res, transcribe, orCall, imagesSent } = await runWithMockedProviders({ dpa: false, groqKey: true });
+    expect(transcribe).toHaveBeenCalledTimes(1);
+    expect(res.voice_transcript?.text).toBe("transcribed words");
     expect(orCall).toHaveBeenCalled();
     expect(imagesSent).toEqual([]);
     const bullets = res.plain_language_bullets.join(" ");
-    expect(bullets).toMatch(/voice notes can't be checked yet/i);
+    expect(bullets).not.toMatch(/voice notes can't be checked yet/i);
     expect(bullets).toMatch(/picture itself is not sent/i);
+  });
+
+  it("without Tok234 or GROQ_API_KEY: no voice note goes to Whisper and the user is told", async () => {
+    const { res, transcribe, imagesSent } = await runWithMockedProviders({ dpa: false, groqKey: false });
+    expect(transcribe).not.toHaveBeenCalled();
+    expect(imagesSent).toEqual([]);
+    const bullets = res.plain_language_bullets.join(" ");
+    expect(bullets).toMatch(/voice notes can't be checked yet/i);
     expect(res.localized.Pidgin.plain_language_bullets.join(" ")).toMatch(/voice note/i);
   });
 
-  it("with a DPA confirmed: media may be sent, and no notice is added", async () => {
-    const { res, transcribe, imagesSent } = await runWithMockedProviders(true);
-    expect(transcribe).toHaveBeenCalled();
+  it("with a DPA confirmed: images may be sent, and no notice is added", async () => {
+    const { res, transcribe, imagesSent } = await runWithMockedProviders({ dpa: true, groqKey: true });
+    expect(transcribe).toHaveBeenCalledTimes(1);
     expect(imagesSent.length).toBe(1);
     expect(res.plain_language_bullets.join(" ")).not.toMatch(/voice notes can't be checked yet/i);
   });
