@@ -53,6 +53,11 @@ import {
   restoreRedactedPlaceholders,
 } from "@/lib/ndpaPrivacy";
 import {
+  isVoiceTranscriptionConfigured,
+  languageLabel,
+  transcribeWithTok234,
+} from "@/lib/tok234Client";
+import {
   NubanCheckDetail,
   inspectBankAccountsInText,
   lookupAccountOrPhoneReputation,
@@ -155,6 +160,8 @@ export interface AgentResponse {
   harness_audit?: HarnessEvaluationReport;
   /** Number of unsafe text fragments removed/masked by lib/outputSafety.ts at the exit point. */
   output_safety_repairs?: number;
+  /** What the voice note said, when it was transcribed (lib/tok234Client.ts). Shown to the user. */
+  voice_transcript?: { text: string; language: string | null; language_label: string | null };
   rag_playbooks?: Array<{
     id: string;
     title: string;
@@ -2532,17 +2539,66 @@ type RunKoboGuardAgentParams = Parameters<typeof runKoboGuardAgentUnscreened>[0]
  * Telegram, so no path can show a forwarding code, an OTP-sharing instruction, or a scammer's
  * number as something to call.
  */
-export async function runKoboGuardAgent(params: RunKoboGuardAgentParams): Promise<AgentResponse> {
+export async function runKoboGuardAgent(inputParams: RunKoboGuardAgentParams): Promise<AgentResponse> {
+  const voice = await transcribeVoiceNotes(inputParams);
+  const params = voice.params;
   const raw = await runKoboGuardAgentUnscreened(params);
   const { response, report } = applyOutputSafety(raw);
   if (report.repairs > 0) {
     recordSensorRewrites(report.repairs);
   }
-  return withMediaPrivacyNotes(
+  const lang: KoboLanguage = params.targetLanguage === "Pidgin" ? "Pidgin" : "English";
+  const withNotes = withMediaPrivacyNotes(
     { ...response, output_safety_repairs: report.repairs },
-    params.mediaItems ?? [],
-    params.targetLanguage === "Pidgin" ? "Pidgin" : "English"
+    // With our own transcriber configured, the "can't be checked for privacy" note would be wrong.
+    isVoiceTranscriptionConfigured()
+      ? (params.mediaItems ?? []).filter((m) => !m.mimeType?.startsWith("audio/"))
+      : params.mediaItems ?? [],
+    lang
   );
+  const failedNote = voice.failedNote?.[lang];
+  return {
+    ...withNotes,
+    ...(voice.transcript ? { voice_transcript: voice.transcript } : {}),
+    ...(failedNote
+      ? { plain_language_bullets: [...withNotes.plain_language_bullets, failedNote] }
+      : {}),
+  };
+}
+
+const VOICE_FAILED_NOTE: Record<KoboLanguage, string> = {
+  English:
+    "We could not read this voice note just now. Type out what it said and check again, and do not act on it until you have.",
+  Pidgin:
+    "We no fit read dis voice note now. Type wetin e talk, then check again, and no do wetin e talk until you don check.",
+};
+
+/**
+ * Turns attached voice notes into text with the self-hosted Tok234 server (Nigerian English,
+ * Hausa, Igbo, Yorùbá, Pidgin). A transcribed recording is removed from `mediaItems` and its text
+ * is appended to the message, so every later step sees ordinary text. A recording we could not
+ * read stays attached, which keeps the "media needs a full check" caution: an unread voice note
+ * must never turn into "no red flags".
+ */
+async function transcribeVoiceNotes(params: RunKoboGuardAgentParams): Promise<{
+  params: RunKoboGuardAgentParams;
+  transcript?: AgentResponse["voice_transcript"];
+  failedNote?: Record<KoboLanguage, string>;
+}> {
+  const media = params.mediaItems ?? [];
+  const audio = media.find((m) => m.base64 && m.mimeType?.startsWith("audio/"));
+  if (!audio || !isVoiceTranscriptionConfigured() || params.localOnlyPrivacyMode) return { params };
+
+  const out = await transcribeWithTok234({ base64: audio.base64, mimeType: audio.mimeType });
+  if (!out.ok) return { params, failedNote: VOICE_FAILED_NOTE };
+
+  const { text, language } = out.transcript;
+  const line = `[Transcribed Voice Note]: ${text}`;
+  const message = params.message?.trim() ? `${params.message.trim()}\n${line}` : line;
+  return {
+    params: { ...params, message, mediaItems: media.filter((m) => m !== audio) },
+    transcript: { text, language, language_label: languageLabel(language) },
+  };
 }
 
 /** Says plainly when a voice note couldn't be checked (or a screenshot was read as text only). */

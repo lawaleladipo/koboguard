@@ -41,6 +41,7 @@ import {
   estimateRawBytesFromBase64Length,
   formatMegabytes,
 } from "@/lib/uploadLimits";
+import { pickRecorderMimeType, recordingToWavBase64 } from "@/lib/voiceAudio";
 import {
   KoboOMarkIcon,
   KoboSkepticalEyeHero,
@@ -364,6 +365,7 @@ interface AgentResponse {
   web_sources?: WebCitation[];
   link_xrays?: LinkXrayResult[];
   email_forensics?: EmailForensicsUi[];
+  voice_transcript?: { text: string; language: string | null; language_label: string | null };
   nuban_checks?: Array<{
     itemKind?: "bank_account" | "phone";
     typedValue: string;
@@ -1714,7 +1716,7 @@ export default function KoboGuardPage() {
   const [showShareConfirmBox, setShowShareConfirmBox] = useState(false);
   const [showEmailGuide, setShowEmailGuide] = useState(false);
   const [pendingUploadAction, setPendingUploadAction] = useState<{
-    kind: "image" | "audio" | "files" | "check";
+    kind: "image" | "audio" | "record" | "files" | "check";
     files?: File[];
     overridePrompt?: string;
     overrideLang?: Language;
@@ -1726,6 +1728,35 @@ export default function KoboGuardPage() {
   const emlInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Voice notes: record in the browser or upload, convert to 16 kHz WAV, read by the Tok234 server.
+  const [voiceEnabled, setVoiceEnabled] = useState<boolean | null>(null);
+  const [voiceMaxSeconds, setVoiceMaxSeconds] = useState(60);
+  const [recState, setRecState] = useState<"idle" | "recording" | "processing">("idle");
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recStreamRef = useRef<MediaStream | null>(null);
+  const recChunksRef = useRef<Blob[]>([]);
+  const recTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const recCancelledRef = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/voice/status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { enabled?: boolean; maxSeconds?: number } | null) => {
+        if (!alive) return;
+        setVoiceEnabled(Boolean(d?.enabled));
+        if (d?.maxSeconds) setVoiceMaxSeconds(d.maxSeconds);
+      })
+      .catch(() => alive && setVoiceEnabled(false));
+    return () => {
+      alive = false;
+      if (recTimerRef.current) clearInterval(recTimerRef.current);
+      recStreamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -1898,6 +1929,140 @@ export default function KoboGuardPage() {
     return false;
   };
 
+  const finishRecordingUi = () => {
+    if (recTimerRef.current) clearInterval(recTimerRef.current);
+    recTimerRef.current = null;
+    recStreamRef.current?.getTracks().forEach((t) => t.stop());
+    recStreamRef.current = null;
+  };
+
+  /** Convert a recording or picked audio file to 16 kHz WAV and attach it like any other file. */
+  const attachVoiceBlob = async (blob: Blob, label: string, fallbackFile?: File) => {
+    setVoiceError(null);
+    setRecState("processing");
+    try {
+      const { base64, seconds } = await recordingToWavBase64(blob);
+      if (seconds < 0.7) {
+        setVoiceError("That recording is too short. Hold on a little longer and speak clearly.");
+        return;
+      }
+      if (seconds > voiceMaxSeconds + 1) {
+        setVoiceError(`Voice notes can be at most ${voiceMaxSeconds} seconds. Please send a shorter one.`);
+        return;
+      }
+      prewarmTurnstileIfNeeded();
+      const item: AttachedMediaItem = {
+        id: `${Date.now()}-voice-${Math.random().toString(36).slice(2, 7)}`,
+        name: `${label}-${Math.round(seconds)}s.wav`,
+        base64,
+        mimeType: "audio/wav",
+      };
+      setMediaFiles((prev) => {
+        // One voice note per check keeps the transcript and the result easy to follow.
+        const others = prev.filter((m) => !m.mimeType.startsWith("audio/"));
+        const total = others.reduce((sum, m) => sum + m.base64.length, 0) + base64.length;
+        if (others.length >= MAX_ATTACHMENTS || total > MAX_TOTAL_BASE64_CHARS) {
+          setVoiceError(getUploadTooLargeMessage());
+          return prev;
+        }
+        return [...others, item];
+      });
+    } catch {
+      if (fallbackFile && fallbackFile.size <= MAX_RAW_UPLOAD_BYTES) {
+        // This browser cannot decode the format; the server reads OGG/Opus and WAV directly.
+        readAndAttachFiles([fallbackFile]);
+      } else {
+        setVoiceError(
+          "We could not read that audio. Try recording again, or choose a WAV, MP3 or M4A file."
+        );
+      }
+    } finally {
+      setRecState("idle");
+    }
+  };
+
+  const stopRecording = (cancel = false) => {
+    recCancelledRef.current = cancel;
+    const rec = recorderRef.current;
+    if (rec && rec.state !== "inactive") rec.stop();
+    else {
+      finishRecordingUi();
+      setRecState("idle");
+    }
+  };
+
+  const startRecording = async () => {
+    setVoiceError(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setVoiceError(
+        "Recording is not available in this browser (it needs a secure https page). Use Upload voice note instead."
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+      });
+      recStreamRef.current = stream;
+      const mime = pickRecorderMimeType();
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      recChunksRef.current = [];
+      recCancelledRef.current = false;
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) recChunksRef.current.push(e.data);
+      };
+      rec.onstop = () => {
+        finishRecordingUi();
+        const chunks = recChunksRef.current;
+        recChunksRef.current = [];
+        if (recCancelledRef.current || chunks.length === 0) {
+          setRecState("idle");
+          return;
+        }
+        void attachVoiceBlob(new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" }), "voice-note");
+      };
+      recorderRef.current = rec;
+      rec.start();
+      const startedAt = Date.now();
+      setRecSeconds(0);
+      setRecState("recording");
+      recTimerRef.current = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+        setRecSeconds(elapsed);
+        if (elapsed >= voiceMaxSeconds) stopRecording(false);
+      }, 250);
+    } catch (err) {
+      finishRecordingUi();
+      setRecState("idle");
+      const name = (err as { name?: string } | null)?.name;
+      setVoiceError(
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "The microphone is blocked. Allow it for this site in your browser settings, then try again."
+          : name === "NotFoundError"
+          ? "No microphone was found on this device."
+          : "We could not start the microphone. Please try again."
+      );
+    }
+  };
+
+  const requestRecordWithConsentCheck = () => {
+    if (!hasStoredCloudConsent()) {
+      setPendingUploadAction({ kind: "record" });
+      return;
+    }
+    void startRecording();
+  };
+
+  const requestVoiceFileWithConsentCheck = (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    if (!hasStoredCloudConsent()) {
+      setPendingUploadAction({ kind: "audio", files: [file] });
+      return;
+    }
+    void attachVoiceBlob(file, "voice-upload", file);
+  };
+
   const requestUploadWithConsentCheck = (
     kind: "image" | "audio" | "files",
     incomingFiles?: FileList | File[] | null
@@ -1947,8 +2112,11 @@ export default function KoboGuardPage() {
       readAndAttachFiles(pending.files);
     } else if (pending.kind === "image") {
       imageInputRef.current?.click();
+    } else if (pending.kind === "record") {
+      void startRecording();
     } else if (pending.kind === "audio") {
-      audioInputRef.current?.click();
+      if (pending.files?.[0]) void attachVoiceBlob(pending.files[0], "voice-upload", pending.files[0]);
+      else audioInputRef.current?.click();
     }
   };
 
@@ -2803,7 +2971,7 @@ export default function KoboGuardPage() {
         type="file"
         accept="audio/*,.ogg,.oga,.mp3,.wav,.m4a"
         onChange={(e) => {
-          requestUploadWithConsentCheck("files", e.target.files);
+          requestVoiceFileWithConsentCheck(e.target.files);
           e.target.value = "";
         }}
         className="hidden"
@@ -2831,7 +2999,9 @@ export default function KoboGuardPage() {
               </li>
               <li>
                 <strong>Screenshots and voice notes:</strong> screenshots are read on our own server
-                and only the text goes to AI, not the picture. Voice notes are not checked for now.
+                and only the text goes to AI, not the picture. Voice notes are turned into text on our
+                own server (when it is switched on) and only that text, with numbers and PINs hidden,
+                goes to AI. We do not keep the recording.
               </li>
               <li>
                 <strong>Where it goes:</strong> external AI and security services in the EU and US
@@ -3332,8 +3502,48 @@ export default function KoboGuardPage() {
                 </div>
               )}
 
-              {/* Plain-Language Upload & Check Buttons (2x2 on mobile, 4-across on tablet & web) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+              {/* Voice note recorder status (live timer, stop/cancel, errors) */}
+              {recState === "recording" && (
+                <div
+                  role="status"
+                  className={`rounded-sm border-2 p-3 flex flex-wrap items-center justify-between gap-2 ${borderStrong} ${subtleBg}`}
+                >
+                  <span className="flex items-center gap-2 text-sm font-extrabold">
+                    <span className="h-3 w-3 rounded-full bg-[#B91C1C] animate-pulse" aria-hidden="true" />
+                    Recording… {Math.floor(recSeconds / 60)}:{String(recSeconds % 60).padStart(2, "0")} /{" "}
+                    {Math.floor(voiceMaxSeconds / 60)}:{String(voiceMaxSeconds % 60).padStart(2, "0")}
+                  </span>
+                  <span className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => stopRecording(false)}
+                      className="min-h-[44px] px-4 rounded-sm bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
+                    >
+                      Stop and attach
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stopRecording(true)}
+                      className="min-h-[44px] px-3 rounded-sm border text-xs font-extrabold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </span>
+                </div>
+              )}
+              {recState === "processing" && (
+                <p role="status" className="text-xs font-bold">
+                  Getting your voice note ready…
+                </p>
+              )}
+              {voiceError && (
+                <p role="alert" className="text-xs font-bold text-[#B91C1C]">
+                  {voiceError}
+                </p>
+              )}
+
+              {/* Plain-Language Upload & Check Buttons (2-across on mobile, 3 on tablet, 5 on web) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => requestUploadWithConsentCheck("image")}
@@ -3357,13 +3567,37 @@ export default function KoboGuardPage() {
                 </button>
                 <button
                   type="button"
-                  disabled
-                  aria-disabled="true"
-                  title="Voice notes are not checked yet. Please type what was said."
-                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-not-allowed opacity-50 ${subtleBg}`}
+                  disabled={!voiceEnabled || recState !== "idle"}
+                  aria-disabled={!voiceEnabled || recState !== "idle"}
+                  title={
+                    voiceEnabled
+                      ? "Record a voice note"
+                      : "Voice notes are not set up on this server yet. Please type what was said."
+                  }
+                  onClick={requestRecordWithConsentCheck}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 ${
+                    voiceEnabled && recState === "idle" ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+                  } ${subtleBg}`}
                 >
                   <MicIcon />
-                  <span>Voice notes: coming soon</span>
+                  <span>{voiceEnabled === false ? "Voice notes: not set up" : "Record voice note"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!voiceEnabled || recState !== "idle"}
+                  aria-disabled={!voiceEnabled || recState !== "idle"}
+                  title={
+                    voiceEnabled
+                      ? "Upload a voice note (up to 60 seconds)"
+                      : "Voice notes are not set up on this server yet. Please type what was said."
+                  }
+                  onClick={() => audioInputRef.current?.click()}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 ${
+                    voiceEnabled && recState === "idle" ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+                  } ${subtleBg}`}
+                >
+                  <MicIcon />
+                  <span>Upload voice note</span>
                 </button>
                 <button
                   type="button"
@@ -3738,6 +3972,20 @@ export default function KoboGuardPage() {
                   )}
 
                   <h1 className="kg-display text-lg sm:text-2xl">{activeView.headline}</h1>
+
+                  {result.voice_transcript && (
+                    <div className={`rounded-sm border p-3 text-sm ${subtleBg}`}>
+                      <p className="text-xs font-extrabold uppercase tracking-wide">
+                        What we heard
+                      </p>
+                      <p lang={result.voice_transcript.language === "yo" ? "yo" : undefined} className="mt-1 font-medium">
+                        {result.voice_transcript.text}
+                      </p>
+                      <p className="mt-1 text-xs opacity-80">
+                        This was read by a computer and may have mistakes. Check it makes sense.
+                      </p>
+                    </div>
+                  )}
 
                 {/* Urgent ##002# Dialler Button Directly Under the Headline ONLY when ##002# is Step 1 (index 0) */}
                 {result.mode !== "ACCOUNT_HARDENING" &&
