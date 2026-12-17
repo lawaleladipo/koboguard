@@ -31,6 +31,24 @@ KOBOGUARD_TOK234_URL=http://127.0.0.1:8765
 
 Check it: `curl http://127.0.0.1:8765/health`
 
+## Running it on a laptop that sleeps
+
+The app copes with the server being away. Every 30 seconds, and whenever the tab comes back into view, the page
+checks `/health`; if the server doesn't answer, the voice buttons say "Voice notes: offline right now". If it
+goes down during a check, the result tells the user to type what was said, and an unread voice note is never
+treated as safe.
+
+To start it automatically at login and restart it if it crashes (a closed laptop still pauses it):
+
+```bash
+chmod +x run.sh
+sed "s|/path/to/koboguard/tools/tok234-server|$PWD|g" com.koboguard.tok234.plist > ~/Library/LaunchAgents/com.koboguard.tok234.plist
+launchctl load ~/Library/LaunchAgents/com.koboguard.tok234.plist
+```
+
+Stop it with `launchctl unload ~/Library/LaunchAgents/com.koboguard.tok234.plist`. Logs: `/tmp/koboguard-tok234.log`.
+For a public KòbòGuard that must work while your laptop is shut, host the server on an always-on machine instead.
+
 ## Notes
 
 - The web page records and uploads 16 kHz WAV, which needs nothing else. Telegram voice notes (OGG/Opus) are

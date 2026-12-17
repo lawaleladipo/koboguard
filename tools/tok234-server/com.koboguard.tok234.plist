@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keeps the Tok234 voice server running on this Mac: starts at login, restarts if it crashes.
+     A sleeping or closed laptop still pauses it; it resumes on wake. The page shows
+     "Voice notes: offline right now" in between. Install steps are in README.md. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.koboguard.tok234</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>/path/to/koboguard/tools/tok234-server/run.sh</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/koboguard-tok234.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/koboguard-tok234.log</string>
+</dict>
+</plist>

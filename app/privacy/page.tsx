@@ -130,7 +130,12 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 Screenshots are read on our own server. Only the text, with numbers hidden, goes to AI. The picture
-                itself is not sent. Voice notes are not checked at the moment.
+                itself is not sent.
+              </li>
+              <li>
+                Voice notes can only be checked when that feature is switched on, which the app shows. A voice
+                note is turned into text on our own speech-to-text server, not by an outside AI service, and the
+                recording is not kept. Only the text, with numbers hidden, goes on to AI.
               </li>
               <li>We do not sell your data or use it for advertising.</li>
             </ul>
@@ -176,6 +181,14 @@ export default function PrivacyPolicyPage() {
                     and email local parts are masked. On OpenRouter requests we set{" "}
                     <code>data_collection: &quot;deny&quot;</code>.
                   </Row>
+                  <Row label="Voice notes">
+                    When voice notes are switched on, the recording you make or upload is sent to our own
+                    speech-to-text server, which runs the Tok234 model (see Credits below). It is not sent to
+                    Google, Groq or OpenRouter. The server turns it into text and does not store the recording.
+                    The text is then treated like any message you send: numbers, PINs and OTPs are hidden before
+                    it reaches an AI service. Speech recognition can make mistakes, so the app shows you the text
+                    it heard.
+                  </Row>
                   <Row label="Lookup services">
                     To check links and email senders we look up <strong>website and email domain names</strong>{" "}
                     (never your message) with Google Public DNS, domain registries (RDAP), crt.sh certificate
@@ -206,7 +219,8 @@ export default function PrivacyPolicyPage() {
                 <tbody className="divide-y divide-[#CBD3C9]">
                   <Row label="Your message & files">
                     Processed in memory. To answer a repeated check quickly we keep the result for up to 15
-                    minutes and text read from a screenshot for up to 1 hour.
+                    minutes and text read from a screenshot for up to 1 hour. A voice recording is processed in
+                    memory and is not saved; only its text is handled as above.
                   </Row>
                   <Row label="Read-aloud summary">30 minutes, with numbers removed.</Row>
                   <Row label="Scam details">
@@ -321,6 +335,32 @@ export default function PrivacyPolicyPage() {
                 )}
               </div>
             </form>
+          </section>
+
+          <section className="space-y-2 border-t-2 border-[#CBD3C9] pt-5 text-sm text-[#111D2F] leading-relaxed">
+            <h2 className="kg-display text-base sm:text-lg text-[#111D2F]">Credits</h2>
+            <p>
+              Voice notes in English, Hausa, Igbo, Yorùbá and Nigerian Pidgin are read with{" "}
+              <a
+                href="https://huggingface.co/Ray-Tala/Tok234"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-bold"
+              >
+                Tok234
+              </a>{" "}
+              by Ray-Tala (Tala Research), released under the{" "}
+              <a
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-bold"
+              >
+                CC BY-NC-SA 4.0
+              </a>{" "}
+              licence. Tok234 builds on SBPN-Large (Ogun et al.) and NVIDIA Parakeet-TDT-0.6B-v3. We did not train
+              or change the model. KòbòGuard is free to use and is not run for profit.
+            </p>
           </section>
         </div>
       </div>

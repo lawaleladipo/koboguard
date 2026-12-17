@@ -45,6 +45,33 @@ export function isVoiceTranscriptionConfigured(): boolean {
   return baseUrl() !== null;
 }
 
+let healthCache: { at: number; ok: boolean } | null = null;
+
+/**
+ * Is the Tok234 server answering right now? Used by the page so the voice buttons say "offline"
+ * instead of failing after a recording. The server may live on a laptop that sleeps, so this is
+ * a short, cached probe (10 s) and never throws.
+ */
+export async function isVoiceServerReachable(): Promise<boolean> {
+  const url = baseUrl();
+  if (!url) return false;
+  const now = Date.now();
+  if (healthCache && now - healthCache.at < 10_000) return healthCache.ok;
+  let ok = false;
+  try {
+    const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(1500), cache: "no-store" });
+    ok = res.ok;
+  } catch {
+    ok = false;
+  }
+  healthCache = { at: now, ok };
+  return ok;
+}
+
+export function resetVoiceHealthCacheForTesting(): void {
+  healthCache = null;
+}
+
 /** Max recording length the server accepts, in seconds. Mirrored by the web recorder. */
 export const MAX_VOICE_SECONDS = 60;
 

@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
-import { MAX_VOICE_SECONDS, isVoiceTranscriptionConfigured } from "@/lib/tok234Client";
+import {
+  MAX_VOICE_SECONDS,
+  isVoiceServerReachable,
+  isVoiceTranscriptionConfigured,
+} from "@/lib/tok234Client";
 
 /**
- * GET /api/voice/status. Tells the page whether voice notes can be read (a Tok234 server is
- * configured). No addresses or tokens are exposed, only a yes/no and the length limit.
+ * GET /api/voice/status. Tells the page whether voice notes are set up (`enabled`) and whether the
+ * transcriber is answering right now (`available`). No addresses or tokens are exposed.
  */
 export async function GET() {
+  const enabled = isVoiceTranscriptionConfigured();
+  const available = enabled ? await isVoiceServerReachable() : false;
   return NextResponse.json(
-    { enabled: isVoiceTranscriptionConfigured(), maxSeconds: MAX_VOICE_SECONDS },
+    { enabled, available, maxSeconds: MAX_VOICE_SECONDS },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

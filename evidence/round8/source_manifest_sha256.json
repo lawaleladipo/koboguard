@@ -1,8 +1,8 @@
 {
-  "digest": "tree-sha256:a09d9da7ca62",
-  "fullTreeSha256": "a09d9da7ca62eb12c834f9d51549f57727b0e1902d95216d400e48cdc235cc0b",
-  "generatedAtUtc": "2026-12-17T00:20:34.593Z",
-  "fileCount": 145,
+  "digest": "tree-sha256:90a0bdb079eb",
+  "fullTreeSha256": "90a0bdb079eb33987ad56929370013efaa220d6a4f6cc501801ec87e561d5570",
+  "generatedAtUtc": "2026-12-17T00:37:18.604Z",
+  "fileCount": 146,
   "excludedDirectories": [
     ".git",
     ".next",
@@ -74,8 +74,8 @@
     },
     {
       "path": "__tests__/phase7Voice.test.ts",
-      "sha256": "5675e01e5c64a41bd9889af704d143e58feab8c36e479884893520af1d2ebc27",
-      "bytes": 7924
+      "sha256": "1d9338f6bcebe8e56cacf01bda7b7ccb5653dc772c7677fccfc0d51668927a90",
+      "bytes": 10283
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -189,8 +189,8 @@
     },
     {
       "path": "app/api/voice/status/route.ts",
-      "sha256": "64477ed37250c712d491c80fa42008de514d44865aeae72c6e3197049f879b7e",
-      "bytes": 518
+      "sha256": "d4d1a80d9fcf5872ff2f43bae1d99db2a261a610537ae6bd39db0f6d33efe37b",
+      "bytes": 656
     },
     {
       "path": "app/api/webhooks/telegram/route.ts",
@@ -239,13 +239,13 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "9f5afeb2992f8e6cd16d77485e1209e281ad1d9f6ae9b668e58692f79d4a06fa",
-      "bytes": 220634
+      "sha256": "e76e4cda90366aaeea264c8125c9fab657e3e869688721c4a65df2bc63391dae",
+      "bytes": 221843
     },
     {
       "path": "app/privacy/page.tsx",
-      "sha256": "13b36971639deffcb49bfd30898b1d108a359e2ddab5245c82114aa06bd3012d",
-      "bytes": 17172
+      "sha256": "215004b6d14b9de99a6b33e3f39ace0aa56a396f8ffa556e3d319478a22534c0",
+      "bytes": 19426
     },
     {
       "path": "app/robots.ts",
@@ -479,7 +479,7 @@
     },
     {
       "path": "lib/privacyNoticeVersion.ts",
-      "sha256": "26d8c626d9d04365be11b42264b2fd7063f259036e3437ce1913f250d1d6779f",
+      "sha256": "cfedd9bf2f16f258e2c2e1fdc8382f7dee737f71bc131efd3ad8e7bffab0a625",
       "bytes": 382
     },
     {
@@ -544,8 +544,8 @@
     },
     {
       "path": "lib/tok234Client.ts",
-      "sha256": "a798935fb161b301370f52d3389442ed3cb335ca26c54cd1d126b28516a55ea1",
-      "bytes": 3089
+      "sha256": "a369bece09388f7dd68c16b47ca3ff30586b02643a088789d8a04705f9472047",
+      "bytes": 3932
     },
     {
       "path": "lib/uploadLimits.ts",
@@ -599,7 +599,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "134ed4876a9a83ae12c2838e117ac29f7fd777140246576418f9a1993aa2d73e",
+      "sha256": "3b36d6468837c33b97f40637269f032ca3bd626527c4f6d88483b775a7f4d6dc",
       "bytes": 4788
     },
     {
@@ -734,8 +734,13 @@
     },
     {
       "path": "tools/tok234-server/README.md",
-      "sha256": "979d86ab027bf319e26fcd119e5e4f7c0170ee0a679c595f197d4b67a1ba1fb4",
-      "bytes": 1882
+      "sha256": "b5ca01807147d6a5f64628c5bb81fbb21fe73f31f7f1d5bfda25c865a20ca925",
+      "bytes": 2832
+    },
+    {
+      "path": "tools/tok234-server/run.sh",
+      "sha256": "bd05b4f4f146924df27451dd8d61c556d61d22b61628d759af557e81054cd353",
+      "bytes": 335
     },
     {
       "path": "tsconfig.json",
