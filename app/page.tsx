@@ -1741,18 +1741,34 @@ export default function KoboGuardPage() {
   const recTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recCancelledRef = useRef(false);
 
+  // The voice server may run on a laptop that sleeps, so re-check when the tab regains focus and
+  // every 30 s while it is visible. `voiceEnabled` means "usable right now".
+  const [voiceOffline, setVoiceOffline] = useState(false);
   useEffect(() => {
     let alive = true;
-    fetch("/api/voice/status", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { enabled?: boolean; maxSeconds?: number } | null) => {
-        if (!alive) return;
-        setVoiceEnabled(Boolean(d?.enabled));
-        if (d?.maxSeconds) setVoiceMaxSeconds(d.maxSeconds);
-      })
-      .catch(() => alive && setVoiceEnabled(false));
+    const refresh = () => {
+      fetch("/api/voice/status", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { enabled?: boolean; available?: boolean; maxSeconds?: number } | null) => {
+          if (!alive) return;
+          setVoiceEnabled(Boolean(d?.enabled && d?.available));
+          setVoiceOffline(Boolean(d?.enabled && !d?.available));
+          if (d?.maxSeconds) setVoiceMaxSeconds(d.maxSeconds);
+        })
+        .catch(() => {
+          if (alive) setVoiceEnabled(false);
+        });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    const timer = setInterval(onVisible, 30_000);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       if (recTimerRef.current) clearInterval(recTimerRef.current);
       recStreamRef.current?.getTracks().forEach((t) => t.stop());
     };
@@ -3572,6 +3588,8 @@ export default function KoboGuardPage() {
                   title={
                     voiceEnabled
                       ? "Record a voice note"
+                      : voiceOffline
+                      ? "The voice server is offline right now. Please type what was said, or try again later."
                       : "Voice notes are not set up on this server yet. Please type what was said."
                   }
                   onClick={requestRecordWithConsentCheck}
@@ -3580,7 +3598,13 @@ export default function KoboGuardPage() {
                   } ${subtleBg}`}
                 >
                   <MicIcon />
-                  <span>{voiceEnabled === false ? "Voice notes: not set up" : "Record voice note"}</span>
+                  <span>
+                    {voiceOffline
+                      ? "Voice notes: offline right now"
+                      : voiceEnabled === false
+                      ? "Voice notes: not set up"
+                      : "Record voice note"}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -3589,6 +3613,8 @@ export default function KoboGuardPage() {
                   title={
                     voiceEnabled
                       ? "Upload a voice note (up to 60 seconds)"
+                      : voiceOffline
+                      ? "The voice server is offline right now. Please type what was said, or try again later."
                       : "Voice notes are not set up on this server yet. Please type what was said."
                   }
                   onClick={() => audioInputRef.current?.click()}

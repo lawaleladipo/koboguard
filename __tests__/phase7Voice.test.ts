@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as voiceStatus } from "@/app/api/voice/status/route";
 import { runKoboGuardAgent } from "@/lib/koboGuardCore";
 import {
+  isVoiceServerReachable,
   isVoiceTranscriptionConfigured,
   languageLabel,
+  resetVoiceHealthCacheForTesting,
   transcribeWithTok234,
 } from "@/lib/tok234Client";
 import { bytesToBase64, encodeWav } from "@/lib/voiceAudio";
@@ -163,6 +165,64 @@ describe("voice note through the agent", () => {
     const res = await runKoboGuardAgent({ mediaItems: media, targetLanguage: "English" });
     expect(res.voice_transcript).toBeUndefined();
     expect(res.verdict).not.toBe("NO_RED_FLAGS");
+  });
+});
+
+describe("server offline (laptop closed)", () => {
+  it("status says enabled but not available when the server does not answer", async () => {
+    env.KOBOGUARD_TOK234_URL = "http://tok234.test";
+    resetVoiceHealthCacheForTesting();
+    stubTok234(() => {
+      throw new Error("ECONNREFUSED");
+    });
+    expect(await isVoiceServerReachable()).toBe(false);
+    resetVoiceHealthCacheForTesting();
+    const body = await (await voiceStatus()).json();
+    expect(body).toMatchObject({ enabled: true, available: false });
+  });
+
+  it("status says available when /health answers, and caches the probe", async () => {
+    env.KOBOGUARD_TOK234_URL = "http://tok234.test";
+    resetVoiceHealthCacheForTesting();
+    const calls = stubTok234(() => Response.json({ ok: true }));
+    expect(await isVoiceServerReachable()).toBe(true);
+    expect(await isVoiceServerReachable()).toBe(true);
+    expect(calls.length).toBe(1);
+    expect(calls[0].url).toBe("http://tok234.test/health");
+    resetVoiceHealthCacheForTesting();
+  });
+
+  it("is never available when no server is configured", async () => {
+    delete env.KOBOGUARD_TOK234_URL;
+    resetVoiceHealthCacheForTesting();
+    expect(await isVoiceServerReachable()).toBe(false);
+  });
+
+  it("the page re-checks on focus and shows the offline label", () => {
+    const page = read("app/page.tsx");
+    expect(page).toMatch(/visibilitychange/);
+    expect(page).toMatch(/Voice notes: offline right now/);
+    expect(page).toMatch(/d\?\.enabled && d\?\.available/);
+  });
+});
+
+describe("privacy notice matches the voice feature", () => {
+  const privacy = read("app/privacy/page.tsx");
+
+  it("no longer says voice notes are not checked, and explains the own-server flow", () => {
+    expect(privacy).not.toMatch(/Voice notes are not checked at the moment/);
+    expect(privacy).toMatch(/own\s+speech-to-text server/);
+    expect(privacy).toMatch(/does not store the recording/);
+  });
+
+  it("credits Tok234 with its licence", () => {
+    expect(privacy).toMatch(/huggingface\.co\/Ray-Tala\/Tok234/);
+    expect(privacy).toMatch(/CC BY-NC-SA 4\.0/);
+  });
+
+  it("the notice version was bumped so everyone consents again", () => {
+    const v = read("lib/privacyNoticeVersion.ts");
+    expect(v).toMatch(/PRIVACY_NOTICE_VERSION = "2026-12-17"/);
   });
 });
 
