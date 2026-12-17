@@ -158,42 +158,71 @@ export function truncateUrlMiddle(
   };
 }
 
-export function extractPlatformContext(raw?: string | null): string | null {
-  if (!raw) return null;
+const CANNED_MULTI_PLATFORM_PROMPTS = new Set([
+  "show me how to secure my facebook, instagram, tiktok, and x accounts.",
+  "my instagram, x, linkedin, or email keeps getting hacked even after changing my password and turning on 2fa.",
+  "my tiktok, snapchat, x, or linkedin account was hacked and i need to recover it.",
+  "i want to secure my account and protect my whatsapp, telegram, and sim card.",
+]);
+
+export function extractPlatformPortsFromText(raw?: string | null): string[] {
+  if (!raw) return [];
   const s = raw.trim();
-  if (!s) return null;
+  if (!s || CANNED_MULTI_PLATFORM_PROMPTS.has(s.toLowerCase())) return [];
+
+  // Strip email addresses (e.g. scammer@gmail.com) so sender domains in phishing checks never count as the user's own account
+  const withoutEmails = s.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,24}/g, " ");
+
   const found: string[] = [];
-  if (/\b(?:instagram|\big\b|threads)\b/i.test(s)) found.push("Instagram");
-  if (/\b(?:facebook|\bfb\b)\b/i.test(s)) found.push("Facebook");
-  if (/\blinkedin\b/i.test(s)) found.push("LinkedIn");
-  if (/\b(?:x\s*\(twitter\)|twitter|x\.com|\bmy\s+x\b|\bon\s+x\b|tweets?)\b/i.test(s)) {
+  if (/\b(?:instagram|\big\b)\b/i.test(withoutEmails)) found.push("Instagram");
+  if (/\bthreads\b/i.test(withoutEmails)) found.push("Threads");
+  if (/\b(?:facebook|\bfb\b)\b/i.test(withoutEmails)) found.push("Facebook");
+  if (/\blinkedin\b/i.test(withoutEmails)) found.push("LinkedIn");
+  if (
+    /^x$/i.test(withoutEmails.trim()) ||
+    /\b(?:x\s*\(twitter\)|twitter|x\.com|\bmy\s+x\b|\bx\s+account\b|\bon\s+x\b(?![\s-]*ray)|tweets?)\b/i.test(
+      withoutEmails
+    )
+  ) {
     found.push("X");
   }
-  if (/\btiktok\b/i.test(s)) found.push("TikTok");
-  if (/\bsnapchat\b/i.test(s)) found.push("Snapchat");
-  if (/\b(?:youtube|gmail|outlook)\b/i.test(s)) found.push("YouTube and Email");
-  if (/\bwhatsapp\b/i.test(s)) found.push("WhatsApp");
-  if (/\btelegram\b/i.test(s)) found.push("Telegram");
+  if (/\btiktok\b/i.test(withoutEmails)) found.push("TikTok");
+  if (/\bsnapchat\b/i.test(withoutEmails)) found.push("Snapchat");
+  if (/\byoutube\b/i.test(withoutEmails)) found.push("YouTube");
+  if (/\bgmail\b/i.test(withoutEmails)) found.push("Gmail");
+  if (/\boutlook\b/i.test(withoutEmails)) found.push("Outlook");
+  if (/\bwhatsapp\b/i.test(withoutEmails)) found.push("WhatsApp");
+  if (/\btelegram\b/i.test(withoutEmails)) found.push("Telegram");
 
-  if (found.length === 0 || found.length >= 4) return null;
+  return found;
+}
+
+export function extractPlatformContext(raw?: string | null): string | null {
+  const found = extractPlatformPortsFromText(raw);
+  if (found.length === 0) return null;
   if (found.length === 1) return found[0];
-  return `${found.slice(0, -1).join(", ")} and ${found[found.length - 1]}`;
+  if (found.length <= 3) {
+    return `${found.slice(0, -1).join(", ")} and ${found[found.length - 1]}`;
+  }
+  return `${found.slice(0, 3).join(", ")} and others`;
 }
 
 /**
  * Follow-up chips send a short canned sentence ("Yes, I clicked the link"). Once the user has
  * named a platform, prefix it so the next answer stays about that platform and does not drift
- * to unrelated apps. Prompts that already name it, or that match an exact offline-guide
- * trigger, are left untouched.
+ * to unrelated apps. Prompts that already name a platform, or that match an exact offline-guide
+ * trigger, are left untouched. Only validated platform names are accepted (never raw user text).
  */
 export function withPlatformContext(prompt: string, platform?: string | null): string {
-  const p = platform?.trim();
-  if (!p) return prompt;
+  const parts = extractPlatformPortsFromText(platform);
+  if (parts.length === 0) return prompt;
   if (extractPlatformContext(prompt)) return prompt;
   if (/^I want to secure my account and protect my WhatsApp, Telegram, and SIM card\.?$/i.test(prompt)) {
     return prompt;
   }
-  return `(About my ${p} account) ${prompt}`;
+  const label = extractPlatformContext(platform)!;
+  const noun = parts.length > 1 ? "accounts" : "account";
+  return `(About my ${label} ${noun}) ${prompt}`;
 }
 
 export function getContextualFollowUpChoices(params: {
@@ -205,9 +234,11 @@ export function getContextualFollowUpChoices(params: {
 }): Array<{ label: string; prompt: string }> {
   const q = (params.question ?? "").toLowerCase();
   const { mode, lang, isEmailCase } = params;
-  const namedPlatform =
-    extractPlatformContext(params.platformContext) ??
-    (params.platformContext?.trim() ? params.platformContext.trim() : null);
+  // Strictly extract known platform names only (no raw-text fallback) and skip on email header checks
+  const platformList = isEmailCase ? [] : extractPlatformPortsFromText(params.platformContext);
+  const namedPlatform = platformList.length > 0 ? extractPlatformContext(params.platformContext) : null;
+  const isPluralPlat = platformList.length > 1;
+  const acctNoun = isPluralPlat ? "accounts" : "account";
 
   if (/what message|which message|examine|paste/.test(q)) {
     return [
@@ -338,10 +369,19 @@ export function getContextualFollowUpChoices(params: {
   }
 
   if (/laptop browser|connected apps|strange connected apps/.test(q)) {
-    const laptopAcct = namedPlatform ? `my ${namedPlatform} account` : "my Instagram or LinkedIn";
-    const deleteAcct = namedPlatform ? `My ${namedPlatform} account` : "My X or social media account";
+    const laptopAcct = namedPlatform ? `my ${namedPlatform} ${acctNoun}` : "my Instagram or LinkedIn";
+    const deleteLead = namedPlatform
+      ? `My ${namedPlatform} ${isPluralPlat ? "accounts keep" : "account keeps"}`
+      : "My X or social media account keeps";
+    const alreadyHasEmail = platformList.some((p) => p === "Gmail" || p === "Outlook");
+    const multiScopeSummary =
+      platformList.length === 0
+        ? null
+        : alreadyHasEmail
+        ? `${platformList.join(", ")} and other accounts`
+        : `${platformList.slice(0, 3).join(", ")} and Email`;
     const multiPrompt = namedPlatform
-      ? `Both my ${namedPlatform} account and email were hacked despite MFA and password changes. How do I secure my email and browser?`
+      ? `My ${multiScopeSummary} were hacked despite MFA and password changes. How do I secure my email and browser?`
       : "Both my LinkedIn and Instagram were hacked despite MFA and password changes. How do I secure my email and browser?";
     if (lang === "Pidgin") {
       return [
@@ -351,11 +391,11 @@ export function getContextualFollowUpChoices(params: {
         },
         {
           label: "My posts or tweets dey delete by themselves",
-          prompt: `${deleteAcct} keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.`,
+          prompt: `${deleteLead} getting hacked and tweets or posts get deleted even after resetting my password and 2FA.`,
         },
         {
-          label: namedPlatform
-            ? `More than one account (${namedPlatform} & Email) get problem`
+          label: multiScopeSummary
+            ? `More than one account (${multiScopeSummary}) get problem`
             : "More than one account don get problem",
           prompt: multiPrompt,
         },
@@ -368,11 +408,11 @@ export function getContextualFollowUpChoices(params: {
       },
       {
         label: "Posts or tweets keep getting deleted",
-        prompt: `${deleteAcct} keeps getting hacked and tweets or posts get deleted even after resetting my password and 2FA.`,
+        prompt: `${deleteLead} getting hacked and tweets or posts get deleted even after resetting my password and 2FA.`,
       },
       {
-        label: namedPlatform
-          ? `More than one account (${namedPlatform} and Email) was hit`
+        label: multiScopeSummary
+          ? `More than one account (${multiScopeSummary}) was hit`
           : "More than one account (IG, LinkedIn, Email) was hit",
         prompt: multiPrompt,
       },
@@ -380,18 +420,18 @@ export function getContextualFollowUpChoices(params: {
   }
 
   if (/still open the account|still fit open the account/.test(q)) {
-    const lockedTarget = namedPlatform ? `${namedPlatform}` : "social media";
+    const lockedTarget = namedPlatform ? `${namedPlatform} ${acctNoun}` : "social media account";
     const hardenPrompt = namedPlatform
-      ? `Show me how to secure my ${namedPlatform} account.`
+      ? `Show me how to secure my ${namedPlatform} ${acctNoun}.`
       : "Show me how to secure my Facebook, Instagram, TikTok, and X accounts.";
     const repeatPrompt = namedPlatform
-      ? `My ${namedPlatform} account keeps getting hacked even after changing my password and turning on 2FA.`
+      ? `My ${namedPlatform} ${isPluralPlat ? "accounts keep" : "account keeps"} getting hacked even after changing my password and turning on 2FA.`
       : "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.";
     if (lang === "Pidgin") {
       return [
         {
           label: "Dem don lock me comot and change my email",
-          prompt: `The attacker locked me out of my ${lockedTarget} account and changed my email and phone number.`,
+          prompt: `The attacker locked me out of my ${lockedTarget} and changed my email and phone number.`,
         },
         {
           label: "I still fit open am right now",
@@ -406,7 +446,7 @@ export function getContextualFollowUpChoices(params: {
     return [
       {
         label: "The attacker locked me out and changed my email",
-        prompt: `The attacker locked me out of my ${lockedTarget} account and changed my email and phone number.`,
+        prompt: `The attacker locked me out of my ${lockedTarget} and changed my email and phone number.`,
       },
       {
         label: "I can still open the account right now",
@@ -421,13 +461,13 @@ export function getContextualFollowUpChoices(params: {
 
   if (mode === "ACCOUNT_HIJACK_RESCUE" || /which account|locked out/.test(q)) {
     const repeat2faPrompt = namedPlatform
-      ? `My ${namedPlatform} account keeps getting hacked even after changing my password and turning on 2FA.`
+      ? `My ${namedPlatform} ${isPluralPlat ? "accounts keep" : "account keeps"} getting hacked even after changing my password and turning on 2FA.`
       : "My Instagram, X, LinkedIn, or Email keeps getting hacked even after changing my password and turning on 2FA.";
     const bankPromptEn = namedPlatform
-      ? `My ${namedPlatform} account was affected and I am worried my bank account or OTPs were exposed too.`
+      ? `My ${namedPlatform} ${isPluralPlat ? "accounts were" : "account was"} affected and I am worried my bank account or OTPs were exposed too.`
       : "I am worried my bank account or OTPs were exposed too.";
     const bankPromptPcm = namedPlatform
-      ? `My ${namedPlatform} account get problem and someone may also have access to my bank account or OTPs.`
+      ? `My ${namedPlatform} ${acctNoun} get problem and someone may also have access to my bank account or OTPs.`
       : "Someone may also have access to my bank account or OTPs.";
     if (lang === "Pidgin") {
       return [
@@ -435,7 +475,7 @@ export function getContextualFollowUpChoices(params: {
           ? [
               {
                 label: `Dem lock me comot for ${namedPlatform}`,
-                prompt: `My ${namedPlatform} account was hacked and I am locked out right now.`,
+                prompt: `My ${namedPlatform} ${isPluralPlat ? "accounts were" : "account was"} hacked and I am locked out right now.`,
               },
             ]
           : []),
@@ -460,8 +500,8 @@ export function getContextualFollowUpChoices(params: {
       ...(namedPlatform
         ? [
             {
-              label: `Locked out of my ${namedPlatform} account`,
-              prompt: `My ${namedPlatform} account was hacked and I am locked out right now.`,
+              label: `Locked out of my ${namedPlatform} ${acctNoun}`,
+              prompt: `My ${namedPlatform} ${isPluralPlat ? "accounts were" : "account was"} hacked and I am locked out right now.`,
             },
           ]
         : []),

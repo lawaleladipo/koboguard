@@ -8,6 +8,7 @@
  */
 
 import { logAgentTelemetry } from "@/lib/ctiStore";
+import { isVoiceTranscriptionConfigured } from "@/lib/tok234Client";
 import {
   KoboLanguage,
   formatForTelegramMarkdown,
@@ -56,14 +57,29 @@ const chatLanguagePrefs = new Map<number, KoboLanguage>();
 const chatCloudAiConsent = new Map<number, boolean>();
 let lastPolledUpdateId = 0;
 
-export const TELEGRAM_NDPA_DISCLOSURE_MARKDOWN = [
-  "*Before Using KòbòGuard Cloud AI on Telegram (NDPA Privacy Notice)*",
-  "",
-  "- *Cloud AI mode:* KòbòGuard checks messages, links, `.eml` files and screenshots using Cloud AI (*Local mode is disabled*).",
-  "- *What leaves Telegram when you confirm:* the text of what you forward, with phone/account/card numbers, BVN/NIN and PINs/OTPs hidden, goes to *Google* (Gemini), *Groq* or *OpenRouter* (`data_collection: deny`). Screenshots are read on our own server and only the text goes to AI. Voice notes are not checked for now. Hosting and storage: *Cloudflare*, *Upstash* (EU), *Supabase* (EU).",
-  "- *Retention:* results up to 15 minutes; raw numbers and links from scam messages up to *24 hours*; a scrambled code of them *30 days*. Full notice and data requests: the KòbòGuard privacy page.",
-  "- *Confirm below:* Tap *Confirm Cloud AI* once to start checking messages in this chat.",
-].join("\n");
+/** Voice notes are read by our own Tok234 server when one is configured (lib/tok234Client.ts). */
+function voiceCopy(): string {
+  return isVoiceTranscriptionConfigured()
+    ? "You can also send a voice note (English, Pidgin, Yorùbá, Hausa or Igbo, up to 60 seconds)."
+    : "Voice notes are not checked yet, so type what was said.";
+}
+
+export function getTelegramNdpaDisclosure(): string {
+  const voiceDisclosure = isVoiceTranscriptionConfigured()
+    ? "Voice notes are turned into text on our own server, which does not keep the recording, and only that text goes to AI."
+    : "Voice notes are not checked for now.";
+  return [
+    "*Before Using KòbòGuard Cloud AI on Telegram (NDPA Privacy Notice)*",
+    "",
+    "- *Cloud AI mode:* KòbòGuard checks messages, links, `.eml` files and screenshots using Cloud AI (*Local mode is disabled*).",
+    `- *What leaves Telegram when you confirm:* the text of what you forward, with phone/account/card numbers, BVN/NIN and PINs/OTPs hidden, goes to *Google* (Gemini), *Groq* or *OpenRouter* (\`data_collection: deny\`). Screenshots are read on our own server and only the text goes to AI. ${voiceDisclosure} Hosting and storage: *Cloudflare*, *Upstash* (EU), *Supabase* (EU).`,
+    "- *Retention:* results up to 15 minutes; raw numbers and links from scam messages up to *24 hours*; a scrambled code of them *30 days*. Full notice and data requests: the KòbòGuard privacy page.",
+    "- *Confirm below:* Tap *Confirm Cloud AI* once to start checking messages in this chat.",
+  ].join("\n");
+}
+
+/** Snapshot for the case where no voice server is configured (the default). */
+export const TELEGRAM_NDPA_DISCLOSURE_MARKDOWN = getTelegramNdpaDisclosure();
 
 export function getTelegramChatCloudConsent(chatId: number): boolean {
   return chatCloudAiConsent.get(chatId) === true;
@@ -257,13 +273,13 @@ export async function handleTelegramUpdate(
       await sendTelegramMessage(
         token,
         chatId,
-        `*KòbòGuard language set to ${chosen}.*\nForward any suspicious SMS, link, email or screenshot to check it with Cloud AI. Voice notes are not checked yet, so type what was said.`
+        `*KòbòGuard language set to ${chosen}.*\nForward any suspicious SMS, link, email or screenshot to check it with Cloud AI. ${voiceCopy()}`
       );
       return { handled: true };
     }
 
     if (data === "ndpa:prompt") {
-      await sendTelegramMessage(token, chatId, TELEGRAM_NDPA_DISCLOSURE_MARKDOWN, [
+      await sendTelegramMessage(token, chatId, getTelegramNdpaDisclosure(), [
         [{ text: "Confirm Cloud AI (Accept NDPA Notice)", callback_data: "ndpa:allow" }],
       ]);
       return { handled: true };
@@ -275,7 +291,7 @@ export async function handleTelegramUpdate(
       await sendTelegramMessage(
         token,
         chatId,
-        "*Cloud AI enabled for this chat.*\nForward any suspicious SMS, link, `.eml` file or screenshot to check it. Voice notes are not checked yet, so type what was said."
+        `*Cloud AI enabled for this chat.*\nForward any suspicious SMS, link, \`.eml\` file or screenshot to check it. ${voiceCopy()}`
       );
       return { handled: true };
     }
@@ -346,7 +362,7 @@ export async function handleTelegramUpdate(
       [
         "*Welcome to KòbòGuard. Check before you act.*",
         "",
-        "Forward any suspicious *SMS, email (.eml or headers), transfer alert, link or screenshot* in *English or Pidgin*. Voice notes are not checked yet, so type what was said.",
+        `Forward any suspicious *SMS, email (.eml or headers), transfer alert, link or screenshot* in *English or Pidgin*. ${voiceCopy()}`,
         "",
         `- *Cloud AI Status:* *${
           getTelegramChatCloudConsent(chatId)
@@ -360,7 +376,7 @@ export async function handleTelegramUpdate(
   }
 
   if (!getTelegramChatCloudConsent(chatId)) {
-    await sendTelegramMessage(token, chatId, TELEGRAM_NDPA_DISCLOSURE_MARKDOWN, [
+    await sendTelegramMessage(token, chatId, getTelegramNdpaDisclosure(), [
       [{ text: "Confirm Cloud AI (Accept NDPA Notice)", callback_data: "ndpa:allow" }],
     ]);
     return { handled: true };

@@ -1,13 +1,16 @@
 {
-  "digest": "tree-sha256:8665807527bf",
-  "fullTreeSha256": "8665807527bf0e0e11ce7eba6a50329ff0f1c3fa701eb6dc0b56b9f3f686ce92",
-  "generatedAtUtc": "2026-12-16T23:50:44.339Z",
-  "fileCount": 140,
+  "digest": "tree-sha256:a09d9da7ca62",
+  "fullTreeSha256": "a09d9da7ca62eb12c834f9d51549f57727b0e1902d95216d400e48cdc235cc0b",
+  "generatedAtUtc": "2026-12-17T00:20:34.593Z",
+  "fileCount": 145,
   "excludedDirectories": [
     ".git",
     ".next",
     ".next-verify",
     ".ocr-cache",
+    ".venv",
+    "__pycache__",
+    "model",
     ".data",
     "data",
     "out",
@@ -66,8 +69,13 @@
     },
     {
       "path": "__tests__/phase6Fixes.test.ts",
-      "sha256": "3939243541ac1767ef18908359c62a1cc104270436a66dbabeb29bedb1b0a475",
-      "bytes": 5165
+      "sha256": "ae2c9c98338b81b3900b547b607aab5988bc0bc2c9c0bc618445c9f0aafd628f",
+      "bytes": 7126
+    },
+    {
+      "path": "__tests__/phase7Voice.test.ts",
+      "sha256": "5675e01e5c64a41bd9889af704d143e58feab8c36e479884893520af1d2ebc27",
+      "bytes": 7924
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -180,6 +188,11 @@
       "bytes": 1692
     },
     {
+      "path": "app/api/voice/status/route.ts",
+      "sha256": "64477ed37250c712d491c80fa42008de514d44865aeae72c6e3197049f879b7e",
+      "bytes": 518
+    },
+    {
       "path": "app/api/webhooks/telegram/route.ts",
       "sha256": "cbc748f62e7fc1b536a5c5e6f566e28e0a42649f40f7f24d30a2a8a8e667de63",
       "bytes": 2822
@@ -226,8 +239,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "003fdd06a7419b2c2bb2a07efcf6f96d6da1957f985d44cd538b11b2bccc5a0c",
-      "bytes": 209898
+      "sha256": "9f5afeb2992f8e6cd16d77485e1209e281ad1d9f6ae9b668e58692f79d4a06fa",
+      "bytes": 220634
     },
     {
       "path": "app/privacy/page.tsx",
@@ -391,8 +404,8 @@
     },
     {
       "path": "lib/everydaySafety.ts",
-      "sha256": "790918bb74f6c37c393fd88c78aa9cbe73b95f684aac892ff59c3ff22b05be52",
-      "bytes": 56395
+      "sha256": "572d8366592c7471a00a17d4fd5758d3931cb5edd57220d8987c78e84fafbc87",
+      "bytes": 58679
     },
     {
       "path": "lib/feedbackStore.ts",
@@ -426,8 +439,8 @@
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "91a50ad21dbb316b714f14d2f91ac9358924eac059f0d75c582f71a40621bf67",
-      "bytes": 222495
+      "sha256": "9d7ab3fde575af83e032a4db560b1b2fb24dbb1e0e4de93393ee3f786f27104a",
+      "bytes": 225169
     },
     {
       "path": "lib/linkXray.ts",
@@ -521,13 +534,18 @@
     },
     {
       "path": "lib/telegramBot.ts",
-      "sha256": "a725d5f6a34cc2a403fc1e59e74419e30aa5f4e01f1045d6b861b72c2337d2bb",
-      "bytes": 19183
+      "sha256": "b4201a2a73a89d18c94a8dc1fec246c0a12bb03dc06895249cb9ccd0dd773f3a",
+      "bytes": 19864
     },
     {
       "path": "lib/telegramDedup.ts",
       "sha256": "7261e027f7d0c4f9e292efcd7959c80226795397d9506293f5004bf9e5324f60",
       "bytes": 1533
+    },
+    {
+      "path": "lib/tok234Client.ts",
+      "sha256": "a798935fb161b301370f52d3389442ed3cb335ca26c54cd1d126b28516a55ea1",
+      "bytes": 3089
     },
     {
       "path": "lib/uploadLimits.ts",
@@ -540,9 +558,14 @@
       "bytes": 7802
     },
     {
+      "path": "lib/voiceAudio.ts",
+      "sha256": "4ff46d20bc1b0752cc755ee9b0d35f785c976a5cb6b9c1432287ed53cf28d44a",
+      "bytes": 3168
+    },
+    {
       "path": "middleware.ts",
-      "sha256": "f3f1bef0b4c5bd93b91bf286fc4bad3a9133f22c159e322477337dffbbe633fd",
-      "bytes": 5856
+      "sha256": "baac7a57a99424b78351fb348749b80cd37d8a4820df639150e549a23cc6c534",
+      "bytes": 5933
     },
     {
       "path": "next-env.d.ts",
@@ -576,7 +599,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "96f837717db4e2d8d7007c941b79b26180809f3a93e80fadc675fe2de518ee44",
+      "sha256": "134ed4876a9a83ae12c2838e117ac29f7fd777140246576418f9a1993aa2d73e",
       "bytes": 4788
     },
     {
@@ -596,8 +619,8 @@
     },
     {
       "path": "scripts/compute-source-digest.mjs",
-      "sha256": "3fc36a84b99c72f0bd382e4155300d84f378eb0d34f7de3bb9d59378ac9b91d9",
-      "bytes": 4621
+      "sha256": "82fefc41344b4488bd742e3c2929360e243e214cfc05cf93101fa97b55e55deb",
+      "bytes": 4660
     },
     {
       "path": "scripts/egress-firewall.sh",
@@ -708,6 +731,11 @@
       "path": "supabase/migrations/202612020007_revoke_rls_auto_enable_public_exec.sql",
       "sha256": "56931e74ff7fe5d8c1c402254c4685ba8e1b0422c8d71218e64000edbe73061c",
       "bytes": 509
+    },
+    {
+      "path": "tools/tok234-server/README.md",
+      "sha256": "979d86ab027bf319e26fcd119e5e4f7c0170ee0a679c595f197d4b67a1ba1fb4",
+      "bytes": 1882
     },
     {
       "path": "tsconfig.json",

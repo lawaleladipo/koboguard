@@ -17,6 +17,7 @@ const EXPLICIT_PUBLIC_API_ROUTES = new Set<string>([
   "/api/feedback",
   "/api/reputation-report",
   "/api/health",
+  "/api/voice/status", // yes/no + length limit only, no addresses or tokens
   "/api/ready", // anonymous callers get { ok } only; details need a token (see the route)
 ]);
 

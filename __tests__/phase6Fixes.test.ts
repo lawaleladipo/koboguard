@@ -5,7 +5,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { withPlatformContext } from "@/lib/everydaySafety";
+import {
+  extractPlatformContext,
+  getContextualFollowUpChoices,
+  withPlatformContext,
+} from "@/lib/everydaySafety";
 import { runKoboGuardAgent } from "@/lib/koboGuardCore";
 import { applyOutputSafety } from "@/lib/outputSafety";
 import { TELEGRAM_NDPA_DISCLOSURE_MARKDOWN } from "@/lib/telegramBot";
@@ -29,6 +33,43 @@ describe("withPlatformContext", () => {
   it("does not break the exact secure-my-account offline trigger", () => {
     const trigger = "I want to secure my account and protect my WhatsApp, Telegram, and SIM card.";
     expect(withPlatformContext(trigger, "Instagram")).toBe(trigger);
+  });
+
+  it("rejects raw non-platform user text (such as phone numbers), recognises bare X, fixes plural grammar, separates Gmail/Threads, and avoids 'on x-ray' false matches", () => {
+    expect(withPlatformContext("Yes, I clicked the link.", "Call 08031234567 now")).toBe(
+      "Yes, I clicked the link."
+    );
+    expect(extractPlatformContext("X")).toBe("X");
+    expect(extractPlatformContext("Checked link on x-ray scanner")).toBeNull();
+    expect(extractPlatformContext("From scammer@gmail.com urgent invoice")).toBeNull();
+    expect(extractPlatformContext("My Gmail was hacked")).toBe("Gmail");
+    expect(extractPlatformContext("My Threads account was locked")).toBe("Threads");
+    expect(
+      extractPlatformContext("My Instagram, Facebook, LinkedIn, and TikTok were all hacked")
+    ).toBe("Instagram, Facebook, LinkedIn and others");
+
+    expect(withPlatformContext("Yes, I clicked the link.", "Instagram and LinkedIn")).toBe(
+      "(About my Instagram and LinkedIn accounts) Yes, I clicked the link."
+    );
+
+    const pluralChips = getContextualFollowUpChoices({
+      question: "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+      platformContext: "Instagram and LinkedIn",
+    });
+    expect(pluralChips[1].prompt).toContain("My Instagram and LinkedIn accounts keep getting hacked");
+    expect(pluralChips[2].label).toBe(
+      "More than one account (Instagram, LinkedIn and Email) was hit"
+    );
+
+    const gmailChips = getContextualFollowUpChoices({
+      question: "Did you reset your passwords on a laptop browser or notice unknown Connected Apps?",
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      lang: "English",
+      platformContext: "Gmail",
+    });
+    expect(gmailChips[2].label).not.toContain("Email and Email");
   });
 });
 
@@ -92,17 +133,18 @@ describe("Telegram copy does not promise voice-note checking", () => {
   it("welcome and consent messages tell users to type what was said", () => {
     const src = read("lib/telegramBot.ts");
     expect(src).not.toMatch(/screenshot, or voice note/i);
-    expect(src.match(/Voice notes are not checked yet/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(src).toMatch(/Voice notes are not checked yet, so type what was said/);
+    expect(src.match(/\$\{voiceCopy\(\)\}/g)?.length).toBeGreaterThanOrEqual(3);
   });
 });
 
 describe("web UI wiring", () => {
   const page = read("app/page.tsx");
 
-  it("the voice note button is disabled and no longer opens the audio picker", () => {
+  it("voice buttons stay disabled until the server has a transcriber (see phase7Voice)", () => {
     expect(page).not.toMatch(/requestUploadWithConsentCheck\("audio"\)/);
-    expect(page).not.toMatch(/Upload voice note/);
-    expect(page).toMatch(/disabled\s+aria-disabled="true"[\s\S]{0,200}Voice notes are not checked yet/);
+    expect(page).toMatch(/disabled=\{!voiceEnabled/);
+    expect(page).toMatch(/Voice notes are not set up on this server yet/);
   });
 
   it("Check a link prefills https:// and no longer reads the clipboard", () => {
