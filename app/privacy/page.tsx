@@ -133,9 +133,9 @@ export default function PrivacyPolicyPage() {
                 itself is not sent.
               </li>
               <li>
-                Voice notes can only be checked when that feature is switched on, which the app shows. A voice
-                note is turned into text on our own speech-to-text server, not by an outside AI service, and the
-                recording is not kept. Only the text, with numbers hidden, goes on to AI.
+                Voice notes are turned into text on our own speech-to-text server when available, or by Groq
+                (Whisper) when it is not. KòbòGuard does not store the recording, and numbers, PINs and OTPs are
+                hidden in the text before the scam check runs. Never speak a PIN, OTP or BVN in a voice note.
               </li>
               <li>We do not sell your data or use it for advertising.</li>
             </ul>
@@ -182,12 +182,13 @@ export default function PrivacyPolicyPage() {
                     <code>data_collection: &quot;deny&quot;</code>.
                   </Row>
                   <Row label="Voice notes">
-                    When voice notes are switched on, the recording you make or upload is sent to our own
-                    speech-to-text server, which runs the Tok234 model (see Credits below). It is not sent to
-                    Google, Groq or OpenRouter. The server turns it into text and does not store the recording.
-                    The text is then treated like any message you send: numbers, PINs and OTPs are hidden before
-                    it reaches an AI service. Speech recognition can make mistakes, so the app shows you the text
-                    it heard.
+                    When our own speech-to-text server (Tok234, see Credits below) is running, your recording is
+                    turned into text there and the server does not store the recording. When our own speech-to-text
+                    server is not configured, the recording is sent to <strong>Groq</strong> (Whisper) to turn it
+                    into text, and KòbòGuard does not store the recording. In both cases, numbers, PINs and OTPs
+                    are hidden in the text before it reaches an AI model for the scam check, and the app shows you
+                    the text it heard because speech recognition can make mistakes. Never speak a PIN, OTP or BVN
+                    in a recording.
                   </Row>
                   <Row label="Lookup services">
                     To check links and email senders we look up <strong>website and email domain names</strong>{" "}
@@ -340,7 +341,8 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-2 border-t-2 border-[#CBD3C9] pt-5 text-sm text-[#111D2F] leading-relaxed">
             <h2 className="kg-display text-base sm:text-lg text-[#111D2F]">Credits</h2>
             <p>
-              Voice notes in English, Hausa, Igbo, Yorùbá and Nigerian Pidgin are read with{" "}
+              When a self-hosted speech server is attached, voice notes in English, Hausa, Igbo, Yorùbá and
+              Nigerian Pidgin are read with{" "}
               <a
                 href="https://huggingface.co/Ray-Tala/Tok234"
                 target="_blank"
@@ -358,8 +360,9 @@ export default function PrivacyPolicyPage() {
               >
                 CC BY-NC-SA 4.0
               </a>{" "}
-              licence. Tok234 builds on SBPN-Large (Ogun et al.) and NVIDIA Parakeet-TDT-0.6B-v3. We did not train
-              or change the model. KòbòGuard is free to use and is not run for profit.
+              licence. Tok234 builds on SBPN-Large (Ogun et al.) and NVIDIA Parakeet-TDT-0.6B-v3. Otherwise voice
+              notes are transcribed with OpenAI Whisper (Apache 2.0) on Groq. We did not train or change either
+              model. KòbòGuard is free to use and is not run for profit.
             </p>
           </section>
         </div>

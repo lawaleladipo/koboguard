@@ -1928,7 +1928,7 @@ export default function KoboGuardPage() {
     return (
       t.startsWith("image/") ||
       t.startsWith("audio/") ||
-      /\.(png|jpe?g|webp|gif|ogg|oga|mp3|wav|m4a)$/i.test(n)
+      /\.(png|jpe?g|webp|gif|ogg|oga|opus|mp3|wav|m4a|webm)$/i.test(n)
     );
   };
 
@@ -2985,7 +2985,7 @@ export default function KoboGuardPage() {
       <input
         ref={audioInputRef}
         type="file"
-        accept="audio/*,.ogg,.oga,.mp3,.wav,.m4a"
+        accept="audio/*,.ogg,.oga,.opus,.mp3,.wav,.m4a,.webm"
         onChange={(e) => {
           requestVoiceFileWithConsentCheck(e.target.files);
           e.target.value = "";
@@ -3016,8 +3016,9 @@ export default function KoboGuardPage() {
               <li>
                 <strong>Screenshots and voice notes:</strong> screenshots are read on our own server
                 and only the text goes to AI, not the picture. Voice notes are turned into text on our
-                own server (when it is switched on) and only that text, with numbers and PINs hidden,
-                goes to AI. We do not keep the recording.
+                own server when available, or by Groq (Whisper) when it is not, and numbers and PINs
+                are hidden in that text before the scam check runs. Never speak a PIN, OTP or BVN, and
+                we do not keep the recording.
               </li>
               <li>
                 <strong>Where it goes:</strong> external AI and security services in the EU and US

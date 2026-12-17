@@ -304,9 +304,50 @@ export async function callGroqChatCompletion(params: {
   };
 }
 
+function normalizeWhisperFile(
+  rawName: string,
+  rawMime: string
+): { fileName: string; blobType: string } {
+  const lowerName = (rawName || "").trim().toLowerCase();
+  const lowerMime = (rawMime || "").trim().toLowerCase();
+  const baseName = (rawName || "voice-note").replace(/\.[a-z0-9]{1,6}$/i, "") || "voice-note";
+
+  if (lowerName.endsWith(".oga") || lowerName.endsWith(".opus")) {
+    return { fileName: `${baseName}.ogg`, blobType: "audio/ogg" };
+  }
+  const allowedMatch = lowerName.match(/\.(flac|mp3|mp4|mpeg|mpga|m4a|ogg|wav|webm)$/);
+  if (allowedMatch) {
+    const ext = allowedMatch[1];
+    const blobType =
+      ext === "wav"
+        ? "audio/wav"
+        : ext === "mp3" || ext === "mpeg" || ext === "mpga"
+        ? "audio/mpeg"
+        : ext === "m4a" || ext === "mp4"
+        ? "audio/mp4"
+        : ext === "webm"
+        ? "audio/webm"
+        : ext === "flac"
+        ? "audio/flac"
+        : "audio/ogg";
+    return { fileName: rawName.trim(), blobType };
+  }
+
+  if (lowerMime.includes("wav")) return { fileName: `${baseName}.wav`, blobType: "audio/wav" };
+  if (lowerMime.includes("mpeg") || lowerMime.includes("mp3")) {
+    return { fileName: `${baseName}.mp3`, blobType: "audio/mpeg" };
+  }
+  if (lowerMime.includes("mp4") || lowerMime.includes("m4a")) {
+    return { fileName: `${baseName}.m4a`, blobType: "audio/mp4" };
+  }
+  if (lowerMime.includes("webm")) return { fileName: `${baseName}.webm`, blobType: "audio/webm" };
+  if (lowerMime.includes("flac")) return { fileName: `${baseName}.flac`, blobType: "audio/flac" };
+  return { fileName: `${baseName}.ogg`, blobType: "audio/ogg" };
+}
+
 /**
- * Transcribes forwarded WhatsApp/Telegram `.ogg` / `.mp3` voice notes via Groq `whisper-large-v3-turbo`
- * so voice notes are accurately transcribed even when Gemini Free-Tier audio quota is busy!
+ * Transcribes recorded or uploaded voice notes via Groq `whisper-large-v3-turbo`
+ * (WAV, OGG/Opus, MP3, M4A, WebM) when no self-hosted Tok234 server is active.
  */
 export async function transcribeAudioViaGroqWhisper(
   base64Audio: string,
@@ -318,13 +359,10 @@ export async function transcribeAudioViaGroqWhisper(
 
   try {
     const buf = Buffer.from(base64Audio, "base64");
+    const { fileName: safeFileName, blobType } = normalizeWhisperFile(fileName, mimeType);
     const form = new FormData();
     form.append("model", "whisper-large-v3-turbo");
-    form.append(
-      "file",
-      new Blob([buf], { type: mimeType === "audio/oga" ? "audio/ogg" : mimeType }),
-      fileName
-    );
+    form.append("file", new Blob([buf], { type: blobType }), safeFileName);
 
     const res = await withTimeout(
       fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
@@ -332,7 +370,7 @@ export async function transcribeAudioViaGroqWhisper(
         headers: { Authorization: `Bearer ${apiKey}` },
         body: form,
       }),
-      10_000,
+      20_000,
       "groq-whisper"
     );
     if (!res.ok) return null;

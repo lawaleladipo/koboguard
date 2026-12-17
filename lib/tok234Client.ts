@@ -41,8 +41,17 @@ function baseUrl(): string | null {
   return raw.replace(/\/+$/, "");
 }
 
-export function isVoiceTranscriptionConfigured(): boolean {
+export function isTok234Configured(): boolean {
   return baseUrl() !== null;
+}
+
+export function isGroqWhisperConfigured(): boolean {
+  return Boolean(process.env.GROQ_API_KEY?.trim());
+}
+
+/** True when either a self-hosted Tok234 server or Groq Whisper cloud transcription is configured. */
+export function isVoiceTranscriptionConfigured(): boolean {
+  return isTok234Configured() || isGroqWhisperConfigured();
 }
 
 let healthCache: { at: number; ok: boolean } | null = null;

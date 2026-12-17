@@ -1,7 +1,7 @@
 {
-  "digest": "tree-sha256:90a0bdb079eb",
-  "fullTreeSha256": "90a0bdb079eb33987ad56929370013efaa220d6a4f6cc501801ec87e561d5570",
-  "generatedAtUtc": "2026-12-17T00:37:18.604Z",
+  "digest": "tree-sha256:f632257a24af",
+  "fullTreeSha256": "f632257a24af75ff1bc147f66aeb216fc786280298588493acc0d58e928c745d",
+  "generatedAtUtc": "2026-12-17T01:43:51.545Z",
   "fileCount": 146,
   "excludedDirectories": [
     ".git",
@@ -54,8 +54,8 @@
     },
     {
       "path": "__tests__/phase3Privacy.test.ts",
-      "sha256": "428a3eed09b5dacc47f82f61dd6f297151682599f210cb85f10d048bbe261edc",
-      "bytes": 9182
+      "sha256": "86ddd694d8172afd74d8c8110fb5d8b1ec37bf9100ef2722a36e50e07593192f",
+      "bytes": 9897
     },
     {
       "path": "__tests__/phase4Traffic.test.ts",
@@ -74,8 +74,8 @@
     },
     {
       "path": "__tests__/phase7Voice.test.ts",
-      "sha256": "1d9338f6bcebe8e56cacf01bda7b7ccb5653dc772c7677fccfc0d51668927a90",
-      "bytes": 10283
+      "sha256": "05d5c480dfb233ad14db5ce3c495b3160fe928670f9f912bcd9b1ed967ff988e",
+      "bytes": 13021
     },
     {
       "path": "__tests__/reviewEvidence.test.ts",
@@ -189,8 +189,8 @@
     },
     {
       "path": "app/api/voice/status/route.ts",
-      "sha256": "d4d1a80d9fcf5872ff2f43bae1d99db2a261a610537ae6bd39db0f6d33efe37b",
-      "bytes": 656
+      "sha256": "c88b55639e32d77b97373d08042a18a7b275dbfee76bac17dab654f81253df4a",
+      "bytes": 797
     },
     {
       "path": "app/api/webhooks/telegram/route.ts",
@@ -239,13 +239,13 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "e76e4cda90366aaeea264c8125c9fab657e3e869688721c4a65df2bc63391dae",
-      "bytes": 221843
+      "sha256": "0eb8b46b95e9b580318a477c9f94659fc7c4a4bab9c3d8808af4212291cb26be",
+      "bytes": 221955
     },
     {
       "path": "app/privacy/page.tsx",
-      "sha256": "215004b6d14b9de99a6b33e3f39ace0aa56a396f8ffa556e3d319478a22534c0",
-      "bytes": 19426
+      "sha256": "23ce06216d7b8830bd4c0799aae90472737e496ea0ef2d0e713181db53441e00",
+      "bytes": 19741
     },
     {
       "path": "app/robots.ts",
@@ -434,13 +434,13 @@
     },
     {
       "path": "lib/imageDownscale.ts",
-      "sha256": "0996c60594a1b97e3cc8a3e265c1da1aa279caf3c7c74d688f34f2b3b872e5bd",
-      "bytes": 3385
+      "sha256": "88a7f5ac3af044a71f7ce869275803bbc56e9708cbd2c0362243ce7a2adf5654",
+      "bytes": 3828
     },
     {
       "path": "lib/koboGuardCore.ts",
-      "sha256": "9d7ab3fde575af83e032a4db560b1b2fb24dbb1e0e4de93393ee3f786f27104a",
-      "bytes": 225169
+      "sha256": "85cd198bb8ffdac224fdce72cb7308d19f8fd0ca51222244eafa9be7dd0c762d",
+      "bytes": 226377
     },
     {
       "path": "lib/linkXray.ts",
@@ -469,8 +469,8 @@
     },
     {
       "path": "lib/openRouterClient.ts",
-      "sha256": "1bad433cefcbbea96df33d985c3aaa2cbf54e9b04f8f726560c4d5d560038bf4",
-      "bytes": 12476
+      "sha256": "55be860af0c5ed25add2b10feba45b175254e04aa3eb515c110a93dba55ebc21",
+      "bytes": 14093
     },
     {
       "path": "lib/outputSafety.ts",
@@ -479,8 +479,8 @@
     },
     {
       "path": "lib/privacyNoticeVersion.ts",
-      "sha256": "cfedd9bf2f16f258e2c2e1fdc8382f7dee737f71bc131efd3ad8e7bffab0a625",
-      "bytes": 382
+      "sha256": "6732aa0dc57ea6975125cbabc37d8cdedfb01021abad3e9b57e38266ea07da19",
+      "bytes": 385
     },
     {
       "path": "lib/privacyRequests.ts",
@@ -534,8 +534,8 @@
     },
     {
       "path": "lib/telegramBot.ts",
-      "sha256": "b4201a2a73a89d18c94a8dc1fec246c0a12bb03dc06895249cb9ccd0dd773f3a",
-      "bytes": 19864
+      "sha256": "29b25451d1fb7e6fcd2d6bee09b847e8c40d10829a38f5870c6de4f94d1b5116",
+      "bytes": 20405
     },
     {
       "path": "lib/telegramDedup.ts",
@@ -544,8 +544,8 @@
     },
     {
       "path": "lib/tok234Client.ts",
-      "sha256": "a369bece09388f7dd68c16b47ca3ff30586b02643a088789d8a04705f9472047",
-      "bytes": 3932
+      "sha256": "277b73d8866c17863ee50a7b1fe6ae11e2b07f71c3a801a9771dfcfdafff55de",
+      "bytes": 4254
     },
     {
       "path": "lib/uploadLimits.ts",
@@ -599,7 +599,7 @@
     },
     {
       "path": "public/sw.js",
-      "sha256": "3b36d6468837c33b97f40637269f032ca3bd626527c4f6d88483b775a7f4d6dc",
+      "sha256": "6af324a4c5794f591fdf6410d9ba17a95ea6e47af3478c8235bfe4024d8f2eeb",
       "bytes": 4788
     },
     {

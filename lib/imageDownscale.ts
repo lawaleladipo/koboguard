@@ -41,10 +41,22 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null
   return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 }
 
+function inferFallbackMime(file: File): string {
+  if (file.type) return file.type;
+  const n = (file.name || "").toLowerCase();
+  if (/\.(ogg|oga|opus)$/.test(n)) return "audio/ogg";
+  if (n.endsWith(".m4a")) return "audio/mp4";
+  if (n.endsWith(".mp3")) return "audio/mpeg";
+  if (n.endsWith(".wav")) return "audio/wav";
+  if (n.endsWith(".webm")) return "audio/webm";
+  if (n.endsWith(".flac")) return "audio/flac";
+  return "application/octet-stream";
+}
+
 export async function prepareImageForUpload(file: File): Promise<PreparedImage> {
   const original = async (): Promise<PreparedImage> => {
     const dataUrl = await readAsDataUrl(file);
-    return { dataUrl, base64: dataUrl.split(",")[1] ?? "", mimeType: file.type || "application/octet-stream" };
+    return { dataUrl, base64: dataUrl.split(",")[1] ?? "", mimeType: inferFallbackMime(file) };
   };
   const type = (file.type || "").toLowerCase();
   if (!type.startsWith("image/") || type === "image/gif" || type.includes("svg")) return original();

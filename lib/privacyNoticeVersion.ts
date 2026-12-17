@@ -4,4 +4,4 @@
  * new version, and the page asks everyone again. Client-safe (no Node imports), shared by the
  * page and lib/consent.ts.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-17";
+export const PRIVACY_NOTICE_VERSION = "2026-12-17-v2";
