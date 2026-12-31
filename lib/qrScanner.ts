@@ -113,10 +113,18 @@ export async function openRearQrCamera(): Promise<MediaStream> {
   if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
     throw new Error("Camera access is not available in this browser.");
   }
-  return navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: "environment" } },
-    audio: false,
-  });
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false,
+    });
+  } catch (err) {
+    const name = (err as { name?: string } | null)?.name;
+    if (name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError") {
+      return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+    throw err;
+  }
 }
 
 export function formatDecodedQrPayload(rawPayload: string): {

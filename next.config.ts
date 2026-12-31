@@ -75,7 +75,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), geolocation=(), payment=(), usb=()",
+            value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
           },
           // Content-Security-Policy is set per request (with a nonce) in middleware.ts.
         ],

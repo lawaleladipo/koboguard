@@ -1,6 +1,6 @@
 // Service worker cache is named by deterministic build ID (`scripts/stamp-sw-build-id.mjs`).
 // Old caches are purged on `activate`, and the saved timestamp is stored for the offline freeze guide.
-const BUILD_ID = "d3c9951756ff";
+const BUILD_ID = "daa23f20fe93";
 const CACHE_NAME = `koboguard-build-${BUILD_ID}`;
 const OFFLINE_META_URL = "/__koboguard_offline_meta";
 const APP_SHELL = [

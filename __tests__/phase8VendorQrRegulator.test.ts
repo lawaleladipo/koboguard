@@ -185,6 +185,10 @@ describe("client-side QR scanner", () => {
     expect(pageSrc).toContain("Scan QR code");
     expect(pageSrc).toContain("Website &amp; Vendor Check");
     expect(pageSrc).toContain("Report suspicious link");
+
+    const nextCfg = fs.readFileSync(path.join(__dirname, "..", "next.config.ts"), "utf8");
+    expect(nextCfg).toContain("camera=(self)");
+    expect(nextCfg).not.toContain("camera=()");
   });
 });
 

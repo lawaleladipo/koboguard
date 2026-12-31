@@ -2061,6 +2061,27 @@ export default function KoboGuardPage() {
     }
   };
 
+  useEffect(() => {
+    if (!qrCameraActive) return;
+    const stream = qrStreamRef.current;
+    const video = qrVideoRef.current;
+    if (!stream || !video) return;
+    video.srcObject = stream;
+    void video.play().catch(() => null);
+    const scratch = document.createElement("canvas");
+    const interval = setInterval(() => {
+      if (!qrVideoRef.current) return;
+      void decodeQrFromVideoFrame(qrVideoRef.current, scratch).then((val) => {
+        if (val) applyDecodedQrValue(val);
+      });
+    }, 220);
+    qrLoopRef.current = interval;
+    return () => {
+      clearInterval(interval);
+      if (qrLoopRef.current === interval) qrLoopRef.current = null;
+    };
+  }, [qrCameraActive]);
+
   const startLiveQrScan = async () => {
     setQrError(null);
     setQrNotice(null);
@@ -2068,24 +2089,18 @@ export default function KoboGuardPage() {
       const stream = await openRearQrCamera();
       qrStreamRef.current = stream;
       setQrCameraActive(true);
-      setTimeout(() => {
-        const video = qrVideoRef.current;
-        if (!video) return;
-        video.srcObject = stream;
-        void video.play().catch(() => null);
-        const scratch = document.createElement("canvas");
-        qrLoopRef.current = setInterval(() => {
-          if (!qrVideoRef.current) return;
-          void decodeQrFromVideoFrame(qrVideoRef.current, scratch).then((val) => {
-            if (val) applyDecodedQrValue(val);
-          });
-        }, 220);
-      }, 40);
-    } catch {
+    } catch (err) {
       stopQrCamera();
-      setQrError(
-        "Camera permission was blocked or unavailable. Use Choose QR photo instead to check a photo or screenshot of the QR code."
-      );
+      const errName = (err as { name?: string } | null)?.name;
+      if (errName === "NotFoundError" || errName === "DevicesNotFoundError") {
+        setQrError(
+          "No camera was found on this device. Tap Choose QR photo to check a photo or screenshot of the QR code."
+        );
+      } else {
+        setQrError(
+          "Camera access is blocked in your browser. Click the camera or lock icon in your address bar to allow Camera, or tap Choose QR photo."
+        );
+      }
     }
   };
 
