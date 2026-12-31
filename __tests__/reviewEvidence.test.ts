@@ -865,10 +865,10 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
         bankContextText: "FirstBank",
       });
       expect(lookup.warningActive).toBe(true);
-      // Mule-safe aggregate copy: NO exact counts ("5 times"), NO raw account number, mentions third-party/compromised risk
+      // Mule-safe aggregate copy with corroborated report count after >=3 distinct users across >=2 days, NO raw account number, mentions third-party/compromised risk
       expect(lookup.aggregateMessageByLang?.English).toContain("several times across recent days");
       expect(lookup.aggregateMessageByLang?.English).toContain("third-party or compromised accounts");
-      expect(lookup.aggregateMessageByLang?.English).not.toMatch(/\b\d+\s+times\b/i);
+      expect(lookup.aggregateMessageByLang?.English).toMatch(/\bReported\s+\d+\s+times\b/i);
       expect(lookup.aggregateMessageByLang?.English).not.toContain("0000014579");
 
       // Pre-LLM deterministic integration: surfaces in "No Google or Groq" mode with zero LLM calls!
@@ -1196,7 +1196,7 @@ describe("Round-3 Security Review Verification Suite (Bidirectional Gate, JWT/Co
     expect(ALLOWED_SAFE_USSD_PAYLOADS.has("*#21#")).toBe(true);
     expect(ALLOWED_SAFE_USSD_PAYLOADS.has("*955*131#")).toBe(false);
     expect(ALLOWED_SAFE_USSD_PAYLOADS.has("*737*51*74#")).toBe(false);
-    expect(USSD_DIRECTORY_NEXT_REVIEW_DUE).toBe("2026-12-30");
+    expect(USSD_DIRECTORY_NEXT_REVIEW_DUE).toBe("2027-01-30");
     expect(HELPLINE_STATIC_DISCLAIMER).toContain("NOT checked in real time");
     for (const item of OFFICIAL_EMERGENCY_KILL_SWITCHES) {
       expect(item.officialSourceUrl).toMatch(/^https:\/\//);

@@ -775,6 +775,8 @@ export function logAgentTelemetry(params: {
   submitterKey?: string;
   analystVerified?: boolean;
   analystEmail?: string;
+  /** When true (public web and Telegram scans), store keyed HMAC digests only; never store raw URLs, numbers, or APKs. */
+  hashOnly?: boolean;
   language: string;
   mode: string;
   verdict: string;
@@ -887,40 +889,42 @@ export function logAgentTelemetry(params: {
       };
     }
 
-    // 2. Upsert Short-Lived Raw CTI Record (quarantined unless analyst-approved or OpenPhish feed!)
-    const key = `${iocType}:${clean.toLowerCase()}`;
-    const existing = state.iocs[key];
-    if (existing) {
-      existing.sightingsCount += 1;
-      existing.distinctSubmittersCount = distinctCount;
-      existing.lastSeenAt = now;
-      if (isAutoTrustedFeed && existing.verificationStatus === "quarantined_unverified") {
-        existing.verificationStatus = "verified_malicious";
-        existing.approvedBy = params.analystEmail ?? "openphish_live_feed";
-        existing.approvedAt = now;
+    // 2. Upsert Raw CTI Record ONLY for trusted feeds / analyst submissions (public checks set hashOnly: true)
+    if (!params.hashOnly || isAutoTrustedFeed) {
+      const key = `${iocType}:${clean.toLowerCase()}`;
+      const existing = state.iocs[key];
+      if (existing) {
+        existing.sightingsCount += 1;
+        existing.distinctSubmittersCount = distinctCount;
+        existing.lastSeenAt = now;
+        if (isAutoTrustedFeed && existing.verificationStatus === "quarantined_unverified") {
+          existing.verificationStatus = "verified_malicious";
+          existing.approvedBy = params.analystEmail ?? "openphish_live_feed";
+          existing.approvedAt = now;
+        }
+      } else {
+        state.iocs[key] = {
+          iocKey: key,
+          iocType,
+          value: clean,
+          defangedValue:
+            iocType === "url" || iocType === "domain" || iocType === "apk_or_handle"
+              ? defangValue(clean)
+              : clean,
+          impersonatedBrand: params.impersonatedBrand,
+          rdapAgeDays: null,
+          sightingsCount: 1,
+          distinctSubmittersCount: distinctCount,
+          verificationStatus: isAutoTrustedFeed ? "verified_malicious" : "quarantined_unverified",
+          approvedBy: isAutoTrustedFeed ? params.analystEmail ?? "openphish_live_feed" : null,
+          approvedAt: isAutoTrustedFeed ? now : null,
+          campaignFingerprint: fp,
+          channel: params.channel,
+          sourceUrl: params.sourceUrl,
+          firstSeenAt: now,
+          lastSeenAt: now,
+        };
       }
-    } else {
-      state.iocs[key] = {
-        iocKey: key,
-        iocType,
-        value: clean,
-        defangedValue:
-          iocType === "url" || iocType === "domain" || iocType === "apk_or_handle"
-            ? defangValue(clean)
-            : clean,
-        impersonatedBrand: params.impersonatedBrand,
-        rdapAgeDays: null,
-        sightingsCount: 1,
-        distinctSubmittersCount: distinctCount,
-        verificationStatus: isAutoTrustedFeed ? "verified_malicious" : "quarantined_unverified",
-        approvedBy: isAutoTrustedFeed ? params.analystEmail ?? "openphish_live_feed" : null,
-        approvedAt: isAutoTrustedFeed ? now : null,
-        campaignFingerprint: fp,
-        channel: params.channel,
-        sourceUrl: params.sourceUrl,
-        firstSeenAt: now,
-        lastSeenAt: now,
-      };
     }
 
     // Persist ONLY the keyed HMAC-SHA256 digest (`saltedHash`, never raw PII) to Supabase `public.cti_indicators`

@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const rawBody = await req.text();
-    if (rawBody.length > 1024) {
+    if (rawBody.length > 1536) {
       return NextResponse.json({ error: "Payload too large." }, { status: 413 });
     }
     const body = JSON.parse(rawBody) as {
@@ -88,11 +88,14 @@ export async function POST(req: NextRequest) {
     }
 
     const kind =
-      body.kind === "bank_account" || body.kind === "phone" ? body.kind : null;
-    const rawValue = typeof body.value === "string" ? body.value.trim().slice(0, 32) : "";
+      body.kind === "bank_account" || body.kind === "phone" || body.kind === "link"
+        ? body.kind
+        : null;
+    const maxValLen = kind === "link" ? 512 : 32;
+    const rawValue = typeof body.value === "string" ? body.value.trim().slice(0, maxValLen) : "";
     if (!kind || !rawValue) {
       return NextResponse.json(
-        { error: "Specify kind ('bank_account' | 'phone') and value." },
+        { error: "Specify kind ('bank_account' | 'phone' | 'link') and value." },
         { status: 422 }
       );
     }

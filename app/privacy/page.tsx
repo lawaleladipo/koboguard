@@ -219,14 +219,16 @@ export default function PrivacyPolicyPage() {
               <table className="w-full text-xs border-2 border-[#111D2F]">
                 <tbody className="divide-y divide-[#CBD3C9]">
                   <Row label="Your message & files">
-                    Processed in memory. To answer a repeated check quickly we keep the result for up to 15
-                    minutes and text read from a screenshot for up to 1 hour. A voice recording is processed in
-                    memory and is not saved; only its text is handled as above.
+                    Pasted messages, links and APK files are processed in memory and are not stored or logged. To
+                    answer a repeated check quickly we keep the result in volatile memory for up to 15 minutes and
+                    text read from a screenshot for up to 1 hour. A voice recording is processed in memory and is
+                    not saved.
                   </Row>
                   <Row label="Read-aloud summary">30 minutes, with numbers removed.</Row>
                   <Row label="Scam details">
-                    Raw phone, account numbers and links: up to 24 hours. A scrambled code (keyed hash) of them:
-                    30 days. Links our analysts confirm as scams: until they are reviewed again.
+                    Normal checks store only a scrambled code (keyed hash) of reported scam links, phone numbers and
+                    account numbers for up to 30 days, never the raw message, link or number. Public phishing-feed
+                    entries and analyst-reviewed scam domains stay until reviewed again.
                   </Row>
                   <Row label="Check statistics">
                     Result type, language and time, with no message content: 30 days.

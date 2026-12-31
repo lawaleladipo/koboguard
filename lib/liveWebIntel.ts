@@ -39,6 +39,13 @@ export interface WebCitation {
   source?: string;
 }
 
+export interface CertTransparencySummary {
+  certCount: number;
+  firstIssuedAt: string | null;
+  latestIssuedAt: string | null;
+  issuer: string | null;
+}
+
 export interface LinkXrayResult {
   initialUrl: string;
   finalUrl: string;
@@ -47,6 +54,15 @@ export interface LinkXrayResult {
   wasShortenedOrRedirected: boolean;
   listedOnOpenPhish: boolean;
   rdapAgeDays: number | null;
+  rdapRegisteredAt?: string | null;
+  registrar?: string | null;
+  hostingCountry?: string | null;
+  certCount?: number | null;
+  firstCertIssuedAt?: string | null;
+  certIssuer?: string | null;
+  communityReportCount?: number | null;
+  communityWarningActive?: boolean;
+  regulatorCheckNote?: string | null;
   hasWebARecord: boolean;
   isHeadlessMailOnly: boolean;
   livePageTitle: string | null;
@@ -66,9 +82,13 @@ export interface DomainLiveIntel {
   listedOnOpenPhish: boolean;
   rdapAgeDays: number | null;
   rdapRegisteredAt: string | null;
+  registrar?: string | null;
+  hostingCountry?: string | null;
   rdapUrl: string | null;
   livePageTitle: string | null;
   certCount: number | null;
+  firstCertIssuedAt?: string | null;
+  certIssuer?: string | null;
   riskScore: number;
   riskReasons: string[];
 }
@@ -221,18 +241,91 @@ export function resolveRdapEndpoint(apex: string): string | null {
   return `https://rdap.org/domain/${encodeURIComponent(apex)}`;
 }
 
+function extractRegistrarFromRdapEntities(entities: unknown): string | null {
+  if (!Array.isArray(entities)) return null;
+  for (const ent of entities) {
+    if (!ent || typeof ent !== "object") continue;
+    const rec = ent as {
+      roles?: unknown;
+      vcardArray?: unknown;
+      handle?: unknown;
+    };
+    const roles = Array.isArray(rec.roles) ? rec.roles.map((r) => String(r).toLowerCase()) : [];
+    if (!roles.includes("registrar")) continue;
+    if (Array.isArray(rec.vcardArray) && Array.isArray(rec.vcardArray[1])) {
+      for (const prop of rec.vcardArray[1] as unknown[]) {
+        if (Array.isArray(prop) && (prop[0] === "fn" || prop[0] === "org") && typeof prop[3] === "string") {
+          const val = prop[3].trim();
+          if (val) return val.slice(0, 80);
+        }
+      }
+    }
+    if (typeof rec.handle === "string" && rec.handle.trim()) {
+      return rec.handle.trim().slice(0, 80);
+    }
+  }
+  return null;
+}
+
+const REGION_DISPLAY =
+  typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(["en-GB"], { type: "region" })
+    : null;
+
+function formatCountryCode(code: string | null | undefined): string | null {
+  const clean = (code ?? "").trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(clean)) return null;
+  if (clean === "ZZ" || clean === "XX") return null;
+  try {
+    const label = REGION_DISPLAY?.of(clean);
+    return label && label !== clean ? `${label} (${clean})` : clean;
+  } catch {
+    return clean;
+  }
+}
+
+export async function queryIpHostingCountry(
+  publicIp: string,
+  timeoutMs = 550
+): Promise<string | null> {
+  if (!publicIp || !isSafePublicIp(publicIp) || !rdapBreaker.allowRequest()) return null;
+  const cachePrefix = publicIp.includes(":")
+    ? publicIp.split(":").slice(0, 4).join(":")
+    : publicIp.split(".").slice(0, 3).join(".");
+  const cacheKey = `iprdap:country:${cachePrefix}`;
+  const cached = triageCache.get(cacheKey) as string | null | undefined;
+  if (cached !== undefined) return cached;
+
+  try {
+    const res = await fetch(`https://rdap.org/ip/${encodeURIComponent(publicIp)}`, {
+      headers: { Accept: "application/rdap+json, application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (!text.trim().startsWith("{")) return null;
+    const json = JSON.parse(text) as { country?: string };
+    const formatted = formatCountryCode(json.country);
+    triageCache.set(cacheKey, formatted, 3600);
+    return formatted;
+  } catch {
+    return null;
+  }
+}
+
 export async function queryRdapLive(
   apex: string,
   timeoutMs = 650
 ): Promise<{
   ageDays: number | null;
   registeredAt: string | null;
+  registrar: string | null;
   nameservers: string[];
   rdapUrl: string | null;
 }> {
   const endpoint = resolveRdapEndpoint(apex);
   if (!endpoint || !isSafeExternalHost(apex) || !rdapBreaker.allowRequest()) {
-    return { ageDays: null, registeredAt: null, nameservers: [], rdapUrl: endpoint };
+    return { ageDays: null, registeredAt: null, registrar: null, nameservers: [], rdapUrl: endpoint };
   }
 
   try {
@@ -254,12 +347,15 @@ export async function queryRdapLive(
         return JSON.parse(text) as {
           events?: Array<{ eventAction?: string; eventDate?: string }>;
           nameservers?: Array<{ ldhName?: string }>;
+          entities?: unknown[];
         };
       },
       { timeoutMs, maxAttempts: 1, baseDelayMs: 150, breaker: rdapBreaker, label: "rdap-live" }
     );
 
-    if (!data) return { ageDays: null, registeredAt: null, nameservers: [], rdapUrl: endpoint };
+    if (!data) {
+      return { ageDays: null, registeredAt: null, registrar: null, nameservers: [], rdapUrl: endpoint };
+    }
 
     const reg = data.events?.find(
       (e) => e.eventAction === "registration" || e.eventAction === "registered"
@@ -269,13 +365,14 @@ export async function queryRdapLive(
       regDate && !Number.isNaN(Date.parse(regDate))
         ? Math.max(0, Math.floor((Date.now() - Date.parse(regDate)) / 86_400_000))
         : null;
+    const registrar = extractRegistrarFromRdapEntities(data.entities);
     const nameservers = (data.nameservers ?? [])
       .map((n) => (n.ldhName ?? "").toLowerCase())
       .filter(Boolean);
 
-    return { ageDays, registeredAt: regDate, nameservers, rdapUrl: endpoint };
+    return { ageDays, registeredAt: regDate, registrar, nameservers, rdapUrl: endpoint };
   } catch {
-    return { ageDays: null, registeredAt: null, nameservers: [], rdapUrl: endpoint };
+    return { ageDays: null, registeredAt: null, registrar: null, nameservers: [], rdapUrl: endpoint };
   }
 }
 
@@ -386,21 +483,66 @@ async function fetchLiveWebpageTitleSafe(
   return fetchPageTitleHardened(host);
 }
 
-async function queryCertTransparencyCount(apex: string): Promise<number | null> {
+function cleanCertIssuer(rawIssuer?: string | null): string | null {
+  if (!rawIssuer) return null;
+  const orgMatch = rawIssuer.match(/(?:^|,\s*)O=([^,]+)/i);
+  if (orgMatch?.[1]) return orgMatch[1].replace(/^"+|"+$/g, "").trim().slice(0, 60);
+  const cnMatch = rawIssuer.match(/(?:^|,\s*)CN=([^,]+)/i);
+  if (cnMatch?.[1]) return cnMatch[1].replace(/^"+|"+$/g, "").trim().slice(0, 60);
+  return rawIssuer.trim().slice(0, 60) || null;
+}
+
+export async function queryCertTransparencySummary(
+  apex: string,
+  timeoutMs = 2500
+): Promise<CertTransparencySummary | null> {
   if (!isSafeExternalHost(apex) || !webIntelBreaker.allowRequest()) return null;
   try {
     const res = await withTimeout(
       fetch(`https://crt.sh/?q=${encodeURIComponent(apex)}&output=json`, {
         headers: { Accept: "application/json" },
       }),
-      3000,
+      timeoutMs,
       `crtsh-${apex}`
     );
     if (!res.ok) return null;
     const text = await res.text();
     if (!text.trim().startsWith("[")) return null;
-    const arr = JSON.parse(text) as unknown[];
-    return Array.isArray(arr) ? arr.length : null;
+    const arr = JSON.parse(text) as Array<{
+      not_before?: string;
+      entry_timestamp?: string;
+      issuer_name?: string;
+    }>;
+    if (!Array.isArray(arr)) return null;
+    if (arr.length === 0) {
+      return { certCount: 0, firstIssuedAt: null, latestIssuedAt: null, issuer: null };
+    }
+    let earliestMs = Infinity;
+    let latestMs = -Infinity;
+    let firstIso: string | null = null;
+    let latestIso: string | null = null;
+    let latestIssuer: string | null = null;
+    for (const row of arr.slice(0, 400)) {
+      const rawDate = row?.not_before || row?.entry_timestamp;
+      if (!rawDate) continue;
+      const ms = Date.parse(rawDate);
+      if (Number.isNaN(ms)) continue;
+      if (ms < earliestMs) {
+        earliestMs = ms;
+        firstIso = new Date(ms).toISOString().slice(0, 10);
+      }
+      if (ms > latestMs) {
+        latestMs = ms;
+        latestIso = new Date(ms).toISOString().slice(0, 10);
+        latestIssuer = cleanCertIssuer(row?.issuer_name);
+      }
+    }
+    return {
+      certCount: arr.length,
+      firstIssuedAt: firstIso,
+      latestIssuedAt: latestIso,
+      issuer: latestIssuer,
+    };
   } catch {
     return null;
   }
@@ -449,6 +591,7 @@ export async function inspectDomainOnInternet(
       rdapSettled,
       disposableSettled,
       openPhishSettled,
+      crtFastSettled,
     ] = await Promise.allSettled([
       withTimeout(dns.resolve4(host), 650, "dns-a"),
       withTimeout(dns.resolve6(host), 650, "dns-aaaa"),
@@ -458,6 +601,7 @@ export async function inspectDomainOnInternet(
       queryRdapLive(apex, 650),
       withTimeout(checkDisposableApisLive(apex), 650, "disposable-check"),
       getLiveOpenPhishSet(650),
+      queryCertTransparencySummary(apex, 650),
     ]);
 
     const aRecords = aSettled.status === "fulfilled" ? aSettled.value : [];
@@ -468,27 +612,39 @@ export async function inspectDomainOnInternet(
     const rdap =
       rdapSettled.status === "fulfilled"
         ? rdapSettled.value
-        : { ageDays: null, registeredAt: null, nameservers: [], rdapUrl: null };
+        : { ageDays: null, registeredAt: null, registrar: null, nameservers: [], rdapUrl: null };
     const isDisposable = disposableSettled.status === "fulfilled" ? disposableSettled.value : false;
     const openPhish =
       openPhishSettled.status === "fulfilled"
         ? openPhishSettled.value
         : { urls: new Set<string>(), hosts: new Set<string>(), rawList: [] };
 
-    const crtCacheKey = `crtsh:count:${apex}`;
-    const cachedCertCount = triageCache.get(crtCacheKey) as number | undefined;
-    const certCount = typeof cachedCertCount === "number" ? cachedCertCount : null;
-    if (cachedCertCount === undefined) {
+    const primaryPublicIp =
+      [...aRecords, ...aaaaRecords].find((ip) => isSafePublicIp(ip)) ?? null;
+    const hostingCountry = primaryPublicIp
+      ? await queryIpHostingCountry(primaryPublicIp, 450)
+      : null;
+
+    const crtCacheKey = `crtsh:summary:${apex}`;
+    let crtSummary = triageCache.get(crtCacheKey) as CertTransparencySummary | undefined;
+    if (!crtSummary && crtFastSettled.status === "fulfilled" && crtFastSettled.value) {
+      crtSummary = crtFastSettled.value;
+      triageCache.set(crtCacheKey, crtSummary, 3600);
+    }
+    if (!crtSummary) {
       backgroundQueue.enqueue({
         jobId: `crtsh-${apex}`,
         jobType: "deferred_crtsh_enrichment",
         idempotencyKey: crtCacheKey,
         run: async () => {
-          const count = await queryCertTransparencyCount(apex);
-          if (count !== null) triageCache.set(crtCacheKey, count, 3600);
+          const summary = await queryCertTransparencySummary(apex, 3000);
+          if (summary) triageCache.set(crtCacheKey, summary, 3600);
         },
       });
     }
+    const certCount = crtSummary?.certCount ?? null;
+    const firstCertIssuedAt = crtSummary?.firstIssuedAt ?? null;
+    const certIssuer = crtSummary?.issuer ?? null;
 
     const hasWebARecord = aRecords.length > 0 || aaaaRecords.length > 0;
     const mxHosts = mxRecords
@@ -585,9 +741,13 @@ export async function inspectDomainOnInternet(
       listedOnOpenPhish,
       rdapAgeDays: rdap.ageDays,
       rdapRegisteredAt: rdap.registeredAt,
+      registrar: rdap.registrar,
+      hostingCountry,
       rdapUrl: rdap.rdapUrl,
       livePageTitle,
       certCount,
+      firstCertIssuedAt,
+      certIssuer,
       riskScore: Math.min(99, riskScore),
       riskReasons,
     } satisfies DomainLiveIntel;
@@ -799,8 +959,11 @@ export async function gatherLiveInternetIntel(params: {
       if (host.includes(".") && !domainTargets.has(host)) {
         const isUrl = raw.includes("/") || raw.startsWith("http");
         domainTargets.set(host, isUrl ? "url" : "text");
-        if (isUrl && rawUrlsToXray.length < 3) {
-          rawUrlsToXray.push(raw);
+        if (
+          rawUrlsToXray.length < 3 &&
+          (isUrl || !WELL_KNOWN_CONSUMER_MAIL_PROVIDERS.has(getApexDomain(host)))
+        ) {
+          rawUrlsToXray.push(raw.startsWith("http") ? raw : `https://${raw}`);
         }
       }
     } catch {
@@ -857,9 +1020,13 @@ export async function gatherLiveInternetIntel(params: {
           listedOnOpenPhish: false,
           rdapAgeDays: null,
           rdapRegisteredAt: null,
+          registrar: null,
+          hostingCountry: null,
           rdapUrl: null,
           livePageTitle: null,
           certCount: null,
+          firstCertIssuedAt: null,
+          certIssuer: null,
           riskScore: ctx === "url" ? 25 : 0,
           riskReasons: [],
         } satisfies DomainLiveIntel))
@@ -892,6 +1059,12 @@ export async function gatherLiveInternetIntel(params: {
       wasShortenedOrRedirected: ur.hops.length > 1,
       listedOnOpenPhish: listedUrl,
       rdapAgeDays: domIntel?.rdapAgeDays ?? null,
+      rdapRegisteredAt: domIntel?.rdapRegisteredAt ?? null,
+      registrar: domIntel?.registrar ?? null,
+      hostingCountry: domIntel?.hostingCountry ?? null,
+      certCount: domIntel?.certCount ?? null,
+      firstCertIssuedAt: domIntel?.firstCertIssuedAt ?? null,
+      certIssuer: domIntel?.certIssuer ?? null,
       hasWebARecord: domIntel?.hasWebARecord ?? false,
       isHeadlessMailOnly: domIntel?.isHeadlessMailOnlyDomain ?? false,
       livePageTitle: domIntel?.livePageTitle ?? null,
@@ -926,8 +1099,12 @@ export async function gatherLiveInternetIntel(params: {
       `DNS/RDAP [${d.domain}]: Web A=${d.hasWebARecord ? "present" : "NXDOMAIN"}, MX=${
         d.mxHosts[0] ?? "none"
       }, Age=${d.rdapAgeDays !== null ? `${d.rdapAgeDays}d` : "unknown"}${
-        d.listedOnOpenPhish ? ", LISTED ON OPENPHISH LIVE FEED" : ""
-      }.`
+        d.registrar ? `, Registrar=${d.registrar}` : ""
+      }${d.hostingCountry ? `, Hosting=${d.hostingCountry}` : ""}${
+        d.certCount !== null
+          ? `, Certs=${d.certCount}${d.firstCertIssuedAt ? ` (first ${d.firstCertIssuedAt})` : ""}`
+          : ""
+      }${d.listedOnOpenPhish ? ", LISTED ON OPENPHISH LIVE FEED" : ""}.`
     );
     if (
       !WELL_KNOWN_CONSUMER_MAIL_PROVIDERS.has(d.domain) &&

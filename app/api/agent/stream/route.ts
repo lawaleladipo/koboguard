@@ -225,6 +225,7 @@ export async function POST(req: NextRequest) {
             caseId: result.case_id,
             channel: "web",
             submitterKey: actor,
+            hashOnly: true,
             language: targetLanguage,
             mode: result.mode,
             verdict: result.verdict,

@@ -82,7 +82,7 @@ export function getTelegramNdpaDisclosure(): string {
     "",
     "- *Cloud AI mode:* KòbòGuard checks messages, links, `.eml` files and screenshots using Cloud AI (*Local mode is disabled*).",
     `- *What leaves Telegram when you confirm:* the text of what you forward, with phone/account/card numbers, BVN/NIN and PINs/OTPs hidden, goes to *Google* (Gemini), *Groq* or *OpenRouter* (\`data_collection: deny\`). Screenshots are read on our own server and only the text goes to AI. ${voiceDisclosure} Hosting and storage: *Cloudflare*, *Upstash* (EU), *Supabase* (EU).`,
-    "- *Retention:* results up to 15 minutes; raw numbers and links from scam messages up to *24 hours*; a scrambled code of them *30 days*. Full notice and data requests: the KòbòGuard privacy page.",
+    "- *Retention:* pasted messages, links and APK files are not stored or logged; results stay in memory up to 15 minutes, and scam indicators are kept only as scrambled keyed hashes for 30 days. Full notice and data requests: the KòbòGuard privacy page.",
     "- *Confirm below:* Tap *Confirm Cloud AI* once to start checking messages in this chat.",
   ].join("\n");
 }
@@ -326,6 +326,7 @@ export async function handleTelegramUpdate(
     logAgentTelemetry({
       caseId: result.case_id,
       channel: "telegram",
+      hashOnly: true,
       language: prefLang,
       mode: result.mode,
       verdict: result.verdict,
@@ -454,6 +455,7 @@ export async function handleTelegramUpdate(
       caseId: result.case_id,
       channel: "telegram",
       submitterKey: `telegram:${chatId}`,
+      hashOnly: true,
       language: prefLang,
       mode: result.mode,
       verdict: result.verdict,

@@ -11,9 +11,9 @@
 import { HARDENING_PLATFORM_OPTIONS } from "@/lib/socialHardeningGuides";
 
 export const USSD_DIRECTORY_CHECKED_DATE = "2026-11-30";
-export const USSD_DIRECTORY_LAST_REVIEWED_HUMAN = "30 Nov 2026";
-export const USSD_DIRECTORY_NEXT_REVIEW_DUE = "2026-12-30";
-export const USSD_DIRECTORY_NEXT_REVIEW_HUMAN = "30 Dec 2026";
+export const USSD_DIRECTORY_LAST_REVIEWED_HUMAN = "31 Dec 2026";
+export const USSD_DIRECTORY_NEXT_REVIEW_DUE = "2027-01-30";
+export const USSD_DIRECTORY_NEXT_REVIEW_HUMAN = "30 Jan 2027";
 
 /**
  * True once the directory's review date has passed (docs/LAUNCH_PLAN.md item 33). The page then

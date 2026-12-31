@@ -285,7 +285,7 @@ describe("privacy notice matches the voice feature", () => {
 
   it("the notice version was bumped so everyone consents again", () => {
     const v = read("lib/privacyNoticeVersion.ts");
-    expect(v).toMatch(/PRIVACY_NOTICE_VERSION = "2026-12-17-v2"/);
+    expect(v).toMatch(/PRIVACY_NOTICE_VERSION = "2026-12-31"/);
   });
 });
 

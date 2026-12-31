@@ -20,7 +20,10 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  OWNED_BRAND_APEX_ALLOWLIST,
+  SHARED_MULTI_TENANT_OR_SHORTENER_HOSTS,
   assertProductionCtiSecrets,
+  isOwnedBrandAllowlistedHostOrUrl,
   lookupIndicatorReputation,
 } from "@/lib/ctiStore";
 import {
@@ -31,10 +34,11 @@ import {
   setUpstashJson,
   upsertSupabaseCtiIndicator,
 } from "@/lib/distributedStore";
+import { getApexDomain } from "@/lib/liveWebIntel";
 import { getRetentionWindowMs } from "@/lib/ndpaPrivacy";
 import { TokenBucketRateLimiter } from "@/lib/systemDesign";
 
-export type ReputationIndicatorKind = "bank_account" | "phone";
+export type ReputationIndicatorKind = "bank_account" | "phone" | "link";
 
 export interface ReputationAggregateEntry {
   keyedHmac: string;
@@ -405,10 +409,65 @@ function findEntryWithKeyRotation(
 }
 
 /**
- * Records a community indicator sighting tied to a verified triage session.
- * Does NOT expose counts or reporter identities; enforces NUBAN check-digit / E.164 normalisation,
- * per-target hourly burst caps, and distinct-reporter + distinct-day thresholds.
+ * Normalises a reported website link or domain into a canonical reputation target while blocking
+ * official bank/fintech/regulator domains (`OWNED_BRAND_APEX_ALLOWLIST`) and bare shared platforms.
  */
+export function normalizeReportedLinkTarget(rawUrlOrHost: string): {
+  canonical: string | null;
+  reason?: string;
+} {
+  const trimmed = (rawUrlOrHost ?? "").trim();
+  if (!trimmed) return { canonical: null, reason: "invalid_link_format" };
+  if (isOwnedBrandAllowlistedHostOrUrl(trimmed)) {
+    return { canonical: null, reason: "official_domain_protected" };
+  }
+  try {
+    const parsed = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
+    if (!host || !host.includes(".")) {
+      return { canonical: null, reason: "invalid_link_format" };
+    }
+    const apex = getApexDomain(host);
+    if (OWNED_BRAND_APEX_ALLOWLIST.has(host) || OWNED_BRAND_APEX_ALLOWLIST.has(apex)) {
+      return { canonical: null, reason: "official_domain_protected" };
+    }
+    if (
+      SHARED_MULTI_TENANT_OR_SHORTENER_HOSTS.has(host) ||
+      SHARED_MULTI_TENANT_OR_SHORTENER_HOSTS.has(apex)
+    ) {
+      const cleanPath = (parsed.pathname || "/").replace(/\/+$/, "");
+      if (!cleanPath || cleanPath === "/") {
+        return { canonical: null, reason: "shared_platform_requires_specific_path" };
+      }
+      return { canonical: `${host}${cleanPath.toLowerCase()}` };
+    }
+    return { canonical: apex };
+  } catch {
+    return { canonical: null, reason: "invalid_link_format" };
+  }
+}
+
+export function inferNigerianCarrierPrefixNote(e164: string): string | null {
+  if (!e164) return null;
+  if (!e164.startsWith("+234")) {
+    return `Foreign country prefix (${e164.slice(0, 4)}). Treat claims of being a Nigerian bank or regulator with caution.`;
+  }
+  const local = `0${e164.slice(4)}`;
+  if (/^0(?:803|806|703|706|813|816|810|814|903|906|913|916|704|7025|7026)/.test(local)) {
+    return "MTN Nigeria prefix block (number portability applies)";
+  }
+  if (/^0(?:802|808|708|812|701|902|901|904|907|912)/.test(local)) {
+    return "Airtel Nigeria prefix block (number portability applies)";
+  }
+  if (/^0(?:805|807|705|815|811|905|915)/.test(local)) {
+    return "Globacom (Glo) prefix block (number portability applies)";
+  }
+  if (/^0(?:809|818|817|909|908)/.test(local)) {
+    return "9mobile prefix block (number portability applies)";
+  }
+  return null;
+}
+
 export function recordAccountOrPhoneReport(params: {
   kind: ReputationIndicatorKind;
   rawValue: string;
@@ -419,6 +478,7 @@ export function recordAccountOrPhoneReport(params: {
   recorded: boolean;
   reason?: string;
   warningActive: boolean;
+  corroboratedReportCount?: number | null;
 } {
   let canonical: string | null = null;
   if (params.kind === "bank_account") {
@@ -427,6 +487,16 @@ export function recordAccountOrPhoneReport(params: {
       return { recorded: false, reason: "invalid_nuban_check_digit", warningActive: false };
     }
     canonical = nuban.normalizedNuban;
+  } else if (params.kind === "link") {
+    const linkNorm = normalizeReportedLinkTarget(params.rawValue);
+    if (!linkNorm.canonical) {
+      return {
+        recorded: false,
+        reason: linkNorm.reason ?? "invalid_link_format",
+        warningActive: false,
+      };
+    }
+    canonical = linkNorm.canonical;
   } else {
     canonical = normalizePhoneToE164(params.rawValue);
     if (!canonical) {
@@ -492,9 +562,11 @@ export function recordAccountOrPhoneReport(params: {
   st.entries[primaryHmac] = updated;
   persistReputationState();
 
+  const isActive = updated.status === "active_warning";
   return {
     recorded: true,
-    warningActive: updated.status === "active_warning",
+    warningActive: isActive,
+    corroboratedReportCount: isActive ? updated.distinctReporterHmacs.length : null,
   };
 }
 
@@ -521,6 +593,8 @@ export async function recordAccountOrPhoneReportAsync(params: {
   if (params.kind === "bank_account") {
     const nuban = validateNigerianNuban(params.rawValue, params.bankContextText);
     if (nuban.valid && nuban.normalizedNuban) canonical = nuban.normalizedNuban;
+  } else if (params.kind === "link") {
+    canonical = normalizeReportedLinkTarget(params.rawValue).canonical;
   } else {
     canonical = normalizePhoneToE164(params.rawValue);
   }
@@ -568,11 +642,16 @@ export async function recordAccountOrPhoneReportAsync(params: {
           REPUTATION_TTL_DAYS * 86_400
         ),
         upsertSupabaseCtiIndicator({
-          indicatorType: params.kind === "phone" ? "phone_number" : "bank_account",
+          indicatorType:
+            params.kind === "phone"
+              ? "phone_number"
+              : params.kind === "link"
+              ? "url"
+              : "bank_account",
           indicatorDigest: primaryHmac,
           latestTactic:
             updated.status === "active_warning"
-              ? "Corroborated Multi-Day Payment Risk Report"
+              ? "Corroborated Multi-Day Community Scam Report"
               : "Community Reputation Sighting",
         }),
       ]);
@@ -607,7 +686,11 @@ export async function syncDistributedReputationBeforeTriage(
     /^\d{10}$/.test(text) ||
     /\b(?:nuban|account|acct|pay|transfer|send|refund|wire|deposit)\b/.test(low);
 
-  if (!hasBankOrPaymentCue && !hasPhoneCandidate) return {};
+  const hasLinkCandidate = /(?:https?:\/\/[^\s<>'")]+|\b[a-z0-9-]+\.(?:com|ng|org|net|xyz|top|icu|buzz|vip|sbs|click|shop|online|site|app|io|co|ly)\b)/i.test(
+    text
+  );
+
+  if (!hasBankOrPaymentCue && !hasPhoneCandidate && !hasLinkCandidate) return {};
 
   let precheckedDistributedRateLimited: boolean | undefined;
   if (clientKey) {
@@ -661,6 +744,13 @@ export async function syncDistributedReputationBeforeTriage(
     }
   }
 
+  for (const m of text.matchAll(/(?:https?:\/\/[^\s<>'")]+|\b(?:[a-z0-9-]+\.)+(?:com|ng|org|net|xyz|top|icu|buzz|vip|sbs|click|shop|online|site|app|io|co|ly)(?:\/[^\s<>'")]*)?)/gi)) {
+    const normLink = normalizeReportedLinkTarget(m[0].replace(/[.,;:!?)]+$/, ""));
+    if (normLink.canonical) {
+      const hLink = computeKeyedReputationHmac("link", normLink.canonical);
+      hmacToRedisKey.set(`koboguard:rep:v1:${hLink}`, hLink);
+    }
+  }
   const redisKeys = Array.from(hmacToRedisKey.keys()).slice(0, 12);
   if (redisKeys.length > 0) {
     const fetched = await getMultipleUpstashJson<ReputationAggregateEntry>(redisKeys);
@@ -688,6 +778,7 @@ export function lookupAccountOrPhoneReputation(params: {
   bankContextText?: string;
 }): {
   warningActive: boolean;
+  reportCount: number | null;
   aggregateMessageByLang: {
     English: string;
     Pidgin: string;
@@ -697,13 +788,18 @@ export function lookupAccountOrPhoneReputation(params: {
   if (params.kind === "bank_account") {
     const nuban = validateNigerianNuban(params.rawValue, params.bankContextText);
     if (!nuban.valid || !nuban.normalizedNuban) {
-      return { warningActive: false, aggregateMessageByLang: null };
+      return { warningActive: false, reportCount: null, aggregateMessageByLang: null };
     }
     canonical = nuban.normalizedNuban;
+  } else if (params.kind === "link") {
+    canonical = normalizeReportedLinkTarget(params.rawValue).canonical;
+    if (!canonical) {
+      return { warningActive: false, reportCount: null, aggregateMessageByLang: null };
+    }
   } else {
     canonical = normalizePhoneToE164(params.rawValue);
     if (!canonical) {
-      return { warningActive: false, aggregateMessageByLang: null };
+      return { warningActive: false, reportCount: null, aggregateMessageByLang: null };
     }
   }
 
@@ -714,7 +810,19 @@ export function lookupAccountOrPhoneReputation(params: {
     entry.distinctReporterHmacs.length < MIN_DISTINCT_REPORTERS_FOR_WARNING ||
     entry.distinctUtcDays.length < MIN_DISTINCT_UTC_DAYS_FOR_WARNING
   ) {
-    return { warningActive: false, aggregateMessageByLang: null };
+    return { warningActive: false, reportCount: null, aggregateMessageByLang: null };
+  }
+
+  const count = entry.distinctReporterHmacs.length;
+  if (params.kind === "link") {
+    return {
+      warningActive: true,
+      reportCount: count,
+      aggregateMessageByLang: {
+        English: `Community warning: Reported ${count} times across recent days as a suspicious website or link. Do not enter passwords, card details, or OTPs on it.`,
+        Pidgin: `Community warning: People don report dis website or link ${count} times across recent days say e suspicious. No type your password, card detail, or OTP inside am.`,
+      },
+    };
   }
 
   const nounEn = params.kind === "bank_account" ? "payment account" : "phone number";
@@ -722,11 +830,38 @@ export function lookupAccountOrPhoneReputation(params: {
 
   return {
     warningActive: true,
+    reportCount: count,
     aggregateMessageByLang: {
-      English: `Payment risk note: Suspicious payment requests involving this ${nounEn} have been reported several times across recent days. Scammers sometimes route money through third-party or compromised accounts, so confirm directly with the intended recipient before paying.`,
-      Pidgin: `Payment risk note: People don report suspicious payment message wey carry dis ${nounPcm} several times across recent days. Scammers fit use another person account collect money, so confirm direct with the real person before you send shishi.`,
+      English: `Payment risk note: Reported ${count} times (several times across recent days) in suspicious payment requests involving this ${nounEn}. Scammers sometimes route money through third-party or compromised accounts, so confirm directly with the intended recipient before paying.`,
+      Pidgin: `Payment risk note: People don report dis ${nounPcm} ${count} times across recent days inside suspicious payment message. Scammers fit use another person account collect money, so confirm direct with the real person before you send shishi.`,
     },
   };
+}
+
+export function lookupLinkCommunityReputation(rawUrlOrHost: string): {
+  warningActive: boolean;
+  reportCount: number | null;
+  detailText: string | null;
+} {
+  const ctiUrl = lookupIndicatorReputation("url", rawUrlOrHost);
+  if (ctiUrl.flagged) {
+    return {
+      warningActive: true,
+      reportCount: null,
+      detailText:
+        ctiUrl.safeAdvisoryText ??
+        "Community warning: This link has been flagged across multiple checks as suspicious.",
+    };
+  }
+  const rep = lookupAccountOrPhoneReputation({ kind: "link", rawValue: rawUrlOrHost });
+  if (rep.warningActive && rep.aggregateMessageByLang) {
+    return {
+      warningActive: true,
+      reportCount: rep.reportCount,
+      detailText: rep.aggregateMessageByLang.English,
+    };
+  }
+  return { warningActive: false, reportCount: null, detailText: null };
 }
 
 export type PriorReportState =
@@ -742,6 +877,7 @@ export interface NubanCheckDetail {
   isGuessedFromMobile: boolean;
   inferredBankFromText: string | null;
   inferredBankNote: string;
+  carrierPrefixNote?: string | null;
   verificationState:
     | "check_digit_verified"
     | "check_digit_failed"
@@ -752,6 +888,7 @@ export interface NubanCheckDetail {
   walletQuestionPrompt: string | null;
   priorReportState?: PriorReportState;
   priorReportBadge?: string;
+  priorReportCount?: number | null;
   communityWarningActive: boolean;
   communityNote: string;
 }
@@ -773,16 +910,18 @@ function summarizeCombinedPriorReport(
 ): {
   state: PriorReportState;
   badge: string;
+  reportCount: number | null;
   warningActive: boolean;
   detailText: string;
 } {
-  const ctiType = kind === "bank_account" ? "bank_account" : "phone";
+  const ctiType = kind === "bank_account" ? "bank_account" : kind === "link" ? "url" : "phone";
   for (const variant of [canonicalValue, ...rawLookupVariants]) {
     const ctiRep = lookupIndicatorReputation(ctiType, variant);
     if (ctiRep.flagged) {
       return {
         state: "multi_day_warning",
         badge: "Payment risk note (reported across multiple checks)",
+        reportCount: null,
         warningActive: true,
         detailText:
           ctiRep.safeAdvisoryText ??
@@ -799,7 +938,10 @@ function summarizeCombinedPriorReport(
   if (rep.warningActive && rep.aggregateMessageByLang) {
     return {
       state: "multi_day_warning",
-      badge: "Payment risk note (reported across multiple days)",
+      badge: rep.reportCount
+        ? `Reported ${rep.reportCount} times`
+        : "Payment risk note (reported across multiple days)",
+      reportCount: rep.reportCount,
       warningActive: true,
       detailText: rep.aggregateMessageByLang.English,
     };
@@ -808,6 +950,7 @@ function summarizeCombinedPriorReport(
   return {
     state: "no_prior_reports",
     badge: "No reports yet",
+    reportCount: null,
     warningActive: false,
     detailText: "No reports yet. That doesn't mean it's safe.",
   };
@@ -1026,6 +1169,7 @@ export function inspectBankAccountsInText(
         walletQuestionPrompt: null,
         priorReportState: acctPrior.state,
         priorReportBadge: acctPrior.badge,
+        priorReportCount: "reportCount" in acctPrior ? acctPrior.reportCount : null,
         communityWarningActive: acctPrior.warningActive,
         communityNote: isLookupRateLimited
           ? rateLimitMessage
@@ -1049,10 +1193,12 @@ export function inspectBankAccountsInText(
 
     seen.add(`phone:${e164}`);
     const local0 = e164.startsWith("+234") ? `0${e164.slice(4)}` : rawMatched;
+    const carrierNote = inferNigerianCarrierPrefixNote(e164);
     const phonePrior = isLookupRateLimited
       ? {
           state: "rate_limited" as const,
           badge: "Lookup rate limit reached",
+          reportCount: null,
           warningActive: false,
           detailText: rateLimitMessage,
         }
@@ -1070,7 +1216,10 @@ export function inspectBankAccountsInText(
       reportableValue: e164,
       isGuessedFromMobile: false,
       inferredBankFromText: null,
-      inferredBankNote: `Normalised phone format: ${e164} (from ${rawMatched}).`,
+      inferredBankNote: `Normalised phone format: ${e164} (from ${rawMatched}).${
+        carrierNote ? ` ${carrierNote}.` : ""
+      }`,
+      carrierPrefixNote: carrierNote,
       verificationState: "format_only_unverified",
       badgeLabel: phonePrior.badge,
       primaryInstruction:
@@ -1079,6 +1228,7 @@ export function inspectBankAccountsInText(
       walletQuestionPrompt: null,
       priorReportState: phonePrior.state,
       priorReportBadge: phonePrior.badge,
+      priorReportCount: phonePrior.reportCount,
       communityWarningActive: phonePrior.warningActive,
       communityNote: phonePrior.detailText,
     });

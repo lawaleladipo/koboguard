@@ -10,7 +10,13 @@ import {
   xrayGlobalRateLimiter,
   xrayRateLimiter,
 } from "@/lib/linkXray";
-import { getApexDomain, getLiveOpenPhishSet, queryRdapLive } from "@/lib/liveWebIntel";
+import {
+  getApexDomain,
+  getLiveOpenPhishSet,
+  queryCertTransparencySummary,
+  queryIpHostingCountry,
+  queryRdapLive,
+} from "@/lib/liveWebIntel";
 import { parseAndValidateExternalUrl } from "@/lib/securityGuardrails";
 import { withTimeout } from "@/lib/systemDesign";
 
@@ -126,24 +132,36 @@ export async function POST(req: NextRequest) {
   const apex = getApexDomain(finalHost);
   const isNgCcTld = apex.endsWith(".ng");
 
-  const [dnsSettled, rdapSettled, openPhishSettled, titleSettled] = await Promise.allSettled([
-    withTimeout(resolveAndVerifyPublicIps(finalHost), 1500, "xray-dns"),
-    withTimeout(queryRdapLive(apex, 1500), 1500, "xray-rdap"),
-    withTimeout(getLiveOpenPhishSet(1500), 1500, "xray-openphish"),
-    allowActiveNonShortenerProbe
-      ? withTimeout(
-          fetchPageTitleHardened(finalHost, { allowActiveProbe: true }),
-          1500,
-          "xray-title"
-        )
-      : Promise.resolve(null),
-  ]);
+  const [dnsSettled, rdapSettled, openPhishSettled, crtSettled, titleSettled] =
+    await Promise.allSettled([
+      withTimeout(resolveAndVerifyPublicIps(finalHost), 1500, "xray-dns"),
+      withTimeout(queryRdapLive(apex, 1500), 1500, "xray-rdap"),
+      withTimeout(getLiveOpenPhishSet(1500), 1500, "xray-openphish"),
+      withTimeout(queryCertTransparencySummary(apex, 1500), 1500, "xray-crtsh"),
+      allowActiveNonShortenerProbe
+        ? withTimeout(
+            fetchPageTitleHardened(finalHost, { allowActiveProbe: true }),
+            1500,
+            "xray-title"
+          )
+        : Promise.resolve(null),
+    ]);
 
-  const dnsVerify = dnsSettled.status === "fulfilled" ? dnsSettled.value : { ok: false };
+  const dnsVerify =
+    dnsSettled.status === "fulfilled"
+      ? dnsSettled.value
+      : ({ ok: false } as { ok: boolean; pinnedIp?: string });
   const rdap =
     rdapSettled.status === "fulfilled"
       ? rdapSettled.value
-      : { ageDays: null, registeredAt: null, nameservers: [], rdapUrl: "" };
+      : { ageDays: null, registeredAt: null, registrar: null, nameservers: [], rdapUrl: "" };
+  const crt = crtSettled.status === "fulfilled" ? crtSettled.value : null;
+  const hostingCountry =
+    dnsVerify.ok && dnsVerify.pinnedIp
+      ? await withTimeout(queryIpHostingCountry(dnsVerify.pinnedIp, 800), 800, "xray-ip-country").catch(
+          () => null
+        )
+      : null;
   const openPhish =
     openPhishSettled.status === "fulfilled"
       ? openPhishSettled.value
@@ -186,6 +204,11 @@ export async function POST(req: NextRequest) {
     rdapAgeDays: rdap.ageDays,
     rdapAgeStatus,
     rdapRegisteredAt: rdap.registeredAt,
+    registrar: rdap.registrar,
+    hostingCountry,
+    certCount: crt?.certCount ?? null,
+    firstCertIssuedAt: crt?.firstIssuedAt ?? null,
+    certIssuer: crt?.issuer ?? null,
     listedOnOpenPhish,
     livePageTitle: pageTitle,
   });

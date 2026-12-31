@@ -63,8 +63,16 @@ import {
   NubanCheckDetail,
   inspectBankAccountsInText,
   lookupAccountOrPhoneReputation,
+  lookupLinkCommunityReputation,
   syncDistributedReputationBeforeTriage,
 } from "@/lib/reputationLedger";
+import { evaluateRegulatorAndVendorContext } from "@/lib/regulatorLists";
+import {
+  buildSafeBvnGuidanceViews,
+  buildSimSwapEmergencyViews,
+  isBvnExposureGuidanceQuery,
+  isSimSwapSymptomReport,
+} from "@/lib/simAndBvnSafety";
 import {
   RequestTracer,
   TraceSpan,
@@ -976,6 +984,25 @@ export function synthesizeWithLiveInternetIntel(params: {
     };
   }
 
+  if (isSimSwapSymptomReport(combined)) {
+    mitre.add("T1111");
+    mitre.add("T1656");
+    return {
+      mode: "ACCOUNT_HIJACK_RESCUE",
+      verdict: "ACTIVE_HIJACK",
+      confidenceScore: 95,
+      tacticTag: "Suspected SIM-Swap Warning Signs",
+      impersonatedBrand,
+      mitre: Array.from(mitre),
+      iocs,
+      flags: [
+        ...flags,
+        "Sudden signal loss or unrequested SIM-replacement SMS reported on banking SIM.",
+      ],
+      localized: buildSimSwapEmergencyViews(),
+    };
+  }
+
   if (isHijackOrTakeover) {
     mitre.add("T1111");
     mitre.add("T1098");
@@ -1093,6 +1120,30 @@ export function synthesizeWithLiveInternetIntel(params: {
       iocs,
       flags: [],
       localized: buildSocialHardeningViews(),
+    };
+  }
+
+  if (
+    !suspiciousDomainFound &&
+    !params.promptInjectionDetected &&
+    isBvnExposureGuidanceQuery({
+      text: combined,
+      hasUrls: urls.size > 0,
+      hasApk: apkOrHandles.size > 0,
+      hasOtpOrPinDemand:
+        /\b(?:send|reply|share|enter|type)\b[\s\S]{0,60}\b(?:otp|pin|6[\s-]*digit|cvv)\b/i.test(low),
+    })
+  ) {
+    return {
+      mode: "ACCOUNT_HARDENING",
+      verdict: "GUIDANCE",
+      confidenceScore: 98,
+      tacticTag: "BVN Exposure & Safe Verification Guide",
+      impersonatedBrand: null,
+      mitre: [],
+      iocs,
+      flags: [],
+      localized: buildSafeBvnGuidanceViews(),
     };
   }
 
@@ -1259,6 +1310,34 @@ export function synthesizeWithLiveInternetIntel(params: {
       flags.push(rep.aggregateMessageByLang.English);
       risk = Math.max(risk, 35);
     }
+  }
+  for (const linkCandidate of [
+    ...iocs.urls.slice(0, 3),
+    ...params.liveIntel.domains.map((d) => d.domain).slice(0, 2),
+  ]) {
+    const rep = lookupAccountOrPhoneReputation({
+      kind: "link",
+      rawValue: linkCandidate,
+    });
+    if (rep.warningActive && rep.aggregateMessageByLang) {
+      preLlmRepWarnings.push(rep.aggregateMessageByLang);
+      flags.push(rep.aggregateMessageByLang.English);
+      risk = Math.max(risk, 38);
+      break;
+    }
+  }
+
+  const regulatorFinding = evaluateRegulatorAndVendorContext({
+    fullText: combined,
+    domains: params.liveIntel.domains,
+  });
+  if (regulatorFinding?.suspiciousSignal) {
+    preLlmRepWarnings.push({
+      English: regulatorFinding.summaryEn,
+      Pidgin: regulatorFinding.summaryPidgin,
+    });
+    flags.push(regulatorFinding.summaryEn);
+    risk = Math.max(risk, regulatorFinding.status === "brand_domain_mismatch" ? 58 : 35);
   }
 
   const hasUnverifiedAudio = params.mediaItems.some((m) => m.mimeType.startsWith("audio/"));
@@ -3605,6 +3684,29 @@ async function runKoboGuardAgentUnscreened(params: {
         params.clientLookupKey
       )
     : initialRepSync;
+
+  const regulatorContext = evaluateRegulatorAndVendorContext({
+    fullText: combinedCandidateText,
+    domains: liveIntel.domains,
+  });
+  if (regulatorContext) {
+    liveIntel.verifiedEvidence.push(regulatorContext.summaryEn);
+  }
+  for (const lx of liveIntel.linkXrays) {
+    const linkRep = lookupLinkCommunityReputation(lx.finalUrl);
+    if (linkRep.warningActive) {
+      lx.communityWarningActive = true;
+      lx.communityReportCount = linkRep.reportCount;
+    }
+    if (
+      regulatorContext &&
+      (!regulatorContext.checkedDomain ||
+        lx.finalDomain === regulatorContext.checkedDomain ||
+        lx.finalDomain.endsWith(`.${regulatorContext.checkedDomain}`))
+    ) {
+      lx.regulatorCheckNote = regulatorContext.summaryEn;
+    }
+  }
 
   // Step 3: Baseline Grounded Synthesis + Complexity Routing Classification (AI Engineering Pages 3/5 & 5/5)
   const baseline = synthesizeWithLiveInternetIntel({

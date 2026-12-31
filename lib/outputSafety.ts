@@ -20,6 +20,7 @@ import {
   ALLOWED_SAFE_USSD_PAYLOADS,
   OFFICIAL_EMERGENCY_KILL_SWITCHES,
 } from "@/lib/everydaySafety";
+import { CURATED_REGULATED_ENTITIES } from "@/lib/regulatorLists";
 
 export interface SafetyActionCard {
   type: string;
@@ -82,6 +83,12 @@ export const OFFICIAL_RECOVERY_DOMAINS: ReadonlySet<string> = new Set([
   "telegram.org",
   "cbn.gov.ng",
   "www.cbn.gov.ng",
+  "fccpc.gov.ng",
+  "www.fccpc.gov.ng",
+  "sec.gov.ng",
+  "www.sec.gov.ng",
+  "cac.gov.ng",
+  "search.cac.gov.ng",
   "ndpc.gov.ng",
   "www.ndpc.gov.ng",
   "efcc.gov.ng",
@@ -95,6 +102,9 @@ export const OFFICIAL_RECOVERY_DOMAINS: ReadonlySet<string> = new Set([
   "koboguard.ng",
   "www.koboguard.ng",
   "koboguard.vercel.app",
+  ...CURATED_REGULATED_ENTITIES.flatMap((ent) =>
+    ent.officialApexDomains.flatMap((d) => [d, `www.${d}`])
+  ),
 ]);
 
 const NON_DOMAIN_FILE_EXTENSIONS = new Set([
@@ -491,6 +501,19 @@ function screenText(
     report.repairs += 1;
     report.reasons.push(`${field}: normalized dashes, emojis, or banned terms`);
     out = styleCleaned;
+  }
+
+  // Block defamatory phrasing accusing a licensed bank/institution itself of being a scam ("GTBank is a scam").
+  const defamatoryInstitutionRx =
+    /\b((?:this\s+bank|gtbank|gtco|access\s+bank|zenith\s+bank|first\s*bank|uba|stanbic(?:\s+ibtc)?|fidelity\s+bank|fcmb|wema\s+bank|sterling\s+bank|moniepoint|opay|palmpay|kuda|piggyvest|cowrywise|fairmoney|carbon|renmoney))\s+is\s+(?:a\s+)?(?:scam|fraud(?:ulent)?|fake)\b/gi;
+  const nonDefamatory = out.replace(
+    defamatoryInstitutionRx,
+    "this message claiming to be $1 is suspicious"
+  );
+  if (nonDefamatory !== out) {
+    out = nonDefamatory;
+    report.repairs += 1;
+    report.reasons.push(`${field}: replaced defamatory institution claim with cautious impersonation wording`);
   }
 
   // Block model wording that states unverified inference as proven fact.

@@ -43,6 +43,12 @@ import {
 } from "@/lib/uploadLimits";
 import { recordingToWavBase64 } from "@/lib/voiceAudio";
 import {
+  decodeQrFromImageFile,
+  decodeQrFromVideoFrame,
+  formatDecodedQrPayload,
+  openRearQrCamera,
+} from "@/lib/qrScanner";
+import {
   KoboOMarkIcon,
   KoboSkepticalEyeHero,
   KoboWordmark,
@@ -61,6 +67,7 @@ import {
   MicIcon,
   MoonIcon,
   PhoneIcon,
+  QrIcon,
   ShareIcon,
   SmartphoneIcon,
   SunIcon,
@@ -254,6 +261,15 @@ interface LinkXrayResult {
   wasShortenedOrRedirected: boolean;
   listedOnOpenPhish: boolean;
   rdapAgeDays: number | null;
+  rdapRegisteredAt?: string | null;
+  registrar?: string | null;
+  hostingCountry?: string | null;
+  certCount?: number | null;
+  firstCertIssuedAt?: string | null;
+  certIssuer?: string | null;
+  communityReportCount?: number | null;
+  communityWarningActive?: boolean;
+  regulatorCheckNote?: string | null;
   hasWebARecord: boolean;
   isHeadlessMailOnly: boolean;
   livePageTitle: string | null;
@@ -374,6 +390,7 @@ interface AgentResponse {
     isGuessedFromMobile: boolean;
     inferredBankFromText: string | null;
     inferredBankNote: string;
+    carrierPrefixNote?: string | null;
     verificationState:
       | "check_digit_verified"
       | "check_digit_failed"
@@ -1715,6 +1732,14 @@ export default function KoboGuardPage() {
   const [reportedIndicatorNotes, setReportedIndicatorNotes] = useState<Record<string, string>>({});
   const [showShareConfirmBox, setShowShareConfirmBox] = useState(false);
   const [showEmailGuide, setShowEmailGuide] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [qrCameraActive, setQrCameraActive] = useState(false);
+  const [qrNotice, setQrNotice] = useState<string | null>(null);
+  const [qrError, setQrError] = useState<string | null>(null);
+  const qrInputRef = useRef<HTMLInputElement | null>(null);
+  const qrVideoRef = useRef<HTMLVideoElement | null>(null);
+  const qrStreamRef = useRef<MediaStream | null>(null);
+  const qrLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [pendingUploadAction, setPendingUploadAction] = useState<{
     kind: "image" | "audio" | "files" | "check";
     files?: File[];
@@ -1979,6 +2004,88 @@ export default function KoboGuardPage() {
       }
     } finally {
       setRecState("idle");
+    }
+  };
+
+  const stopQrCamera = () => {
+    if (qrLoopRef.current) {
+      clearInterval(qrLoopRef.current);
+      qrLoopRef.current = null;
+    }
+    qrStreamRef.current?.getTracks().forEach((t) => t.stop());
+    qrStreamRef.current = null;
+    if (qrVideoRef.current) {
+      qrVideoRef.current.srcObject = null;
+    }
+    setQrCameraActive(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (qrLoopRef.current) clearInterval(qrLoopRef.current);
+      qrStreamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  const applyDecodedQrValue = (decoded: string) => {
+    stopQrCamera();
+    const formatted = formatDecodedQrPayload(decoded);
+    setQrError(null);
+    setQrNotice(
+      formatted.immediateWarning ??
+        `Decoded QR code locally on your device (${decoded.slice(0, 80)}${
+          decoded.length > 80 ? "..." : ""
+        }). Tap Check now to inspect it safely.`
+    );
+    setInputText(formatted.prompt);
+    setShowQrScanner(false);
+    setTimeout(() => textareaRef.current?.focus(), 20);
+  };
+
+  const handleQrImagePick = async (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    setQrError(null);
+    setQrNotice(null);
+    try {
+      const decoded = await decodeQrFromImageFile(file);
+      if (!decoded) {
+        setQrError(
+          "No clear QR code was found in that picture. Crop closer to the square QR code and try again."
+        );
+        return;
+      }
+      applyDecodedQrValue(decoded);
+    } catch {
+      setQrError("Could not read that QR picture. Try a clearer photo or screenshot.");
+    }
+  };
+
+  const startLiveQrScan = async () => {
+    setQrError(null);
+    setQrNotice(null);
+    try {
+      const stream = await openRearQrCamera();
+      qrStreamRef.current = stream;
+      setQrCameraActive(true);
+      setTimeout(() => {
+        const video = qrVideoRef.current;
+        if (!video) return;
+        video.srcObject = stream;
+        void video.play().catch(() => null);
+        const scratch = document.createElement("canvas");
+        qrLoopRef.current = setInterval(() => {
+          if (!qrVideoRef.current) return;
+          void decodeQrFromVideoFrame(qrVideoRef.current, scratch).then((val) => {
+            if (val) applyDecodedQrValue(val);
+          });
+        }, 220);
+      }, 40);
+    } catch {
+      stopQrCamera();
+      setQrError(
+        "Camera permission was blocked or unavailable. Use Choose QR photo instead to check a photo or screenshot of the QR code."
+      );
     }
   };
 
@@ -2679,7 +2786,7 @@ export default function KoboGuardPage() {
   };
 
   const reportSpecificIndicator = async (params: {
-    kind: "bank_account" | "phone";
+    kind: "bank_account" | "phone" | "link";
     value: string;
     bankContext?: string | null;
   }) => {
@@ -2750,6 +2857,7 @@ export default function KoboGuardPage() {
 
     const firstAcct = result.extracted_iocs?.bank_accounts?.[0];
     const firstPhone = result.extracted_iocs?.phone_numbers?.[0];
+    const firstUrl = result.extracted_iocs?.urls?.[0];
     if (firstAcct) {
       await fetch("/api/reputation-report", {
         method: "POST",
@@ -2770,6 +2878,17 @@ export default function KoboGuardPage() {
           caseId: result.case_id,
           kind: "phone",
           value: firstPhone,
+          deviceHint,
+        }),
+      }).catch(() => null);
+    } else if (firstUrl) {
+      await fetch("/api/reputation-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId: result.case_id,
+          kind: "link",
+          value: firstUrl,
           deviceHint,
         }),
       }).catch(() => null);
@@ -2903,6 +3022,16 @@ export default function KoboGuardPage() {
         }}
         className="hidden"
       />
+      <input
+        ref={qrInputRef}
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          void handleQrImagePick(e.target.files);
+          e.target.value = "";
+        }}
+        className="hidden"
+      />
 
       {/* First-Time Cloud AI Pre-Check NDPA 2023 Disclosure Modal (Before First Cloud AI Check or Upload) */}
       {pendingUploadAction && (
@@ -2940,8 +3069,9 @@ export default function KoboGuardPage() {
                 .
               </li>
               <li>
-                <strong>How long:</strong> results are kept up to 15 minutes, raw numbers and links
-                from scam messages up to 24 hours, and a scrambled code of them for 30 days.
+                <strong>How long:</strong> pasted messages, links and APK files are not stored or
+                logged. Results stay in memory up to 15 minutes, and reported scam links and numbers
+                are kept only as scrambled codes for 30 days.
               </li>
               <li>
                 <strong>Your choice:</strong> tap <strong>Cancel</strong> if you do not want to send
@@ -3441,9 +3571,19 @@ export default function KoboGuardPage() {
                   {voiceError}
                 </p>
               )}
+              {qrNotice && (
+                <p role="status" className={`rounded-sm border px-3 py-2 text-xs font-bold ${subtleBg}`}>
+                  {qrNotice}
+                </p>
+              )}
+              {qrError && (
+                <p role="alert" className="text-xs font-bold text-[#B91C1C]">
+                  {qrError}
+                </p>
+              )}
 
-              {/* Plain-Language Upload & Check Buttons (2-across on mobile, 4-across on tablet & web) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+              {/* Plain-Language Upload & Check Buttons (2-across on mobile, 3 on tablet, 5 on web) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => requestUploadWithConsentCheck("image")}
@@ -3455,7 +3595,11 @@ export default function KoboGuardPage() {
                 <button
                   type="button"
                   aria-expanded={showEmailGuide}
-                  onClick={() => setShowEmailGuide((v) => !v)}
+                  onClick={() => {
+                    setShowQrScanner(false);
+                    stopQrCamera();
+                    setShowEmailGuide((v) => !v);
+                  }}
                   className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
                     showEmailGuide
                       ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
@@ -3492,6 +3636,23 @@ export default function KoboGuardPage() {
                 </button>
                 <button
                   type="button"
+                  aria-expanded={showQrScanner}
+                  onClick={() => {
+                    setShowEmailGuide(false);
+                    if (showQrScanner) stopQrCamera();
+                    setShowQrScanner((v) => !v);
+                  }}
+                  className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
+                    showQrScanner
+                      ? "bg-[#0B6E4F] border-[#0B6E4F] text-white"
+                      : subtleBg
+                  }`}
+                >
+                  <QrIcon />
+                  <span>Scan QR code</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleCheckLinkButton}
                   className={`min-h-[48px] py-2.5 px-3 rounded-sm border text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${subtleBg}`}
                 >
@@ -3499,6 +3660,72 @@ export default function KoboGuardPage() {
                   <span>Check a link</span>
                 </button>
               </div>
+
+              {/* Client-Side QR Code Scanner (Fake POS Stickers & Quishing Links; Never Uploads Camera Frames) */}
+              {showQrScanner && (
+                <div className={`rounded-sm border-2 p-3.5 sm:p-4 space-y-3 ${borderStrong} ${subtleBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <p className="text-xs sm:text-sm font-extrabold">
+                        {language === "Pidgin"
+                          ? "Check QR code before you open am (POS sticker or email)"
+                          : "Scan a QR code safely before opening it (POS stickers or emails)"}
+                      </p>
+                      <p className={`text-xs ${mutedText}`}>
+                        {language === "Pidgin"
+                          ? "Your phone dey read the QR code inside browser. The picture no dey leave your phone."
+                          : "Read locally in your browser. Your camera view and QR picture are never uploaded."}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!qrCameraActive ? (
+                        <button
+                          type="button"
+                          onClick={() => void startLiveQrScan()}
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-sm bg-[#0B6E4F] hover:bg-[#08553D] text-white text-xs font-extrabold cursor-pointer"
+                        >
+                          Scan with camera
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={stopQrCamera}
+                          className="min-h-[40px] px-3.5 py-1.5 rounded-sm bg-[#B91C1C] text-white text-xs font-extrabold cursor-pointer"
+                        >
+                          Stop camera
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => qrInputRef.current?.click()}
+                        className={`min-h-[40px] px-3.5 py-1.5 rounded-sm border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                      >
+                        Choose QR photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          stopQrCamera();
+                          setShowQrScanner(false);
+                        }}
+                        className={`min-h-[40px] px-3 py-1.5 rounded-sm border text-xs font-bold cursor-pointer ${cardBg}`}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                  {qrCameraActive && (
+                    <div className="rounded-sm overflow-hidden border-2 border-[#111D2F] bg-black max-w-sm">
+                      <video
+                        ref={qrVideoRef}
+                        playsInline
+                        muted
+                        className="w-full h-56 object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Plain-Language Guide: How to Download & Upload an .eml Email File */}
               {showEmailGuide && (
@@ -4451,12 +4678,12 @@ export default function KoboGuardPage() {
               </section>
             )}
 
-            {/* Link Check Details (Middle-Truncated + Tap-to-Expand + Character Wrap) */}
+            {/* Website & Vendor Check Details (Domain Age, Registrar, Country, Cert History, Regulator & Community Reports) */}
             {result.link_xrays && result.link_xrays.length > 0 && (
               <section className={`border-2 rounded-sm p-4 sm:p-5 space-y-3 ${cardBg} ${boardShadow}`}>
                 <h2 className="kg-kicker inline-flex items-center gap-1.5">
                   <LinkIcon />
-                  <span>Website Link Details</span>
+                  <span>Website &amp; Vendor Check</span>
                 </h2>
                 {result.link_xrays.map((lx, i) => {
                   const fullDisplay = lx.wasShortenedOrRedirected
@@ -4464,8 +4691,13 @@ export default function KoboGuardPage() {
                     : lx.finalUrl;
                   const mid = truncateUrlMiddle(fullDisplay, 54);
                   const isExpanded = Boolean(expandedLinks[i]);
+                  const linkRepKey = `link:${lx.finalUrl}`;
+                  const justReportedLink = reportedIndicatorNotes[linkRepKey];
+                  const isOfficialMatch = Boolean(
+                    lx.regulatorCheckNote && lx.regulatorCheckNote.includes("matches ")
+                  );
                   return (
-                    <div key={i} className={`p-3 rounded-xl border text-xs space-y-2 min-w-0 ${subtleBg}`}>
+                    <div key={i} className={`p-3 rounded-xl border text-xs space-y-2.5 min-w-0 ${subtleBg}`}>
                       <p className="font-mono break-all [overflow-wrap:anywhere] min-w-0 leading-relaxed">
                         {isExpanded || !mid.wasTruncated ? fullDisplay : mid.truncated}
                       </p>
@@ -4484,12 +4716,64 @@ export default function KoboGuardPage() {
                         <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900">
                           Domain age: {lx.rdapAgeDays !== null ? `${lx.rdapAgeDays} days` : "Unknown"}
                         </span>
+                        {lx.registrar && (
+                          <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900">
+                            Registrar: {lx.registrar}
+                          </span>
+                        )}
+                        {lx.hostingCountry && (
+                          <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900">
+                            Hosting: {lx.hostingCountry}
+                          </span>
+                        )}
+                        {typeof lx.certCount === "number" && (
+                          <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-900">
+                            Certificates: {lx.certCount}
+                            {lx.firstCertIssuedAt ? ` (first ${lx.firstCertIssuedAt})` : ""}
+                            {lx.certIssuer ? `, ${lx.certIssuer}` : ""}
+                          </span>
+                        )}
+                        {lx.communityWarningActive && (
+                          <span className="px-2 py-0.5 rounded bg-red-100 text-red-950 border border-red-300">
+                            {lx.communityReportCount
+                              ? `Reported ${lx.communityReportCount} times`
+                              : "Community warning active"}
+                          </span>
+                        )}
                         {lx.listedOnOpenPhish && (
                           <span className="px-2 py-0.5 rounded bg-[#B91C1C] text-white">
                             Reported phishing link
                           </span>
                         )}
                       </div>
+                      {lx.regulatorCheckNote && (
+                        <p className={`p-2.5 rounded-lg border font-semibold leading-snug ${cardBg}`}>
+                          {lx.regulatorCheckNote}
+                        </p>
+                      )}
+                      {!result.case_id.startsWith("offline-") && !isOfficialMatch && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-300/70">
+                          <span className="text-xs">
+                            {justReportedLink
+                              ? justReportedLink
+                              : "Was this website or link used in a scam?"}
+                          </span>
+                          {!justReportedLink && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void reportSpecificIndicator({
+                                  kind: "link",
+                                  value: lx.finalUrl,
+                                })
+                              }
+                              className={`min-h-[38px] px-2.5 py-1 rounded-lg border text-xs font-extrabold cursor-pointer ${cardBg}`}
+                            >
+                              Report suspicious link
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
