@@ -77,6 +77,16 @@ import {
 
 type Language = "English" | "Pidgin";
 
+// Sister product: KòbòGuard answers "is this a scam?"; Oranfe answers "has my email, password or domain leaked?".
+// Set NEXT_PUBLIC_ORANFE_URL to point elsewhere, or to "off" to hide the link. Plain https only.
+const ORANFE_URL_RAW = (process.env.NEXT_PUBLIC_ORANFE_URL ?? "").trim();
+const ORANFE_URL =
+  ORANFE_URL_RAW.toLowerCase() === "off"
+    ? ""
+    : /^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(ORANFE_URL_RAW)
+      ? ORANFE_URL_RAW
+      : "https://oranfe.vercel.app";
+
 // Cloudflare Turnstile bot check (lib/humanCheck.ts). Preloaded on user interaction and
 // solved before the first upload on non-localhost origins so screenshots never upload twice.
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
@@ -5045,6 +5055,16 @@ export default function KoboGuardPage() {
               >
                 Save to home screen
               </button>
+              {ORANFE_URL && (
+                <a
+                  href={ORANFE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
+                >
+                  Check if your email or password leaked (Oranfe)
+                </a>
+              )}
               <Link
                 href="/privacy"
                 className="min-h-[44px] min-w-[44px] px-1 inline-flex items-center justify-center underline font-semibold"
